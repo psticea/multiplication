@@ -30,8 +30,9 @@ Most multiplication apps are quiz software wearing a costume: a question, a text
 field or four choices, a score. This is a spatial puzzle first — the maths is
 the mechanic, not a layer of questions bolted onto an unrelated game. The
 Shikaku-derived twist is that cleared rectangles *vanish*, so the board is also
-a planning problem: small numbers must often be cleared first to open room for
-the large ones.
+an ordering problem: every board starts with one or two numbers wearing a
+padlock — they have no room for any rectangle until a neighbour is cleared —
+so the free numbers have to go first to open room for the trapped ones.
 
 ## Operating Context
 
@@ -52,14 +53,30 @@ the large ones.
   hotlinked assets. All art generated programmatically; all sound synthesised
   via Web Audio.
 - Board is always **10 rows tall**; the player picks the width (3–10) before
-  playing.
-- Exactly **5 numbered targets** per board.
+  playing. After a clean board the end screen *offers* one column wider; the
+  child still chooses.
+- Exactly **5 numbered targets** per board. After the fifth clear comes one
+  bonus **golden round** (*runda de aur*): one of the five numbers returns on
+  the empty court and must be built with a different shape than before. It is
+  not a sixth target of the generated board and never blocks finishing it.
 - Level generation must guarantee solvability, and must guarantee large products
   appear: two targets larger than half the board, one at least a third of it,
-  and no multiples of ten (×10 is too easy to be worth a turn).
+  and no multiples of ten (×10 is too easy to be worth a turn). Among solvable
+  candidates it prefers boards where one or two numbers start padlocked.
 - A rectangle is anchored on its numbered square, may not contain any other
   *remaining* number, and clears only on an exact area match.
-- Cleared rectangles vanish completely, freeing their squares.
+- Cleared rectangles vanish completely, freeing their squares. They come back
+  only as a painted mural after the board is finished.
+- **Secret numbers** (star sticker) are the challenge layer. While dragging one,
+  the child sees `rows × columns = ?` and the countable dots, but not the area,
+  not the green fill and not a pitch that climbs toward the target; the result
+  is revealed on release. A wrong release shows what was built and which way to
+  go; after two, the star falls off and the number behaves normally. The first
+  board has none; each board with every secret guessed first time adds one (to
+  a maximum of three), a board with none guessed removes one. A parent can turn
+  them off in the menu.
+- Touch, mouse and keyboard all play the full game (arrows move, Enter/Space
+  grabs and releases, Escape cancels, Tab jumps between numbers).
 - Must run correctly in portrait and landscape, and must not zoom, scroll, or
   pan the mobile viewport during a drag.
 
@@ -81,13 +98,17 @@ classroom data, or endorsements exist; none may be invented.
    seeing area, not toward recalling a fact.
 2. **Never hide the answer behind the hand.** On touch, the live readout must
    stay clear of the finger at all times — an occluded readout breaks the one
-   feedback loop the game has.
+   feedback loop the game has. Where there is no room above the finger it moves
+   beside it; where there is no room beside either, only the HUD band shows it.
+   (Secret numbers hide the *area* on purpose; rows and columns stay visible.)
 3. **Big products must appear.** A board of easy small numbers defeats the
    purpose; the generator's size guarantee is a rule, not a tuning knob.
 4. **No reading required to play.** A child who cannot yet read the menu must
    still be able to start, understand feedback, and win.
 5. **Wrong is cheap.** Failure costs nothing but a moment — no lives, no timer,
-   no score to protect. Exploration is the learning.
+   nothing earned is ever taken away. Stars are only added; a missed star just
+   means the next board has one secret number fewer. Exploration is the
+   learning.
 
 ## Accessibility & Inclusion
 

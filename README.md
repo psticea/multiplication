@@ -87,11 +87,46 @@ All named in `FEEL` and the generator, so the game can be re-tuned without readi
 
 ## Terenul de Cretă
 
-Unchanged apart from its new folder and a link back to the picker. Its own design
-notes live in `PRODUCT.md`. It teaches multiplication as **area** — pull a rectangle
-around a painted number until the squares match — which is why the two games sit next
-to each other rather than one replacing the other: one makes a product a *shape*, the
-other makes it a *place*.
+Its product notes live in `PRODUCT.md`. It teaches multiplication as **area** — pull a
+rectangle around a painted number until the squares match — which is why the two games
+sit next to each other rather than one replacing the other: one makes a product a
+*shape*, the other makes it a *place*.
+
+**What children loved is untouched.** The owner's 7- and 9-year-olds ask for this one:
+the rectangle still stretches every frame, the live `rows × columns = area` readout
+still follows the finger, green-before-release still works on most numbers, nothing
+fails, the child picks the width, and a board is still about a minute.
+
+**What was added on top**, so that playing well means doing the maths:
+
+| Addition | What the child sees | Why |
+| --- | --- | --- |
+| Secret numbers | A star sticker. While dragging: `4 × 6 = ?`, dots to count, no green, no area, a pitch that follows the area not the target. Verdict on release. | A "stretch until green" player can no longer win the stars — they have to multiply (or count). |
+| Adaptive challenge | First board: no secrets. Every board guessed cleanly adds one (max 3); a board with none guessed removes one. A clean board at 2+ secrets offers *Teren mai lat · N+1*. | Escalation driven by the child's own success; the child still chooses the width. |
+| Forgiving misses | A wrong release floats `4 × 5 = 20` with a grow/shrink arrow; after two misses the star falls off and the number turns normal. | Tells the child what to try next; nobody gets stuck. |
+| Padlocks | Numbers with no room for any rectangle wear a padlock that clicks open when a neighbour is cleared. Every generated board has one or two. | Clearing order now visibly matters, without any way to make a board unwinnable. |
+| Golden round | After the fifth clear, one number returns with its old shape as a faded, struck-out outline; build it another way (`12 = 2 × 6 = 3 × 4`). After two tries with the old shape, one that works is outlined. | A peak at the end of every board, and factor pairs as the mechanic. |
+| End screen | The finished board as a mural, stars, one specific line about a miss (`La 42 … 6 × 7 = 42`), the golden-round equation, and for each number every other shape that fits this board. | Feedback that matches what the child actually did. |
+| Hints | After 4 s idle the chalk mascot points at a number that can be cleared now (preferring one that opens a padlock); after 9 s a chalk arrow shows which way there is room. | The old hint circled the first number, which was usually locked. |
+| Creta | A chalk-stick mascot beside or below the court: watches the finger, gasps on green, jumps on a clear, shrugs on a miss, dips its tip in the last colour, dances at the end. Old chalk doodles fill the yard. | Life and character in the chalk world. |
+
+**Technical.** Full keyboard play (arrows, Enter/Space, Escape, Tab); every delayed step
+is owned by the board and cancelled by *Teren nou*; `pointercancel` cancels instead of
+committing; all motion is time-based (60 Hz and 120 Hz match); the asphalt grain is a
+seamless tile (a full-HD rebuild is ~6 ms, coalesced to one per frame); the canvas
+renders at up to 3× device pixels; `prefers-reduced-motion` also stills the canvas
+(no shake, jumps, pulses or falling confetti); the readout steps beside the finger
+instead of sliding under it on top-row drags.
+
+**Verified** (Playwright, Chromium): 360×780, 393×852, 430×932 and 852×393 at 3× with
+touch; 1920×1080 and 1280×800 at 1× with mouse and with keyboard only (a whole board,
+golden round and next board without a pointer); zero console errors. Generator: 300
+boards per width 3–10, all solvable with the size guarantees, every one with one or two
+padlocked numbers. Bots over eight boards from width 5: a skilled player earns every
+star and is offered widths 6→10; "stretch until green" and random input finish every
+board (nothing fails) but earn almost no stars, stay at width 5, and the challenge
+steps back down for them. Not verified: real touch hardware, audio, and a child playing
+the new version.
 
 ---
 
