@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#12211c" />
-<meta name="description" content="Pașii lui Rex — învață tabla înmulțirii până la 10×10 mergând cu un dinozaur pe o potecă de o sută de pietre." />
+<meta name="description" content="Pașii lui Rex — tabla înmulțirii până la 10×10: trage dinozaurul din 8 în 8 și ridică degetul unde e oul ascuns." />
 <meta property="og:title" content="Pașii lui Rex" />
-<meta property="og:description" content="Rex face pași egali pe poteca de o sută de pietre. Ghicește unde ajunge." />
+<meta property="og:description" content="Trage-l pe Rex din piatră în piatră, în sărituri egale, și ridică degetul unde crezi că e oul ascuns." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="og.png" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312211c'/%3E%3Cpath d='M6 24h20' stroke='%23c3b092' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='16' r='7' fill='%237cc356'/%3E%3Ccircle cx='19' cy='13.5' r='2' fill='%23fffaf0'/%3E%3Ccircle cx='19.7' cy='13.5' r='1' fill='%231e2a16'/%3E%3Cpath d='M9 8l2 3 2-3' fill='%23f2a33c'/%3E%3C/svg%3E" />
@@ -14,14 +14,15 @@
 
 <!--
   THESIS: A product is a place you can walk to. The answer is not typed into a box —
-  it is a stone on the ground, and the dinosaur either lands on it or he does not.
-  OWN-WORLD: A late-afternoon fossil valley. Sun-bleached stepping stones laid out as
-  a hundred-square, warm soil, layered ferns, a far volcano. Museum-plaque serif for
-  chrome, engraved sans numerals on the stones. Romanian throughout.
-  LEARNING: N equal steps of size S. Three questions, one input — always touch a stone.
-    · produs      7 x 8 = ?     touch where Rex lands
-    · multipli    pasi de 8     touch the egg he can reach exactly
-    · factor      7 pasi -> 56  touch where his first step lands
+  it is a stone on the ground, and the child walks the dinosaur there herself.
+  OWN-WORLD: A late-afternoon fossil valley that darkens to dusk over an expedition.
+  Sun-bleached stepping stones laid out as a hundred-square (read like a book); the
+  stones Rex can land on this round are lit, the others are dim pebbles. Mama and the
+  nest in the free corner. Museum-plaque serif for chrome, engraved sans numerals.
+  ONE RULE: Rex digs where you lift your finger; the egg hatches only if it is exactly there.
+    · produs   7 x 8 = egg   drag Rex hop by hop over the multiples of 8, lift where the egg is
+    · factor   7 x ? = 56    drag along the first row to stretch one jump, lift: he does all 7
+    · leap     a fact found first time twice: no lit stones, touch the stone, one giant leap
   Based on the "Gearling Express" pitch from GAME_IDEAS.md: the number you set is a
   real machine parameter, not a quiz answer, and a wrong one is diagnosable on sight.
 -->
@@ -53,7 +54,9 @@
     font-family:var(--ui);
     -webkit-user-select:none; user-select:none;
   }
-  #stage{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #stage{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; z-index:3 }
+  canvas.layer{ position:fixed; inset:0; width:100%; height:100%; display:block; pointer-events:none }
+  #bg{ z-index:0 }
 
   .sr{
     position:absolute; width:1px; height:1px; margin:-1px; padding:0;
@@ -195,13 +198,73 @@
     color:#ffd9c6;
   }
   .fact.miss::after{ content:" \21BA"; opacity:.75 }
+  .fact.fixed{ border-color:var(--lime); background:rgba(158,210,79,.12) }
+  .fact.fixed::after{ content:" \21BA\2713"; color:var(--lime); opacity:.9 }
+  .fact.first::after{ content:" \2713"; color:var(--gold); opacity:.9 }
+  .fact.leap{ border-color:var(--gold) }
+  .fact.leap::after{ content:" \26A1"; opacity:.95 }
+  .fact.gold{ border-color:var(--gold); box-shadow:inset 0 0 0 1px rgba(255,210,74,.5) }
+
+  /* ---- run length ---------------------------------------------------- */
+  .lenRow{ display:flex; gap:10px; margin:12px 0 2px }
+  .len{
+    flex:1; cursor:pointer; text-align:center; font-family:var(--ui); color:var(--bone);
+    background:rgba(246,236,214,.06); border:2px solid rgba(246,236,214,.26); border-radius:14px;
+    padding:10px 8px; transition:background .14s ease, border-color .14s ease;
+  }
+  .len b{ display:block; font-family:var(--display); font-size:19px; line-height:1.1 }
+  .len span{ display:block; font-size:12.5px; color:#b8b09b; margin-top:2px }
+  .len:hover{ background:rgba(246,236,214,.13); border-color:rgba(246,236,214,.6) }
+  .len:focus-visible{ outline:3px solid var(--gold); outline-offset:3px }
+  .len[aria-pressed="true"]{ background:rgba(255,210,74,.17); border-color:var(--gold) }
+
+  /* ---- menu: the way back into the game is always at the top ---------- */
+  .menuBar{
+    position:sticky; top:0; z-index:2;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 14px; border-radius:16px 16px 0 0;
+    background:linear-gradient(180deg,#22392e 0%,#22392e 82%,rgba(34,57,46,0) 100%);
+  }
+  .chip.x{
+    width:54px; height:54px; padding:0; font-size:24px; line-height:1; flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .legend{ margin:8px 0 0; font-size:13px; line-height:1.45; color:#b8b09b }
   .herdWrap{ margin:6px 0 10px }
   #herdCanvas{ width:100%; height:76px; display:block }
+  /* a stray second tap must not land on a button that just appeared */
+  .overlay.arming .row{ pointer-events:none }
 
   @media (max-width:400px){
     .plate .pad{ padding:18px 16px 0 }
     .foot{ padding:13px 16px 0 }
     .tables{ gap:8px }
+  }
+  /* phone held sideways: everything has to fit in ~390 px of height */
+  @media (max-height:520px) and (orientation:landscape){
+    .overlay{ padding:8px 12px }
+    .plate{ width:min(780px,100%); padding-bottom:10px; border-radius:14px }
+    .strata{ height:8px; border-radius:12px 12px 0 0 }
+    .plate .pad{ padding:10px 18px 0 }
+    .plate h2{ font-size:26px; display:inline-block; margin-right:12px }
+    .plate .sub{ display:inline-block; margin:0 0 8px }
+    .plate p{ margin:0 0 8px; font-size:14px; line-height:1.4 }
+    .tables{ grid-template-columns:repeat(4,1fr); gap:8px }
+    .tbl{ padding:10px 10px 10px 10px }
+    .tbl canvas{ display:none }
+    .lenRow{ margin-top:8px }
+    .len{ padding:6px 8px }
+    .len b{ font-size:16px; display:inline }
+    .len span{ display:inline; margin-left:6px }
+    .menuBar{ padding:8px 12px }
+    .row{ margin-top:10px }
+    .chip.go{ padding:12px 26px; font-size:17px }
+    .foot{ display:none }
+    .herdWrap{ margin:0 0 4px }
+    #herdCanvas{ height:58px }
+    .facts{ gap:5px }
+    .fact{ padding:5px 9px; font-size:14px }
+    .legend{ margin-top:4px; font-size:12px }
   }
   @media (prefers-reduced-motion:reduce){
     *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
@@ -210,7 +273,8 @@
 </head>
 <body>
 
-<canvas id="stage" aria-label="Poteca de o sută de pietre"></canvas>
+<canvas class="layer" id="bg" aria-hidden="true"></canvas>
+<canvas id="stage" aria-label="Valea pietrelor: trage-l pe Rex din piatră în piatră"></canvas>
 <button class="chip" id="menuBtn" aria-label="Deschide meniul și ghidul pentru părinți">Meniu</button>
 <p class="sr" id="live" aria-live="polite"></p>
 
@@ -220,58 +284,66 @@
     <div class="strata"></div>
     <div class="pad">
       <h2>Pașii lui Rex</h2>
-      <p class="sub">Poteca de o sută de pietre</p>
-      <p>Rex face <b>pași egali</b> pe potecă. Tu atingi piatra unde crezi că ajunge. Alege ce pași exersezi azi:</p>
+      <p class="sub">Ouăle ascunse din valea pietrelor</p>
+      <p><b>Trage-l pe Rex</b> din piatră în piatră și <b>ridică degetul</b> unde crezi că e oul. Dacă sapă fix acolo, iese un pui! Alege săriturile:</p>
       <div class="tables" id="tables" role="group" aria-label="Ce tablă exersezi"></div>
+      <div class="lenRow" id="lenRow" role="group" aria-label="Câte ouă are expediția">
+        <button class="len" type="button" data-n="5"><b>5 ouă</b><span>scurtă</span></button>
+        <button class="len" type="button" data-n="10"><b>10 ouă</b><span>lungă</span></button>
+      </div>
       <div class="row mid">
         <button class="chip go" id="startBtn">Pornim!</button>
         <a class="chip" href="../">← Toate jocurile</a>
       </div>
     </div>
-    <div class="foot">Zece ouă · nicio greșeală scumpă · merge și fără internet</div>
+    <div class="foot">O greșeală nu costă nimic · merge și fără internet</div>
   </div>
 </div>
 
 <!-- ============ parent guide ============ -->
 <div class="overlay hidden" id="menuOverlay">
   <div class="plate">
-    <div class="strata"></div>
+    <div class="menuBar">
+      <button class="chip go" id="resumeBtn">▶ Continuă</button>
+      <button class="chip x" id="closeMenuBtn" aria-label="Închide meniul și continuă jocul">✕</button>
+    </div>
     <div class="pad">
       <h2>Carnetul expediției</h2>
       <p class="sub">Joc oprit · ghid pentru adulți</p>
-
-      <h3>Cum se joacă</h3>
-      <ul>
-        <li>Poteca are <b>100 de pietre</b>, numerotate de la 1 la 100, așezate zece pe rând.</li>
-        <li>Rex pornește de la <b>0</b> și face pași <b>de aceeași mărime</b>. Paranteza aurie de sub primul rând arată cât e un pas.</li>
-        <li>Copilul <b>atinge o piatră</b> — atât. Numărul ales apare mare, deasupra degetului, ca să nu-l acopere mâna. Ridică degetul ca să confirme.</li>
-        <li>Trei feluri de întrebare, aceeași atingere: <b>unde ajunge</b> (7 × 8), <b>la care ou ajunge fix</b> (pași de 8) și <b>cât e un pas</b> (7 pași până la 56).</li>
-        <li>Cu tastatura: săgețile mută piatra aleasă, <b>Enter</b> sau <b>Space</b> confirmă, <b>M</b> deschide meniul.</li>
-      </ul>
-
-      <h3>Ce se exersează</h3>
-      <ul>
-        <li><b>Tabla înmulțirii până la 10 × 10</b>, în ambele sensuri: produsul (7 × 8) și factorul lipsă (7 pași până la 56).</li>
-        <li><b>Multiplii</b> — dintre trei ouă, doar unul stă pe un număr la care pașii de 8 ajung exact.</li>
-        <li><b>Numărarea din n în n</b>: fiecare pas aprinde piatra pe care calcă și urcă o notă, așa că 8, 16, 24 se aud, nu doar se citesc.</li>
-        <li>Poteca e un <b>tablou de o sută</b>. Multiplii aceluiași număr cad mereu în același tipar, iar copiii încep să vadă tiparul înainte să știe rezultatul.</li>
-        <li>Un răspuns greșit se reia o singură dată, mai târziu în aceeași expediție.</li>
-      </ul>
-
-      <h3>Ce nu face</h3>
-      <ul>
-        <li>Nu e software educațional acreditat, nu se adaptează după copil dincolo de repetarea greșelilor și <b>nu măsoară nimic despre el</b>.</li>
-        <li>Nu are conturi, reclame, clasamente sau urmărire. Nu trimite nimic nicăieri; recordul rămâne în browserul acesta.</li>
-        <li>Nu are „ai pierdut”. Un răspuns greșit costă câteva secunde și arată drumul corect, atât.</li>
-      </ul>
 
       <div class="switchRow">
         <span>Sunet</span>
         <button class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="Sunet"></button>
       </div>
 
+      <h3>Cum se joacă</h3>
+      <ul>
+        <li>O singură regulă: <b>Rex sapă unde ridici degetul, iar oul iese doar dacă e fix acolo.</b> Rex pornește de la <b>0</b> și sare numai pe pietrele luminate: <b>multiplii</b> săriturii (8, 16, 24…).</li>
+        <li>Copilul <b>îl trage pe Rex cu degetul</b>. Rex o ia după deget din piatră în piatră, cu o notă și un număr auriu la fiecare săritură, și se poate întoarce. Când degetul se ridică, Rex adulmecă o clipă (o atingere nouă îl mișcă mai departe), apoi sapă.</li>
+        <li><b>7 × 8 = 🥚</b>: oul e îngropat la a șaptea săritură de câte 8. Dacă Rex sapă în altă parte găsește o fosilă, iar plăcuța spune unde e: „Aici e 48 = 6 × 8. Oul e mai departe!” A doua încercare e gratuită.</li>
+        <li><b>7 × ? = 56</b>: oul se vede. Copilul trage pe primul rând ca să lungească săritura; plăcuța arată „7 × 6 = ?”, deci trebuie să calculeze. La ridicarea degetului Rex face toate cele 7 sărituri.</li>
+        <li><b>Salt de uriaș</b>: un fapt găsit din prima de două ori revine fără pietre luminate. Copilul atinge direct piatra oului, Rex sare acolo dintr-o dată, iar săriturile ocolite se desenează apoi cu aur.</li>
+        <li>Expediția are <b>5 sau 10 ouă</b>, la alegere; ultimul e <b>oul de aur</b>, un fapt nou și mai greu, găsit la apus.</li>
+        <li>Cu tastatura: săgețile îl mută pe Rex (sau aleg piatra), <b>Enter</b> sau <b>Space</b> îl oprește, <b>M</b> deschide meniul, <b>Esc</b> îl închide.</li>
+      </ul>
+
+      <h3>Ce se exersează</h3>
+      <ul>
+        <li><b>Tabla înmulțirii până la 10 × 10</b>, în ambele sensuri: produsul și factorul lipsă.</li>
+        <li><b>Numărarea din n în n</b>, apoi <b>amintirea directă</b>: un copil care știe că 7 × 8 = 56 atinge direct 56; unul care nu știe numără săriturile. Salturile de uriaș cer amintirea.</li>
+        <li>Pe tabloul de o sută multiplii aceluiași număr fac mereu același desen: 10 e o coloană, 5 două coloane, 9 o diagonală.</li>
+        <li>Jocul se potrivește discret: după răspunsuri bune vin fapte mai grele, după o greșeală unul mai ușor. Un fapt negăsit revine peste două întrebări, cu primele două sărituri arătate ca urme, și încă o dată la începutul expediției următoare.</li>
+        <li>O ploaie de atingeri scurte îl mișcă pe Rex, dar nu îl face să sape: un răspuns vine doar dintr-o atingere sau o tragere liniștită.</li>
+      </ul>
+
+      <h3>Ce nu face</h3>
+      <ul>
+        <li>Nu e software educațional acreditat și <b>nu măsoară nimic despre copil</b>.</li>
+        <li>Nu are conturi, reclame, clasamente, serii zilnice sau urmărire. Nu trimite nimic nicăieri; recordul și faptele de reluat rămân doar în browserul acesta.</li>
+        <li>Nu are „ai pierdut”. O încercare greșită arată o fosilă și unde e oul; după a doua, drumul corect. Atât.</li>
+      </ul>
+
       <div class="row">
-        <button class="chip solid" id="resumeBtn">Continuă</button>
         <button class="chip" id="restartBtn">Expediție nouă</button>
         <a class="chip" href="../">← Toate jocurile</a>
       </div>
@@ -288,15 +360,16 @@
       <h2 id="endTitle">Cuibul e plin</h2>
       <p class="sub" id="endSub">Zece ouă · turma ta</p>
       <div class="herdWrap"><canvas id="herdCanvas" aria-hidden="true"></canvas></div>
-      <p id="endLine">Iată pașii pe care i-ai făcut azi:</p>
+      <p id="endLine">Săriturile tale:</p>
       <div class="facts" id="factList"></div>
+      <p class="legend" id="endLegend"></p>
       <div class="row mid">
         <button class="chip go" id="againBtn">Încă o expediție</button>
-        <button class="chip" id="changeTableBtn">Schimbă tabla</button>
+        <button class="chip" id="changeTableBtn">Schimbă săriturile</button>
         <a class="chip" href="../">← Toate jocurile</a>
       </div>
     </div>
-    <div class="foot" id="endFoot">Cele cu contur punctat sunt cele de reluat mâine</div>
+    <div class="foot" id="endFoot">Toate ouăle sunt desenate de cod</div>
   </div>
 </div>
 
@@ -333,6 +406,10 @@ function shuffle(arr){
   for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); const t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
   return arr;
 }
+/* decoration (particles, baby colours, the flyer) has its own seeded stream, so
+   eye candy never shifts which facts a seed asks */
+let drng = mulberry32(SEED ^ 0x5bd1e995);
+const drnd = (a,b)=> a + drng()*(b-a);
 
 const PAL = {
   night:'#12211c', night2:'#1a2e26',
@@ -346,6 +423,22 @@ const PAL = {
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = window.matchMedia('(pointer: coarse)').matches;
+
+const REX_COL = { body:'#7cc356', lo:'#3f7a2d', hi:'#98da6a', belly:'#e6e0a4', plate:'#f0a83e' };
+/* every egg hides a surprise colour, so each expedition's herd looks different */
+const BABY_COLS = [
+  { body:'#7cc356', lo:'#3f7a2d', hi:'#98da6a', belly:'#e6e0a4', plate:'#f0a83e' },
+  { body:'#5aa9d6', lo:'#2c6a91', hi:'#8ccbee', belly:'#e3f0f2', plate:'#ffd24a' },
+  { body:'#e58a3a', lo:'#9c4f17', hi:'#f6b06a', belly:'#fbe3b5', plate:'#7cc356' },
+  { body:'#a77bd6', lo:'#5f3f8f', hi:'#c8a6ef', belly:'#efe2f7', plate:'#ffd24a' },
+  { body:'#e46f8f', lo:'#963a55', hi:'#f59cb5', belly:'#fde3ea', plate:'#9ed24f' },
+  { body:'#4fb3a2', lo:'#24705f', hi:'#82d6c7', belly:'#e0f5ee', plate:'#f2a33c' },
+];
+const GOLD_COL = { body:'#ffcb2e', lo:'#b07a08', hi:'#ffe98a', belly:'#fff6d0', plate:'#fffaf0' };
+/* an egg found on the second try still hatches — a sandy baby; surprise colours are for first tries */
+const PLAIN_COL = { body:'#cdbf9a', lo:'#8a7b58', hi:'#e6dbbd', belly:'#f6f0dc', plate:'#b9a57a' };
+const MAMA_COL  = { body:'#4f9e7a', lo:'#2b5f47', hi:'#7cc39e', belly:'#e8e2b0', plate:'#e8743b' };
+const GHOST_COL = { body:'#e8f2e0', lo:'#9fb79a', hi:'#ffffff', belly:'#ffffff', plate:'#f6ecd6' };
 
 /* ============================================================
    1 · sound — synthesized, built inside the first gesture
@@ -459,20 +552,62 @@ const Sound = (() => {
       const t = now(); duck(0.04, 2.0);
       [0,7,12,16,19,24].forEach((s,i)=> tone(midi(s), t+i*0.085, 0.62, 'triangle', 0.15));
     },
-    fog(){
+    /* take-off: a short upward swish so a tap is answered before the landing */
+    hop(){
       if(!ctx||!on) return;
       const t = now();
-      tone(midi(12), t, 0.9, 'sine', 0.08, midi(19));
-      noise(t, 0.7, 0.045, 700, 0.6);
+      tone(320, t, 0.12, 'sine', 0.06, 520);
+      noise(t, 0.08, 0.035, 1500, 1.4);
+    },
+    place(){
+      if(!ctx||!on) return;
+      const t = now();
+      tone(midi(7), t, 0.10, 'triangle', 0.10);
+      tone(midi(12), t+0.05, 0.16, 'triangle', 0.08);
+    },
+    golden(){
+      if(!ctx||!on) return;
+      const t = now(); duck(0.03, 2.6);
+      [0,4,7,12,16,19,24,28].forEach((s,i)=> tone(midi(s+5), t+i*0.07, 0.7, 'triangle', 0.13));
+      tone(midi(36), t+0.55, 0.9, 'sine', 0.06);
+    },
+    parade(i){
+      if(!ctx||!on) return;
+      tone(midi(PENTA[i % PENTA.length]+12), now(), 0.14, 'triangle', 0.08);
+    },
+    /* a hop back down the path walks the same scale downwards, quieter */
+    back(i){
+      if(!ctx||!on) return;
+      const t = now();
+      tone(midi(PENTA[Math.max(0, Math.min(i, PENTA.length-1))]), t, 0.16, 'sine', 0.09);
+      tone(140, t, 0.10, 'sine', 0.16, 70);
+    },
+    dig(){
+      if(!ctx||!on) return;
+      const t = now();
+      for(let i=0;i<3;i++) noise(t+i*0.15, 0.12, 0.10, 280+i*40, 0.9);
+    },
+    fossil(){
+      if(!ctx||!on) return;
+      const t = now();
+      tone(midi(9), t, 0.12, 'triangle', 0.08);
+      tone(midi(5), t+0.10, 0.20, 'triangle', 0.07);
+    },
+    leap(){
+      if(!ctx||!on) return;
+      const t = now();
+      tone(260, t, 0.5, 'sine', 0.08, 780);
+      noise(t, 0.3, 0.05, 1200, 1.2);
     },
   };
 })();
 
 /* ============================================================
-   2 · layout — the hundred-square path
+   2 · layout — three stacked canvases: valley, stones, everything that moves
    ============================================================ */
-const stage = $('stage');
-const ctx = stage.getContext('2d');
+/* two layers only: every extra full-screen layer costs a whole composite per frame on a phone */
+const bgC = $('bg'), stage = $('stage');
+const bctx = bgC.getContext('2d'), ctx = stage.getContext('2d');
 const UIF = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const DIF = 'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
 
@@ -481,18 +616,17 @@ const COLS = 10, ROWS = 10, TILES = 100;
 let VW = 0, VH = 0, DPR = 1;
 const L = {
   land:false, cell:40, gx:0, gy:0, gw:0, gh:0,
-  hx:0, hy:0, hw:0, hh:0,          // question plaque band
-  herdX:0, herdY:0, herdW:0,
-  horizon:0, startX:0, startY:0,
+  hx:0, hy:0, hw:0, hh:0,          // question plaque
+  nx:0, ny:0, nw:0, nh:0,          // nest corner: Mama and the babies
+  horizon:0, startX:0, startY:0, vol:null, nest:null, ms:40, mamaX:0, mamaY:0,
+  chip:{x:0,y:0,w:0,h:0},
 };
 
-function newLayer(){
-  const c = document.createElement('canvas');
+function sizeCanvas(c, g){
   c.width  = Math.max(1, Math.round(VW*DPR));
   c.height = Math.max(1, Math.round(VH*DPR));
-  const g = c.getContext('2d');
+  c.style.width = VW+'px'; c.style.height = VH+'px';
   g.setTransform(DPR,0,0,DPR,0,0);
-  return {c,g};
 }
 function rr(g,x,y,w,h,r){
   r = Math.min(r, w/2, h/2);
@@ -505,93 +639,136 @@ function rr(g,x,y,w,h,r){
   g.closePath();
 }
 
-/* boustrophedon: 1..10 left to right, 11..20 back again, so consecutive
-   stones are always exactly one cell apart and a step reads as one length */
-function tileCol(n){ const r = (n-1)/COLS|0, i = (n-1)%COLS; return (r%2===0) ? i : COLS-1-i; }
+/* read like a book: 1..10 left to right, then 11..20 starting again at the left.
+   That is the hundred chart children already know from school, and multiples of
+   one number keep a fixed shape on it (10 = a column, 5 = two, 9 = a diagonal).
+   Each stone sits a hair off the grid so the valley does not look ruled. */
+const JX = new Float32Array(TILES+1), JY = new Float32Array(TILES+1);
+(() => { const r = mulberry32(8812); for(let n=1;n<=TILES;n++){ JX[n]=(r()-0.5)*0.07; JY[n]=(r()-0.5)*0.07; } })();
+function tileCol(n){ return (n-1)%COLS; }
 function tileRow(n){ return (n-1)/COLS|0; }
-function tileX(n){ return L.gx + (tileCol(n)+0.5)*L.cell; }
-function tileY(n){ return L.gy + (tileRow(n)+0.5)*L.cell; }
+function tileX(n){ return n===0 ? L.startX : L.gx + (tileCol(n)+0.5+JX[n])*L.cell; }
+function tileY(n){ return n===0 ? L.startY : L.gy + (tileRow(n)+0.5+JY[n])*L.cell; }
 function tileAt(px,py){
   const c = Math.floor((px-L.gx)/L.cell), r = Math.floor((py-L.gy)/L.cell);
   if(c<0||c>=COLS||r<0||r>=ROWS) return 0;
-  const i = (r%2===0) ? c : COLS-1-c;
-  return r*COLS + i + 1;
-}
-/* position along the trail for a fractional tile index (0 = the start post) */
-function pathPoint(t){
-  t = clamp(t, 0, TILES);
-  const a = Math.floor(t), b = Math.min(TILES, a+1), f = t-a;
-  const ax = a===0 ? L.startX : tileX(a), ay = a===0 ? L.startY : tileY(a);
-  const bx = b===0 ? L.startX : tileX(b), by = b===0 ? L.startY : tileY(b);
-  return { x: lerp(ax,bx,f), y: lerp(ay,by,f) };
+  return r*COLS + c + 1;
 }
 
 function layout(){
   VW = Math.max(280, window.innerWidth);
-  VH = Math.max(360, window.innerHeight);
-  DPR = Math.min(2, window.devicePixelRatio || 1);   // 3x phones cost frames for nothing
-  stage.width  = Math.round(VW*DPR);
-  stage.height = Math.round(VH*DPR);
-  stage.style.width = VW+'px'; stage.style.height = VH+'px';
-  ctx.setTransform(DPR,0,0,DPR,0,0);
+  VH = Math.max(320, window.innerHeight);
+  /* full device density up to 3x, so numerals stay sharp on modern phones */
+  DPR = Math.min(3, window.devicePixelRatio || 1);
+  sizeCanvas(bgC, bctx); sizeCanvas(stage, ctx);
 
-  const safeTop = 0, padX = VW<420 ? 9 : 16;
+  const padX = VW<420 ? 9 : 16;
   L.land = VW > VH*1.12;
 
   if(L.land){
-    L.hw = clamp(VW*0.30, 190, 300);
-    L.hy = 14; L.hh = Math.min(VH-96, 292);
-    const availW = VW - L.hw - padX*3;
-    const availH = VH - 26;
+    L.hw = clamp(VW*0.30, 200, 440);
+    L.hy = 12; L.hh = clamp(VH*0.25, 96, 172);
+    const availW = VW - L.hw - padX*3, availH = VH - 24;
     L.cell = Math.floor(Math.min(availW/10.1, availH/11.9));
     L.gw = L.cell*COLS; L.gh = L.cell*ROWS;
-    /* keep plaque and path together as one composition instead of pinned to opposite edges */
+    /* plaque, nest and path stay one composition instead of pinned to opposite edges */
     const contentW = L.hw + padX*2 + L.gw;
     const groupX = Math.max(padX, Math.round((VW - contentW)/2));
-    L.hx = groupX;
-    L.gx = groupX + L.hw + padX*2;
+    L.hx = groupX; L.gx = groupX + L.hw + padX*2;
     const gap = 1.75*L.cell;
-    L.gy = Math.round(13 + gap + Math.max(0, availH - L.gh - gap)*0.5);
-    L.herdX = L.hx; L.herdW = L.hw; L.herdY = VH - 24;
+    L.gy = Math.round(12 + gap + Math.max(0, availH - L.gh - gap)*0.5);
+    L.nx = L.hx; L.nw = L.hw; L.ny = L.hy + L.hh + 12; L.nh = VH - 10 - L.ny;
   }else{
-    L.hh = clamp(VH*0.152, 104, 164);
-    L.hx = padX; L.hy = safeTop + 10; L.hw = VW - padX*2 - 78;
+    L.hh = clamp(VH*0.125, 90, 124);
+    L.hx = padX; L.hy = 10; L.hw = VW - padX*2 - 80;
+    const nestMin = clamp(VH*0.14, 84, 170);
     const availW = VW - padX*2;
-    const availH = VH - (L.hy + L.hh) - 56;
-    L.cell = Math.floor(Math.min(availW/10.06, availH/11.95));
+    const availH = VH - (L.hy + L.hh) - nestMin - 10;
+    L.cell = Math.floor(Math.min(availW/10.06, availH/11.8));
     L.gw = L.cell*COLS; L.gh = L.cell*ROWS;
     L.gx = Math.round((VW - L.gw)/2);
     const gap = 1.78*L.cell;
-    L.gy = Math.round(L.hy + L.hh + gap + Math.max(0, availH - L.gh - gap)*0.52);
-    L.herdX = padX; L.herdW = VW - padX*2; L.herdY = VH - 22;
+    const free = VH - (L.hy + L.hh) - gap - L.gh - nestMin - 10;
+    L.gy = Math.round(L.hy + L.hh + gap + Math.max(0, free)*0.3);
+    L.nx = padX; L.nw = VW - padX*2; L.ny = L.gy + L.gh + 8; L.nh = VH - 6 - L.ny;
   }
   L.startX = L.gx + 0.5*L.cell;
   L.startY = L.gy - 0.66*L.cell;
   L.horizon = Math.max(52, L.gy - 1.62*L.cell);
+  /* the menu chip's footprint, so the number bubble never slides under it */
+  const cw = coarse ? 92 : 118;
+  L.chip = { x: VW - 12 - cw, y: 0, w: cw + 12, h: 58 };
 
+  nestLayout();
   Art.build();
+  boardKey = '';
+  markFull();
+  buildBoardFor(G.round);
+}
+
+/* Mama and the nest fill the corner the path leaves free: under the path on a
+   phone, under the plaque on a wide screen */
+function nestLayout(){
+  const N = ROUNDS;
+  const tall = L.nh > L.nw*1.15;
+  let ms, x0, x1, perRow, cy;
+  if(tall){
+    ms = clamp(Math.min(L.nh*0.28, L.nw*0.40), 40, 180);
+    x0 = L.nx + 8; x1 = L.nx + L.nw - 8;
+    perRow = N > 5 ? Math.ceil(N/2) : N;
+  }else{
+    ms = clamp(Math.min(L.nh*0.48, L.nw*0.22), 34, 130);
+    x0 = L.nx + ms*1.75; x1 = L.nx + L.nw - 6;
+    perRow = (N > 5 && (x1-x0)/N < 34) ? Math.ceil(N/2) : N;
+  }
+  const nw = Math.max(60, x1 - x0);
+  const rows = Math.ceil(N/perRow);
+  const bs = clamp(Math.min(nw/perRow*0.66, (L.nh*(tall?0.30:0.62))/rows), 14, tall ? 60 : 46);
+  const rowH = bs*1.02;
+  const nestH = rows*rowH + bs*0.5;
+  if(tall){
+    const comp = ms*1.15 + nestH;
+    const top = L.ny + Math.max(0, (L.nh - comp)/2);
+    cy = top + ms*1.15 + nestH/2 - ms*0.10;
+  }else cy = L.ny + L.nh*0.52;
+  L.nest = { x0, x1, nw, perRow, rows, bs, rowH, cy, top: cy - nestH/2, bottom: cy + nestH/2, tall };
+  rimCache = null; boardKey = '';
+  L.ms = ms;
+  if(tall){ L.mamaX = L.nx + Math.max(L.nw*0.32, ms*0.9); L.mamaY = L.nest.top + bs*0.35; }
+  else    { L.mamaX = L.nx + ms*0.92;   L.mamaY = Math.min(L.ny + L.nh - 4, L.nest.bottom); }
+}
+function herdSize(){ return L.nest ? L.nest.bs : 20; }
+function slotPos(i){
+  const N = L.nest;
+  const row = Math.floor(i/N.perRow), col = i % N.perRow;
+  const inRow = Math.min(N.perRow, ROUNDS - row*N.perRow);
+  const gap = N.nw / N.perRow;
+  const x = (N.x0 + N.x1)/2 + (col - (inRow-1)/2)*gap;
+  const y = N.top + N.bs*0.30 + (row+1)*N.rowH;
+  return [x, y];
 }
 
 /* ============================================================
    3 · art — everything drawn, nothing downloaded
    ============================================================ */
 const Art = (() => {
-  let bg=null, stones=null, numsRuler=null, numsRest=null, grain=null;
+  let grainSrc = null, valley = null;
+  const sprites = {};
 
   function grainPattern(g){
-    if(grain) return grain;
-    const t = document.createElement('canvas'); t.width = t.height = 96;
-    const tg = t.getContext('2d');
-    const img = tg.createImageData(96,96);
-    const r = mulberry32(20260819);
-    for(let i=0;i<img.data.length;i+=4){
-      const v = 128 + (r()-0.5)*150;
-      img.data[i]=img.data[i+1]=img.data[i+2]=v;
-      img.data[i+3]= r()<0.5 ? 26 : 12;
+    if(!grainSrc){
+      grainSrc = document.createElement('canvas'); grainSrc.width = grainSrc.height = 96;
+      const tg = grainSrc.getContext('2d');
+      const img = tg.createImageData(96,96);
+      const r = mulberry32(20260819);
+      for(let i=0;i<img.data.length;i+=4){
+        const v = 128 + (r()-0.5)*150;
+        img.data[i]=img.data[i+1]=img.data[i+2]=v;
+        img.data[i+3]= r()<0.5 ? 26 : 12;
+      }
+      tg.putImageData(img,0,0);
     }
-    tg.putImageData(img,0,0);
-    grain = g.createPattern(t,'repeat');
-    return grain;
+    return g.createPattern(grainSrc,'repeat');
   }
 
   function frond(g, x, y, len, ang, w, col){
@@ -602,7 +779,7 @@ const Art = (() => {
     const n = 9;
     for(let i=1;i<=n;i++){
       const t = i/n;
-      const px = lerp(0,len,t)*1.0, py = lerp(0,-len*0.30,t*t);
+      const px = lerp(0,len,t), py = lerp(0,-len*0.30,t*t);
       const ll = w*(1-t*0.72);
       g.lineWidth = Math.max(1, ll*0.34);
       g.beginPath(); g.moveTo(px,py); g.lineTo(px - ll*0.22, py - ll); g.stroke();
@@ -627,9 +804,9 @@ const Art = (() => {
     g.fillStyle = col; g.fill();
   }
 
-  function buildBackground(){
-    const {c,g} = newLayer();
+  function buildBackground(g){
     const hz = L.horizon;
+    g.clearRect(0,0,VW,VH);
 
     /* sky, warm at the horizon, cool overhead */
     const sky = g.createLinearGradient(0,0,0,hz+2);
@@ -649,7 +826,6 @@ const Art = (() => {
     g.fillStyle = 'rgba(255,236,197,.92)';
     g.beginPath(); g.arc(sunX,sunY, Math.max(14, VW*0.045), 0, TAU); g.fill();
 
-    /* flat cloud bars */
     const cr = mulberry32(4471);
     for(let i=0;i<7;i++){
       const cy = cr()*hz*0.62, cw = VW*(0.16+cr()*0.3), cx = cr()*VW - cw*0.3;
@@ -658,8 +834,8 @@ const Art = (() => {
       rr(g, cx, cy, cw, ch, ch/2); g.fill();
     }
 
-    /* far volcano with a slow plume */
-    const vx = VW*0.20, vw = VW*0.42, vh = Math.min(VH*0.14, hz*0.62);
+    /* far volcano; its plume is animated on the top layer */
+    const vx = L.land ? VW*0.86 : VW*0.20, vw = L.land ? VW*0.22 : VW*0.42, vh = Math.min(VH*0.14, hz*0.62);
     g.fillStyle = '#2b4b50';
     g.beginPath();
     g.moveTo(vx-vw/2, hz);
@@ -670,19 +846,13 @@ const Art = (() => {
     g.fillStyle = 'rgba(255,205,150,.18)';
     g.beginPath();
     g.moveTo(vx+vw*0.09, hz-vh*0.98); g.lineTo(vx+vw/2, hz); g.lineTo(vx+vw*0.2, hz); g.closePath(); g.fill();
-    const pr = mulberry32(99);
-    for(let i=0;i<9;i++){
-      const t=i/9, px = vx - vw*0.02 + Math.sin(i*1.4)*vw*0.10*t*2.2;
-      const py = hz - vh - t*vh*0.85, prd = vw*(0.035+t*0.075);
-      g.fillStyle = 'rgba(226,214,198,'+(0.16*(1-t)+0.03).toFixed(3)+')';
-      g.beginPath(); g.arc(px,py,prd,0,TAU); g.fill();
-    }
+    g.fillStyle = 'rgba(255,120,60,.55)';
+    g.beginPath(); g.ellipse(vx-vw*0.01, hz-vh*0.99, vw*0.09, Math.max(1.5,vh*0.035), 0, 0, TAU); g.fill();
+    L.vol = { x: vx - vw*0.01, top: hz - vh, w: vw, h: vh };
 
-    /* three silhouette depths */
     ridge(g, hz - VH*0.030, VH*0.016, '#20444a', 7, 9);
     ridge(g, hz - VH*0.012, VH*0.011, '#163334', 3, 13);
 
-    /* canopy of ferns along the horizon */
     const fr = mulberry32(1212);
     for(let i=0;i<Math.ceil(VW/34);i++){
       const x = fr()*VW, len = VH*0.045*(0.6+fr()*0.9);
@@ -698,7 +868,6 @@ const Art = (() => {
     g.fillStyle = 'rgba(255,196,128,.10)';
     g.fillRect(0,hz,VW,Math.max(2,VH*0.012));
 
-    /* soil speckle so no area is a dead flat fill */
     const sr = mulberry32(777);
     for(let i=0;i<380;i++){
       const x = sr()*VW, y = hz + sr()*(VH-hz);
@@ -707,6 +876,16 @@ const Art = (() => {
       g.beginPath(); g.arc(x,y,rad,0,TAU); g.fill();
     }
     g.save(); g.globalAlpha=.5; g.fillStyle = grainPattern(g); g.fillRect(0,0,VW,VH); g.restore();
+
+    /* moss and tiny ferns between the stones, so the path reads as ground, not a table */
+    const mr = mulberry32(6060);
+    for(let i=0;i<46;i++){
+      const cx = L.gx + Math.round(mr()*COLS)*L.cell + (mr()-0.5)*L.cell*0.2;
+      const cy = L.gy + Math.round(mr()*ROWS)*L.cell + (mr()-0.5)*L.cell*0.2;
+      g.fillStyle = mr()<0.5 ? 'rgba(86,130,64,.38)' : 'rgba(60,98,52,.42)';
+      g.beginPath(); g.ellipse(cx, cy, L.cell*(0.10+mr()*0.12), L.cell*(0.06+mr()*0.06), mr()*3, 0, TAU); g.fill();
+      if(mr()<0.45) frond(g, cx, cy, L.cell*0.38, -Math.PI*0.5+(mr()-0.5)*1.2, L.cell*0.08, 'rgba(98,150,70,.55)');
+    }
 
     /* foreground fronds, kept out of the play area */
     const gr = mulberry32(5150);
@@ -721,147 +900,186 @@ const Art = (() => {
       g.strokeStyle='#0f2419'; g.lineWidth=1.6; g.lineCap='round';
       g.beginPath(); g.moveTo(x,VH+2); g.quadraticCurveTo(x+(gr()-0.5)*10, VH-h*0.6, x+(gr()-0.5)*22, VH-h); g.stroke();
     }
-    bg = c;
   }
 
-  function stoneShape(g, n, cell){
-    const x = tileX(n), y = tileY(n), s = cell*0.86;
-    rr(g, x-s/2, y-s/2, s, s, s*0.26);
-  }
-
-  function buildStones(){
-    const a = newLayer(), b = newLayer(), d = newLayer();
-    const g = a.g, cell = L.cell;
-    const sr = mulberry32(31337);
-
-    for(let n=1;n<=TILES;n++){
-      const x = tileX(n), y = tileY(n);
-      const s = cell*(0.845 + sr()*0.035);
-      const tilt = (sr()-0.5)*0.05;
-      const ruler = n%10===0;
-
-      g.save(); g.translate(x,y); g.rotate(tilt);
-
-      /* contact shadow — without it a stone looks pasted on the soil */
-      g.fillStyle = 'rgba(0,0,0,.42)';
-      g.beginPath(); g.ellipse(0, s*0.40, s*0.47, s*0.17, 0, 0, TAU); g.fill();
-
-      /* body, lit from the upper left like the rest of the valley */
-      const grd = g.createLinearGradient(-s/2,-s/2,s/2,s/2);
-      if(ruler){
-        grd.addColorStop(0,'#f0e3c6'); grd.addColorStop(0.5,'#d8c6a2'); grd.addColorStop(1,'#8d7a5c');
-      }else{
-        grd.addColorStop(0,PAL.stoneHi); grd.addColorStop(0.52,PAL.stone); grd.addColorStop(1,PAL.stoneLo);
-      }
-      g.fillStyle = grd;
-      rr(g,-s/2,-s/2,s,s,s*0.26); g.fill();
-
-      /* top bevel + lower inner shade */
-      g.save(); rr(g,-s/2,-s/2,s,s,s*0.26); g.clip();
-      g.strokeStyle='rgba(255,248,228,.55)'; g.lineWidth=Math.max(1,s*0.055);
-      g.beginPath(); g.moveTo(-s/2+s*0.1,-s/2+s*0.03); g.lineTo(s/2-s*0.06,-s/2+s*0.03); g.stroke();
+  /* three kinds of stone, drawn once per layout and stamped 100 times:
+     lit = Rex can land here this round, plain = neutral, dim = a pebble he jumps over */
+  function makeStone(kind, ruler){
+    const cell = L.cell, size = Math.ceil(cell*1.12);
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.max(1, Math.ceil(size*DPR));
+    const g = c.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.translate(size/2, size/2);
+    const s = cell*(kind==='lit' ? 0.90 : kind==='plain' ? 0.84 : 0.64);
+    if(kind==='lit'){
+      const gl = g.createRadialGradient(0,0,s*0.3,0,0,size*0.56);
+      gl.addColorStop(0,'rgba(255,214,120,.30)'); gl.addColorStop(1,'rgba(255,214,120,0)');
+      g.fillStyle = gl; g.fillRect(-size/2,-size/2,size,size);
+    }
+    g.fillStyle = kind==='dim' ? 'rgba(0,0,0,.30)' : 'rgba(0,0,0,.42)';
+    g.beginPath(); g.ellipse(0, s*0.40, s*0.48, s*0.17, 0, 0, TAU); g.fill();
+    const grd = g.createLinearGradient(-s/2,-s/2,s/2,s/2);
+    if(kind==='lit'){ grd.addColorStop(0,'#fff6dc'); grd.addColorStop(0.5,ruler?'#ecd7a6':'#efdcae'); grd.addColorStop(1,'#a8895a'); }
+    else if(kind==='plain'){
+      if(ruler){ grd.addColorStop(0,'#f0e3c6'); grd.addColorStop(0.5,'#d8c6a2'); grd.addColorStop(1,'#8d7a5c'); }
+      else{ grd.addColorStop(0,PAL.stoneHi); grd.addColorStop(0.52,PAL.stone); grd.addColorStop(1,PAL.stoneLo); }
+    }else{ grd.addColorStop(0,'#86745a'); grd.addColorStop(0.55,'#66553f'); grd.addColorStop(1,'#43372a'); }
+    g.fillStyle = grd;
+    const rad = kind==='dim' ? s*0.40 : s*0.26;
+    rr(g,-s/2,-s/2,s,s,rad); g.fill();
+    g.save(); rr(g,-s/2,-s/2,s,s,rad); g.clip();
+    g.strokeStyle = kind==='dim' ? 'rgba(255,240,210,.18)' : 'rgba(255,248,228,.55)';
+    g.lineWidth=Math.max(1,s*0.055);
+    g.beginPath(); g.moveTo(-s/2+s*0.1,-s/2+s*0.03); g.lineTo(s/2-s*0.06,-s/2+s*0.03); g.stroke();
+    if(kind!=='dim'){
       g.fillStyle='rgba(60,40,20,.16)';
       g.beginPath(); g.moveTo(-s/2,s/2); g.lineTo(s/2,s*0.06); g.lineTo(s/2,s/2); g.closePath(); g.fill();
-      g.globalAlpha=.85; g.fillStyle=grainPattern(g); g.fillRect(-s/2,-s/2,s,s);
-      g.restore();
+    }
+    g.globalAlpha=.85; g.fillStyle=grainPattern(g); g.fillRect(-s/2,-s/2,s,s);
+    g.restore();
+    if(ruler && kind!=='dim'){
+      g.strokeStyle='rgba(255,252,240,.75)'; g.lineWidth=Math.max(1.2,s*0.048);
+      rr(g,-s*0.40,-s*0.40,s*0.80,s*0.80,s*0.20); g.stroke();
+    }
+    if(kind==='lit'){
+      g.strokeStyle='rgba(255,226,140,.95)'; g.lineWidth=Math.max(1.5,s*0.05);
+      rr(g,-s/2+1,-s/2+1,s-2,s-2,rad); g.stroke();
+    }
+    return { c, size };
+  }
 
-      /* the ruler stone every ten wears a bone inlay */
-      if(ruler){
-        g.strokeStyle='rgba(255,252,240,.75)'; g.lineWidth=Math.max(1.2,s*0.048);
-        rr(g,-s*0.40,-s*0.40,s*0.80,s*0.80,s*0.20); g.stroke();
-      }else if(n%5===0){
-        g.fillStyle='rgba(60,42,22,.34)';
-        g.beginPath(); g.arc(0, s*0.31, s*0.045, 0, TAU); g.fill();
+  function buildSprites(){
+    for(const k of ['lit','plain','dim']){ sprites[k] = makeStone(k,false); sprites[k+'R'] = makeStone(k,true); }
+  }
+
+  function drawStartPost(g){
+    const x = L.startX, y = L.startY + L.cell*0.30;
+    g.save();
+    g.fillStyle='rgba(0,0,0,.4)';
+    g.beginPath(); g.ellipse(x, y+2, L.cell*0.30, L.cell*0.10, 0,0,TAU); g.fill();
+    g.fillStyle = '#6a4b2c';
+    rr(g, x-L.cell*0.055, y-L.cell*0.60, L.cell*0.11, L.cell*0.62, L.cell*0.04); g.fill();
+    const pg = g.createLinearGradient(0, y-L.cell*0.95, 0, y-L.cell*0.52);
+    pg.addColorStop(0,'#f2e6c6'); pg.addColorStop(1,'#cdbb93');
+    g.fillStyle = pg;
+    rr(g, x-L.cell*0.26, y-L.cell*0.96, L.cell*0.52, L.cell*0.42, L.cell*0.10); g.fill();
+    g.strokeStyle='rgba(90,70,40,.55)'; g.lineWidth=1.5;
+    rr(g, x-L.cell*0.26, y-L.cell*0.96, L.cell*0.52, L.cell*0.42, L.cell*0.10); g.stroke();
+    g.fillStyle='#4a3418'; g.font='900 '+Math.round(L.cell*0.30)+'px '+UIF;
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillText('0', x, y-L.cell*0.74);
+    g.restore();
+  }
+
+  /* mode: 'hop' lights the multiples of S, 'factor' lights the first row, 'plain' lights nothing */
+  function buildBoard(mode, S, dusk){
+    const g = bctx;
+    g.setTransform(1,0,0,1,0,0);
+    g.drawImage(valley, 0, 0);
+    g.setTransform(DPR,0,0,DPR,0,0);
+    /* the day goes down over a run; the stones stay bright */
+    if(dusk > 0){
+      const a = Math.pow(dusk,1.3)*0.85;
+      const dg = g.createLinearGradient(0,0,0,VH);
+      dg.addColorStop(0,'rgba(40,24,90,'+(0.66*a).toFixed(3)+')');
+      dg.addColorStop(0.28,'rgba(30,20,72,'+(0.44*a).toFixed(3)+')');
+      dg.addColorStop(1,'rgba(12,10,34,'+(0.36*a).toFixed(3)+')');
+      g.fillStyle = dg; g.fillRect(0,0,VW,VH);
+    }
+    if(dusk > 0.4){
+      const a = clamp((dusk-0.4)/0.45, 0, 1);
+      g.save(); g.fillStyle = '#fff6e0';
+      for(const [sx, sy, ph, rad] of STARS){
+        const y = sy*(L.horizon-10);
+        if(y < 4) continue;
+        g.globalAlpha = a*(0.45 + 0.35*Math.sin(ph*3));
+        g.beginPath(); g.arc(sx*VW, y, rad, 0, TAU); g.fill();
       }
       g.restore();
     }
-
-    /* numerals on two layers so the fog can hide the in-between ones
-       while the every-ten ruler stays readable */
-    for(const [layer, want] of [[b.g, true],[d.g, false]]){
-      const gg = layer;
-      gg.textAlign='center'; gg.textBaseline='middle';
-      for(let n=1;n<=TILES;n++){
-        const ruler = n%10===0;
-        if(ruler !== want) continue;
-        const x = tileX(n), y = tileY(n);
-        const fs = Math.round(cell*(n>=100?0.335:0.40));
-        gg.font = (ruler?'900 ':'800 ')+fs+'px '+UIF;
-        gg.fillStyle = 'rgba(52,36,18,.55)';
-        gg.fillText(String(n), x, y-Math.max(1,cell*0.028));
-        gg.fillStyle = ruler ? '#4a3418' : 'rgba(70,50,26,.9)';
-        gg.fillText(String(n), x, y+Math.max(1,cell*0.012));
-      }
+    const kinds = boardKinds;
+    for(let n=1;n<=TILES;n++){
+      const kind = mode==='hop' ? (n%S===0 ? 'lit' : 'dim')
+                 : mode==='factor' ? (n<=COLS ? 'lit' : 'dim')
+                 : 'plain';
+      kinds[n] = kind;
+      const sp = sprites[kind + (n%10===0 ? 'R' : '')];
+      g.drawImage(sp.c, tileX(n)-sp.size/2, tileY(n)-sp.size/2, sp.size, sp.size);
     }
-    stones = a.c; numsRuler = b.c; numsRest = d.c;
+    g.textAlign='center'; g.textBaseline='middle';
+    for(let n=1;n<=TILES;n++){
+      const kind = kinds[n], ruler = n%10===0;
+      const x = tileX(n), y = tileY(n);
+      if(kind==='dim'){
+        g.font = '800 '+Math.round(L.cell*(n>=100?0.27:0.32))+'px '+UIF;
+        g.fillStyle = 'rgba(244,230,198,.78)';
+        g.fillText(String(n), x, y+1);
+        continue;
+      }
+      const fs = Math.round(L.cell*(kind==='lit' ? (n>=100?0.36:0.44) : (n>=100?0.335:0.40)));
+      g.font = (ruler||kind==='lit'?'900 ':'800 ')+fs+'px '+UIF;
+      g.fillStyle = 'rgba(52,36,18,.55)';
+      g.fillText(String(n), x, y-Math.max(1,L.cell*0.028));
+      g.fillStyle = kind==='lit' ? '#3a2508' : (ruler ? '#4a3418' : 'rgba(70,50,26,.9)');
+      g.fillText(String(n), x, y+Math.max(1,L.cell*0.012));
+    }
+    drawStartPost(g);
+    nestBowl(g);
   }
 
   /* ---- Rex ---------------------------------------------------------- */
-  function drawRex(g, x, y, s, dir, phase, squash, baby){
+  function drawRex(g, x, y, s, dir, phase, squash, baby, pal){
+    const C = pal || REX_COL;
     const sq = squash||0;
     const bodyH = s*(1-sq*0.22), bodyW = s*(1+sq*0.20);
     const bob = Math.sin(phase*TAU)*s*0.035;
     const headScale = baby ? 1.24 : 1;
 
     g.save(); g.translate(x, y); g.scale(dir, 1);
-
-    /* contact shadow */
     g.fillStyle='rgba(0,0,0,.38)';
     g.beginPath(); g.ellipse(0, 0, bodyW*0.46, s*0.11, 0, 0, TAU); g.fill();
-
     g.translate(0, -bodyH*0.02 + bob);
 
-    /* tail */
-    g.fillStyle = PAL.rexLo;
+    g.fillStyle = C.lo;
     g.beginPath();
     g.moveTo(-bodyW*0.20, -bodyH*0.44);
     g.quadraticCurveTo(-bodyW*0.72, -bodyH*0.52 + Math.sin(phase*TAU+1)*s*0.05, -bodyW*0.86, -bodyH*0.18);
     g.quadraticCurveTo(-bodyW*0.62, -bodyH*0.30, -bodyW*0.18, -bodyH*0.26);
     g.closePath(); g.fill();
 
-    /* back leg */
     const swing = Math.sin(phase*TAU)*s*0.14;
-    g.fillStyle = PAL.rexLo;
+    g.fillStyle = C.lo;
     rr(g, -bodyW*0.30 - swing, -bodyH*0.30, bodyW*0.24, bodyH*0.30, s*0.07); g.fill();
     g.beginPath(); g.ellipse(-bodyW*0.19-swing, -bodyH*0.02, bodyW*0.17, s*0.055,0,0,TAU); g.fill();
 
-    /* body */
     const bgr = g.createLinearGradient(-bodyW*0.4,-bodyH*0.95, bodyW*0.4, -bodyH*0.1);
-    bgr.addColorStop(0,'#98da6a'); bgr.addColorStop(0.55,PAL.rex); bgr.addColorStop(1,PAL.rexLo);
+    bgr.addColorStop(0,C.hi); bgr.addColorStop(0.55,C.body); bgr.addColorStop(1,C.lo);
     g.fillStyle = bgr;
     g.beginPath(); g.ellipse(0, -bodyH*0.46, bodyW*0.40, bodyH*0.40, 0, 0, TAU); g.fill();
 
-    /* belly */
-    g.fillStyle = PAL.rexBelly;
+    g.fillStyle = C.belly;
     g.beginPath(); g.ellipse(bodyW*0.07, -bodyH*0.34, bodyW*0.26, bodyH*0.24, 0, 0, TAU); g.fill();
 
-    /* back plates */
-    g.fillStyle = '#f0a83e';
+    g.fillStyle = C.plate;
     for(let i=0;i<3;i++){
       const px = -bodyW*(0.30 - i*0.17), py = -bodyH*(0.72 + (i===1?0.07:0));
       g.beginPath(); g.moveTo(px-s*0.055,py+s*0.05); g.lineTo(px, py-s*0.09); g.lineTo(px+s*0.055,py+s*0.05); g.closePath(); g.fill();
     }
 
-    /* front leg */
-    g.fillStyle = PAL.rex;
+    g.fillStyle = C.body;
     rr(g, bodyW*0.06 + swing, -bodyH*0.30, bodyW*0.24, bodyH*0.30, s*0.07); g.fill();
-    g.fillStyle = PAL.rexLo;
+    g.fillStyle = C.lo;
     g.beginPath(); g.ellipse(bodyW*0.20+swing, -bodyH*0.02, bodyW*0.17, s*0.055,0,0,TAU); g.fill();
 
-    /* head */
     const hx = bodyW*0.30, hy = -bodyH*(0.74)*headScale;
     g.fillStyle = bgr;
     g.beginPath(); g.ellipse(hx, hy, bodyW*0.28*headScale, bodyH*0.25*headScale, -0.12, 0, TAU); g.fill();
     g.beginPath(); g.ellipse(hx+bodyW*0.20*headScale, hy+bodyH*0.05*headScale, bodyW*0.16*headScale, bodyH*0.13*headScale, 0.05, 0, TAU); g.fill();
-    /* snout shade + nostril */
     g.fillStyle='rgba(40,80,26,.22)';
     g.beginPath(); g.ellipse(hx+bodyW*0.22*headScale, hy+bodyH*0.10*headScale, bodyW*0.12*headScale, bodyH*0.06*headScale,0,0,TAU); g.fill();
     g.fillStyle='rgba(30,60,20,.6)';
     g.beginPath(); g.arc(hx+bodyW*0.32*headScale, hy+bodyH*0.01*headScale, s*0.016, 0, TAU); g.fill();
-    /* arm */
-    g.fillStyle = PAL.rexLo;
+    g.fillStyle = C.lo;
     rr(g, bodyW*0.16, -bodyH*0.50, bodyW*0.16, bodyH*0.10, s*0.035); g.fill();
-    /* eye */
     g.fillStyle='#fffaf0';
     g.beginPath(); g.ellipse(hx+bodyW*0.08*headScale, hy-bodyH*0.03*headScale, bodyW*0.085*headScale, bodyH*0.085*headScale,0,0,TAU); g.fill();
     g.fillStyle='#1e2a16';
@@ -869,19 +1087,19 @@ const Art = (() => {
     g.fillStyle='rgba(255,255,255,.95)';
     g.beginPath(); g.arc(hx+bodyW*0.125*headScale, hy-bodyH*0.055*headScale, bodyW*0.018*headScale, 0, TAU); g.fill();
 
-    /* rim light so he separates from anything he crosses */
     g.strokeStyle='rgba(255,238,190,.5)'; g.lineWidth=Math.max(1,s*0.028);
     g.beginPath(); g.ellipse(0,-bodyH*0.46, bodyW*0.40, bodyH*0.40, 0, Math.PI*1.08, Math.PI*1.72); g.stroke();
-
     g.restore();
   }
 
   /* ---- egg ---------------------------------------------------------- */
   function drawEgg(g, x, y, s, opts){
+    if(!(s > 0.5)) return;          // an egg that is still growing from nothing
     const o = opts||{};
     const crack = o.crack||0, glow = o.glow||0, bounce = o.bounce||0;
     g.save(); g.translate(x, y - s*0.06 - bounce);
-
+    if(o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    if(o.tilt) g.rotate(o.tilt);
     if(glow>0){
       const gg = g.createRadialGradient(0,-s*0.1,0,0,-s*0.1,s*1.5);
       gg.addColorStop(0,'rgba(255,214,90,'+(0.42*glow).toFixed(3)+')');
@@ -903,7 +1121,8 @@ const Art = (() => {
       else    g.ellipse(0,-s*0.06,s*0.40,s*0.52,0,0,Math.PI);
       g.closePath();
       const eg = g.createLinearGradient(-s*0.4,-s*0.6,s*0.3,s*0.45);
-      eg.addColorStop(0,'#fff6dd'); eg.addColorStop(0.5,'#ffe9a8'); eg.addColorStop(1,'#c9a24e');
+      if(o.gold){ eg.addColorStop(0,'#fffbe0'); eg.addColorStop(0.45,'#ffd84a'); eg.addColorStop(1,'#b97d0c'); }
+      else{ eg.addColorStop(0,'#fff6dd'); eg.addColorStop(0.5,'#ffe9a8'); eg.addColorStop(1,'#c9a24e'); }
       g.fillStyle=eg; g.fill();
       g.save(); g.clip();
       const er = mulberry32(top?11:22);
@@ -932,13 +1151,34 @@ const Art = (() => {
     g.restore();
   }
 
+  /* what Rex digs up when the egg is not there: a fossil, never a punishment */
+  function drawFossil(g, x, y, s, kind, rot){
+    g.save(); g.translate(x, y); g.rotate(rot||0);
+    g.lineJoin='round';
+    g.fillStyle='#f3ead2'; g.strokeStyle='rgba(90,70,40,.85)'; g.lineWidth=Math.max(1,s*0.06);
+    if(kind===0){
+      rr(g,-s*0.36,-s*0.08,s*0.72,s*0.16,s*0.08); g.fill(); g.stroke();
+      for(const sx of [-1,1]) for(const sy of [-1,1]){
+        g.beginPath(); g.arc(sx*s*0.38, sy*s*0.09, s*0.11, 0, TAU); g.fill(); g.stroke();
+      }
+    }else{
+      g.beginPath(); g.arc(0,0,s*0.34,0,TAU); g.fill(); g.stroke();
+      g.beginPath();
+      for(let i=0;i<=40;i++){ const a=i*0.42, rad=s*0.30*(1-i/46); const px=Math.cos(a)*rad, py=Math.sin(a)*rad; i? g.lineTo(px,py) : g.moveTo(px,py); }
+      g.stroke();
+    }
+    g.restore();
+  }
+
   return {
-    build(){ buildBackground(); buildStones(); },
-    get bg(){ return bg; },
-    get stones(){ return stones; },
-    get numsRuler(){ return numsRuler; },
-    get numsRest(){ return numsRest; },
-    stoneShape, drawRex, drawEgg, frond,
+    build(){
+      buildSprites();
+      valley = document.createElement('canvas');
+      valley.width = Math.max(1, Math.round(VW*DPR)); valley.height = Math.max(1, Math.round(VH*DPR));
+      const vg = valley.getContext('2d'); vg.setTransform(DPR,0,0,DPR,0,0);
+      buildBackground(vg);
+    },
+    buildBoard, drawRex, drawEgg, drawFossil, frond,
   };
 })();
 
@@ -956,21 +1196,24 @@ const Parts = (() => {
       if(!q.a){
         head=(head+k+1)%N;
         q.a=true; q.x=x; q.y=y; q.vx=vx; q.vy=vy; q.life=life; q.max=life;
-        q.s=s; q.rot=rnd(0,TAU); q.vr=rnd(-4,4); q.kind=kind; q.hue=hue||0;
+        q.s=s; q.rot=drnd(0,TAU); q.vr=drnd(-4,4); q.kind=kind; q.hue=hue||0;
         return;
       }
     }
   }
   return {
     dust(x,y,n,cell){
-      for(let i=0;i<n;i++) spawn(x+rnd(-cell*0.2,cell*0.2), y, rnd(-1,1)*cell*2.2, rnd(-2.6,-0.6)*cell, rnd(0.3,0.6), cell*rnd(0.07,0.16), 0);
+      for(let i=0;i<n;i++) spawn(x+drnd(-cell*0.2,cell*0.2), y, drnd(-1,1)*cell*2.2, drnd(-2.6,-0.6)*cell, drnd(0.3,0.6), cell*drnd(0.07,0.16), 0);
+    },
+    dirt(x,y,n,cell){
+      for(let i=0;i<n;i++) spawn(x+drnd(-cell*0.15,cell*0.15), y, drnd(-1,1)*cell*2.8, drnd(-4.5,-1.6)*cell, drnd(0.35,0.7), cell*drnd(0.05,0.11), 3);
     },
     leaves(x,y,n,cell){
-      for(let i=0;i<n;i++) spawn(x, y, rnd(-1,1)*cell*4.2, rnd(-7,-2.4)*cell, rnd(0.8,1.5), cell*rnd(0.10,0.20), 1, rnd(0,1));
+      for(let i=0;i<n;i++) spawn(x, y, drnd(-1,1)*cell*4.2, drnd(-7,-2.4)*cell, drnd(0.8,1.5), cell*drnd(0.10,0.20), 1, drnd(0,1));
     },
     sparks(x,y,n,cell){
-      for(let i=0;i<n;i++){ const a=rnd(0,TAU), v=rnd(1.6,4.6)*cell;
-        spawn(x,y,Math.cos(a)*v,Math.sin(a)*v, rnd(0.3,0.7), cell*rnd(0.03,0.07), 2); }
+      for(let i=0;i<n;i++){ const a=drnd(0,TAU), v=drnd(1.6,4.6)*cell;
+        spawn(x,y,Math.cos(a)*v,Math.sin(a)*v, drnd(0.3,0.7), cell*drnd(0.03,0.07), 2); }
     },
     update(dt){
       for(let i=0;i<N;i++){
@@ -979,6 +1222,7 @@ const Parts = (() => {
         q.x+=q.vx*dt; q.y+=q.vy*dt; q.rot+=q.vr*dt;
         if(q.kind===1){ q.vy += 8.5*L.cell*dt; q.vx += Math.sin(q.rot*2)*L.cell*0.6*dt; q.vx*=0.995; }
         else if(q.kind===2){ q.vy += 11*L.cell*dt; q.vx*=0.94; q.vy*=0.94; }
+        else if(q.kind===3){ q.vy += 14*L.cell*dt; q.vx*=0.97; }
         else { q.vy += 5.5*L.cell*dt; q.vx*=0.93; q.vy*=0.95; }
       }
     },
@@ -993,8 +1237,9 @@ const Parts = (() => {
         }else if(q.kind===1){
           g.fillStyle = q.hue<0.4 ? '#9ed24f' : (q.hue<0.75 ? '#f2a33c' : '#4f9e46');
           g.beginPath(); g.ellipse(0,0,q.s,q.s*0.45,0,0,TAU); g.fill();
-          g.strokeStyle='rgba(30,50,20,.35)'; g.lineWidth=Math.max(0.6,q.s*0.12);
-          g.beginPath(); g.moveTo(-q.s,0); g.lineTo(q.s,0); g.stroke();
+        }else if(q.kind===3){
+          g.fillStyle='#6b4a2c';
+          g.fillRect(-q.s/2,-q.s/2,q.s,q.s);
         }else{
           g.fillStyle='#ffe9a0';
           g.beginPath(); g.arc(0,0,q.s,0,TAU); g.fill();
@@ -1002,50 +1247,69 @@ const Parts = (() => {
         g.restore();
       }
     },
+    active(){ for(let i=0;i<N;i++) if(p[i].a) return true; return false; },
     clear(){ for(let i=0;i<N;i++) p[i].a=false; }
   };
 })();
 
 /* ============================================================
-   5 · the expedition — questions, steps, spaced repetition
+   5 · the expedition — one rule, two ways to ask it, adaptive facts
    ============================================================ */
 const GROUPS = [
-  ['mic',   'Pași mici',   'tabla lui 2, 3, 4 și 5', [2,3,4,5]],
-  ['mediu', 'Pași medii',  'tabla lui 6, 7 și 8',    [6,7,8]],
-  ['mare',  'Pași mari',   'tabla lui 9 și 10',      [9,10]],
-  ['tot',   'Toată valea', 'de la 2 până la 10',     [2,3,4,5,6,7,8,9,10]],
+  ['mic',   'Pași mici',   'din 2, 3, 4, 5 și 10', [2,3,4,5,10]],
+  ['mediu', 'Pași medii',  'din 6 și din 7',       [6,7]],
+  ['mare',  'Pași mari',   'din 8 și din 9',       [8,9]],
+  ['tot',   'Toată valea', 'de la 2 până la 10',   [2,3,4,5,6,7,8,9,10]],
 ];
-const ROUNDS = 10;
-const TYPES  = ['produs','multipli','produs','factor','produs','multipli','produs','factor','produs','multipli'];
+let ROUNDS = 5;
+let GOLDEN = ROUNDS-1;
 
 /* named so the feel can be re-tuned without reading the code */
 const FEEL = {
-  stepMinS: 0.17,       // fastest a single step may animate
-  stepMaxS: 0.40,       // slowest, used when there are only two steps
-  runBudgetS: 1.55,     // a whole run aims to land inside this
+  hopMinS: 0.22,        // one hop while the finger leads him; short strides are quicker
+  hopMaxS: 0.32,
+  hopFastS: 0.075,      // shortest hop when he is catching up with a finger that ran ahead
+  leapS: 0.62,          // the one giant leap of a "salt de uriaș" round
+  homeS: 0.45,          // the big hop back to the start post
+  autoHopS: 0.21,       // the rest of the jumps once a stride is chosen
+  settleS: 0.38,        // after the finger lifts Rex sniffs; a new touch in this window keeps moving him
+  digS: 0.50,
   squashS: 0.18,
-  markPopS: 1.10,       // how long a landing number stays popped in gold
-  resultS: 1.85,
-  revealStepS: 0.13,
-  revealTailS: 1.15,
+  markPopS: 1.0,
+  resultS: 1.9, resultSkipS: 0.45,
+  missS: 2.6,  missSkipS: 0.6,
+  revealStepS: 0.17, revealTailS: 1.9, revealSkipS: 0.8,
+  finaleS: 2.9, finaleSkipS: 0.6,
+  idleHintS: 7,         // a silent ghost demo if the child has not touched anything
+  gateS: 0.40,          // input ignored after every new question, so a tap from before cannot answer it
+  mashN: 4, mashWindowS: 1.5, mashTapS: 0.22,   // a burst of short taps moves Rex but never digs
+  leapAfter: 2,         // a fact found first time twice is next asked as a giant leap, without lit stones
   shakePx: 2, shakeS: 0.12, hitstopS: 0.045,
-  fogAtStreak: 3,
-  /* a stone's touch area is the full grid cell while the stone is drawn at
-     0.86 of it, so a visible clean tap never misses and a visible miss never scores */
+  levelUp: 0.14, levelDown: 0.20,
 };
 
+/* how hard a fact feels to most children: x2, x10, x5 first, x7 and x8 last */
+const TD = {1:0, 2:0.05, 10:0.10, 5:0.20, 3:0.35, 4:0.42, 9:0.60, 6:0.66, 8:0.80, 7:0.86};
+const factDiff = (S,N) => TD[S] + TD[N]*0.75;
+const key = f => f.S+'x'+f.N;
+
 const G = {
-  phase:'menu', group:'tot',
-  queue:[], idx:0, eggs:0, streak:0, best:0, seen:0,
-  round:null, run:null,
-  chosen:0, cursor:34, useKeys:false,
-  hover:0, pointerDown:false, px:0, py:0,
-  marks:[], history:[],
-  t:0, animT:0, squash:0, shake:0, hitstop:0, nudge:0,
-  fog:0, fogTarget:0, eggT:0, revealK:0,
-  rexPos:0, rexDir:1, paused:false,
+  phase:'menu', group:'tot', len:5,
+  idx:0, eggs:0, firsts:0, best:0, level:0.15,
+  schedule:[], used:{}, nTen:0, sTen:0, retries:[], review:[], mastery:{},
+  round:null,
+  rex:{ at:0, from:0, to:0, t:0, dur:0, moving:false, big:false, lit:0 },
+  goal:0, mark:0, released:false, drag:null, consumed:new Set(), downs:[],
+  cursor:1, useKeys:false, mashHint:0,
+  marks:[], ghosts:[], holes:[], history:[], slots:[],
+  arcS:0, arcN:0, eggWob:0, autoK:0,
+  t:0, animT:0, squash:0, shake:0, hitstop:0, nudge:0, plaqueT:0, idleT:0,
+  rexDir:1, rexXY:{x:0,y:0}, paused:false, gate:0, demo:null, firstRun:false,
+  mood:{kind:'watch', t:0}, dusk:0, ptero:null,
 };
 const trail = new Float32Array(TILES+1);
+let boardKey = '';
+const boardKinds = new Array(TILES+1).fill('plain');
 
 function announce(s){ $('live').textContent = s; }
 function store(k,v){ try{ localStorage.setItem('rex.'+k, v); }catch(e){} }
@@ -1053,166 +1317,372 @@ function load(k,d){ try{ const v = localStorage.getItem('rex.'+k); return v===nu
 
 function groupSteps(id){ const g = GROUPS.find(x=>x[0]===id); return (g?g[3]:GROUPS[3][3]); }
 
-function reachable(v,S){ return v>=1 && v<=TILES && Math.ceil(v/S)*S <= TILES; }
-
-/* two near-miss eggs that are genuinely not in the S times table */
-function distractors(P,S){
-  const cand = [];
-  for(const d of [1,-1,2,-2,3,-3,4,-4,5,-5]){
-    const v = P+d;
-    if(v<1 || v>TILES) continue;
-    if(v%S===0) continue;
-    if(!reachable(v,S)) continue;
-    cand.push(v);
-  }
-  shuffle(cand);
-  const out = [];
-  for(const v of cand){
-    let ok = true;
-    for(const u of out) if(Math.abs(u-v) < 2) ok = false;
-    if(ok) out.push(v);
-    if(out.length===2) break;
-  }
-  for(let v=1; v<=TILES && out.length<2; v++){
-    if(v%S!==0 && v!==P && reachable(v,S) && out.indexOf(v)<0) out.push(v);
-  }
-  return out;
+function diffRange(steps){
+  let lo = 9, hi = -9;
+  for(const S of steps) for(let N=2;N<=10;N++){ const d = factDiff(S,N); if(d<lo) lo=d; if(d>hi) hi=d; }
+  return [lo, hi];
 }
 
-function buildQueue(groupId){
-  const steps = groupSteps(groupId);
-  let maxP = 0; for(const s of steps) if(s*10>maxP) maxP = s*10;
-  const bigLine = maxP*0.5;
-  const out = [], seen = {};
-  let bigs = 0, guard = 0;
+/* choose the unused fact whose difficulty sits nearest the child's current level */
+function chooseFact(level, spread){
+  const steps = groupSteps(G.group);
+  const [lo, hi] = diffRange(steps);
+  const want = lo + clamp(level,0,1)*(hi-lo);
+  const collect = strict => {
+    const out = [];
+    for(const S of steps) for(let N=2;N<=10;N++){
+      if(G.used[S+'x'+N]) continue;
+      if(strict && G.used[N+'x'+S]) continue;
+      /* x10 is easy and would otherwise crowd out the facts worth practising */
+      if(strict && (N===10 || S===10) && G.nTen>=2) continue;
+      if(strict && N===10 && G.sTen>=1) continue;
+      out.push({S, N, P:S*N, d:factDiff(S,N) + rnd(-0.04,0.04)});
+    }
+    return out;
+  };
+  let c = collect(true);
+  if(!c.length) c = collect(false);
+  if(!c.length){ const S = steps[0]; return {S, N:3, P:S*3}; }
+  c.sort((a,b)=> Math.abs(a.d-want) - Math.abs(b.d-want));
+  return c[Math.floor(rng()*Math.min(spread, c.length))];
+}
 
-  while(out.length < ROUNDS && guard++ < 2000){
-    const S = pick(steps);
-    const N = rndi(2,10);
-    const P = S*N;
-    const key = S+'x'+N;
-    if(seen[key]) continue;
-    const type = TYPES[out.length];
-    /* a multiples round needs room for its near-miss eggs */
-    if(type==='multipli' && (P > TILES-2 || distractors(P,S).length<2)) continue;
-    /* keep slots free so big products always show up, not only easy ones */
-    if(P < bigLine && (3-bigs) >= (ROUNDS-out.length)) continue;
-    seen[key] = 1;
-    if(P >= bigLine) bigs++;
-    out.push({S,N,P,type});
+function markUsed(f){
+  G.used[key(f)] = 1;
+  if(f.N===10 || f.S===10) G.nTen++;
+  if(f.N===10) G.sTen++;
+}
+
+function buildSchedule(){
+  if(ROUNDS <= 5){
+    if(G.firstRun) return ['produs','produs','factor','produs','golden'];
+    return ['produs', pick(['produs','factor']), 'factor', 'produs', 'golden'];
   }
-  while(out.length < ROUNDS){                       // guarded fallback, never infinite
-    const S = steps[out.length % steps.length], N = 2 + (out.length % 9);
-    out.push({S,N,P:S*N,type:TYPES[out.length]});
-  }
-  return out;
+  if(G.firstRun) return ['produs','produs','produs','factor','produs','factor','produs','produs','factor','golden'];
+  const mid = shuffle(['factor','factor','produs','produs','factor','produs']);
+  return ['produs','produs'].concat(mid, [pick(['produs','factor'])], ['golden']);
+}
+
+function setRunLength(n){
+  ROUNDS = n===10 ? 10 : 5; GOLDEN = ROUNDS-1; G.len = ROUNDS;
+  if(VW) nestLayout();
 }
 
 function newRun(){
-  SEED = (Math.random()*1e9)|0; rng = mulberry32(SEED);
-  G.queue = buildQueue(G.group);
-  G.idx = 0; G.eggs = 0; G.streak = 0; G.history.length = 0;
-  G.fog = 0; G.fogTarget = 0;
+  SEED = (Math.random()*1e9)|0; rng = mulberry32(SEED); drng = mulberry32(SEED ^ 0x5bd1e995);
+  G.firstRun = load('done','') !== '1';
+  G.schedule = buildSchedule();
+  G.idx = 0; G.eggs = 0; G.firsts = 0; G.history.length = 0; G.slots = [];
+  G.used = {}; G.nTen = 0; G.sTen = 0; G.retries = [];
+  const steps = groupSteps(G.group);
+  G.review = [];
+  try{
+    const r = JSON.parse(load('review','[]'));
+    if(Array.isArray(r)) for(const k of r){
+      const m = /^(\d+)x(\d+)$/.exec(k);
+      if(m && steps.indexOf(+m[1])>=0) G.review.push({S:+m[1], N:+m[2], P:+m[1]*+m[2]});
+    }
+  }catch(e){}
+  try{ const m = JSON.parse(load('mastery','{}')); G.mastery = (m && typeof m==='object') ? m : {}; }catch(e){ G.mastery = {}; }
+  /* start a little below where the last expedition ended, so it adapts without a test */
+  G.level = clamp(parseFloat(load('level.'+G.group, '0.2')) - 0.15, 0.05, 0.8);
+  if(G.firstRun) G.level = 0.05;
   Parts.clear();
   startRound();
 }
 
+function resetRex(){
+  const R = G.rex;
+  R.at = 0; R.from = 0; R.to = 0; R.t = 0; R.dur = 0; R.moving = false; R.big = false; R.lit = 0;
+  G.rexDir = 1; G.arcS = 0; G.arcN = 0;
+}
+
 function startRound(){
-  const f = G.queue[G.idx];
-  let type = f.type, eggs = [];
-  /* a re-queued fact can land in a slot whose question it cannot support */
-  if(type === 'multipli'){
-    const d = distractors(f.P, f.S);
-    if(d.length < 2 || f.P > TILES-2) type = 'produs';
-    else eggs = shuffle([f.P, d[0], d[1]]);
-  }else if(type === 'factor'){
-    if(f.N < 2 || f.S > COLS) type = 'produs';
-    else eggs = [f.P];
+  const idx = G.idx;
+  let type = G.schedule[idx] || 'produs';
+  const golden = type === 'golden';
+  if(golden) type = 'produs';
+
+  /* the golden egg is always a fresh, harder fact — never a retry */
+  let f = null, retry = false;
+  if(!golden){
+    const due = G.retries.findIndex(x => x.due <= idx);
+    if(due >= 0){ f = G.retries.splice(due,1)[0]; retry = true; }
+    else if(G.review.length && (idx===1 || idx===2 || idx===4)){
+      f = G.review.shift();
+      if(G.used[key(f)]) f = null;
+    }
   }
-  const r = { type, S:f.S, N:f.N, P:f.P, retry:!!f.retry, eggs, target:f.P };
-  G.round = r; G.run = null; G.chosen = 0;
-  G.marks.length = 0; G.phase = 'ask'; G.t = 0; G.eggT = 0; G.revealK = 0;
-  G.rexPos = 0; G.rexDir = 1;
-  G.cursor = type==='factor' ? clamp(G.cursor,1,COLS) : clamp(G.cursor,1,TILES);
+  if(!f){
+    if(G.firstRun && idx===0){ const S = groupSteps(G.group)[0]; f = {S, N:3, P:S*3}; }
+    else if(golden) f = chooseFact(Math.max(0.72, G.level+0.35), 3);
+    else f = chooseFact(G.level + 0.12*idx/ROUNDS, 4);     // a gentle climb inside every run
+  }
+  markUsed(f);
+
+  const leap = type==='produs' && !retry && !G.firstRun && (G.mastery[key(f)]||0) >= FEEL.leapAfter;
+  const r = { type, S:f.S, N:f.N, P:f.P, retry, hint:retry && type==='produs', golden, leap,
+              tries:0, landed:0, chose:0, leapWin:false,
+              board: type==='factor' ? 'factor' : (leap ? 'plain' : 'hop') };
+  G.round = r;
+  resetRex();
+  G.goal = 0; G.mark = 0; G.released = false; G.drag = null;
+  G.marks.length = 0; G.ghosts.length = 0; G.holes.length = 0; G.eggWob = 0;
+  G.phase = 'ask'; G.t = 0; G.plaqueT = 0; G.idleT = 0; G.mashHint = 0;
+  G.mood = {kind:'watch', t:0};
+  G.cursor = 1;
   for(let i=0;i<=TILES;i++) trail[i] = 0;
-  announce('Întrebarea '+(G.idx+1)+' din '+ROUNDS+'. '+questionText(r));
+  /* the day goes down as the expedition goes on; the golden egg is found at dusk */
+  setDusk(ROUNDS>1 ? idx/(ROUNDS-1) : 1);
+  buildBoardFor(r);
+  G.gate = performance.now() + FEEL.gateS*1000;
+
+  G.demo = null;
+  if(G.firstRun && idx===0) G.demo = {kind:'first', t:0};
+  else if(type==='factor' && load('seen.factor','') !== '1'){ G.demo = {kind:'factor', t:0}; store('seen.factor','1'); }
+
+  if(!G.ptero && idx>0 && drng() < 0.35) G.ptero = { t:0, dur:7.5, y:drnd(0.25,0.75), dir: drng()<0.5 ? 1 : -1 };
+
+  announce('Oul '+(idx+1)+' din '+ROUNDS+(golden?', oul de aur':'')+'. '+questionText(r));
+}
+
+function setDusk(p){ G.dusk = clamp(p,0,1); }
+
+function buildBoardFor(r){
+  if(!VW) return;
+  const mode = r ? r.board : 'plain';
+  const k = mode + (r ? r.S : 0) + ':' + G.dusk.toFixed(2);
+  if(k === boardKey) return;
+  boardKey = k;
+  Art.buildBoard(mode, r ? r.S : 0, G.dusk);
 }
 
 function questionText(r){
-  return r.type==='produs'   ? (r.N+' pași de câte '+r.S+'. Atinge piatra unde ajunge Rex.')
-       : r.type==='multipli' ? ('Rex face pași de câte '+r.S+'. Atinge oul la care ajunge exact.')
-       :                       ('Rex ajunge la '+r.P+' din '+r.N+' pași egali. Atinge piatra unde cade primul pas.');
+  if(r.type==='factor') return 'Oul e pe '+r.P+'. Rex face '+r.N+' sărituri egale. Trage ca să alegi cât de lungă e o săritură, apoi ridică degetul.';
+  if(r.leap) return 'Salt de uriaș: oul e la '+r.N+' ori '+r.S+'. Atinge piatra oului și Rex sare acolo dintr-o dată.';
+  return 'Oul e îngropat la '+r.N+' sărituri de câte '+r.S+'. Trage-l pe Rex pe pietrele luminate și ridică degetul unde e oul.';
 }
 
-function stepDur(count){ return clamp(FEEL.runBudgetS/count, FEEL.stepMinS, FEEL.stepMaxS); }
+function hopDur(stride){ return clamp(0.18 + stride*0.014, FEEL.hopMinS, FEEL.hopMaxS); }
 
-/* keep the question in the live region: a correction must never replace it */
-function nudge(msg){
-  G.nudge = 0.45; Sound.tick();
-  if(msg) announce(msg + ' ' + (G.round ? questionText(G.round) : ''));
+/* ---- Rex's legs ------------------------------------------------------- */
+function hopTo(n, opts){
+  const R = G.rex, o = opts||{};
+  R.from = R.at; R.to = n; R.t = 0; R.moving = true; R.big = !!o.big; R.lit = R.from;
+  R.dur = o.dur || hopDur(Math.abs(n - R.from));
+  R.kind = o.kind || 'step';
+  if(R.big) Sound.leap();
+  else if(R.dur >= 0.14) Sound.hop();
 }
-
-function commit(tile){
-  const r = G.round;
-  if(!r || G.phase!=='ask' || !tile) return;
-  if(r.type==='multipli' && r.eggs.indexOf(tile) < 0){ nudge('Atinge unul dintre cele trei ouă.'); return; }
-  if(r.type==='factor' && tile > COLS){ nudge('Primul pas cade pe primul rând. Alege de acolo.'); return; }
-
-  let step, count;
-  if(r.type==='produs'){ step = r.S; count = r.N; }
-  else if(r.type==='multipli'){ step = r.S; count = Math.max(1, Math.ceil(tile/r.S)); }
-  else { step = tile; count = r.N; }
-  count = clamp(count, 1, Math.floor(TILES/step));
-
-  G.chosen = tile;
-  G.run = { step, count, k:0, t:0, dur:stepDur(count) };
-  G.phase = 'run'; G.t = 0;
-}
-
-function finishRun(){
-  const r = G.round, R = G.run;
-  const landed = R.step*R.count;
-  G.rexPos = landed;
-
-  const ok = r.type==='produs'   ? (G.chosen === r.P)
-           : r.type==='multipli' ? (G.chosen % r.S === 0)
-           :                       (G.chosen === r.S);
-
-  G.history.push({S:r.S, N:r.N, P:r.P, ok});
-
-  if(ok){
-    G.eggs++; G.streak++;
-    G.phase = 'result'; G.t = 0; G.eggT = 0;
-    Sound.hatch(); Sound.fanfare();
-    G.hitstop = FEEL.hitstopS;
-    G.shake = FEEL.shakeS;
-    Parts.leaves(tileX(landed), tileY(landed), 16, L.cell);
-    Parts.sparks(tileX(landed), tileY(landed), 12, L.cell);
-    if(G.streak >= FEEL.fogAtStreak && G.fogTarget < 1){ G.fogTarget = 1; Sound.fog(); }
-    announce(r.N+' × '+r.S+' = '+r.P+'. Corect! Ai '+G.eggs+(G.eggs===1?' ou.':' ouă.'));
+function landHop(){
+  const R = G.rex, r = G.round;
+  R.moving = false;
+  const from = R.from; R.at = R.to;
+  G.squash = 1;
+  if(R.kind === 'home'){ G.rexDir = 1; return; }
+  const stride = r && r.type==='factor' ? (G.phase==='auto' ? r.chose : 0) : (r ? r.S : 0);
+  if(R.at > from && !R.big){
+    for(let n=R.lit+1; n<=R.at; n++) trail[n] = 1;
+    if(stride && R.at % stride === 0){
+      const k = R.at/stride;
+      G.marks.push({n:R.at, t:0});
+      G.arcS = stride; G.arcN = k;
+      Sound.stomp(k-1);
+    }else Sound.stomp(0);
+  }else if(R.at < from && !R.big){
+    while(G.marks.length && G.marks[G.marks.length-1].n > R.at) G.marks.pop();
+    if(stride && R.at % stride === 0){ G.arcS = stride; G.arcN = R.at/stride; }
+    Sound.back(stride ? R.at/stride : 0);
   }else{
-    G.streak = 0; G.fogTarget = 0;
-    G.phase = 'reveal'; G.t = 0; G.revealK = 0;
-    Sound.miss();
-    /* re-ask a missed fact once, later in the same expedition */
-    const slot = G.idx + 3;
-    if(slot < ROUNDS && !r.retry && !G.queue[slot].retry){
-      G.queue[slot] = {S:r.S, N:r.N, P:r.P, type:G.queue[slot].type, retry:true};
+    Sound.stomp(2);
+  }
+  /* an egg in sight wobbles when Rex lands close to it */
+  if(r && r.type==='factor' && Math.abs(r.P - R.at) <= 12) G.eggWob = 1;
+  Parts.dust(tileX(R.at), tileY(R.at)+L.cell*0.30, reduceMotion?3:(R.big?16:8), L.cell);
+}
+function advanceHop(dt){
+  const R = G.rex;
+  if(!R.moving) return;
+  R.t += dt;
+  const e = clamp(R.t/R.dur, 0, 1);
+  if(!R.big && R.kind!=='home' && R.to > R.from){
+    const reach = R.from + Math.floor((R.to-R.from)*e);
+    while(R.lit < reach){ R.lit++; trail[R.lit] = Math.max(trail[R.lit], 0.75); }
+  }
+  if(R.t >= R.dur) landHop();
+}
+
+/* the path and a finger's width around it; a touch on the sky, the plaque or the nest is not an answer */
+function onPath(px, py){
+  const m = L.cell*0.6;
+  if(px >= L.gx - m && px <= L.gx + L.gw + m && py >= L.gy - m && py <= L.gy + L.gh + m) return true;
+  return Math.hypot(px - L.startX, py - L.startY) < L.cell*0.9;
+}
+/* where the finger is pointing, turned into where Rex should stand */
+function aimAt(px, py){
+  const r = G.round;
+  if(!r || !onPath(px, py)) return;
+  if(r.type==='factor'){
+    G.goal = clamp(Math.floor((px-L.gx)/L.cell), 0, COLS-1) + 1;
+  }else if(r.leap){
+    const t = tileAt(px, py);
+    if(t !== G.mark && t) Sound.tick();
+    G.mark = t;
+  }else{
+    let best = 0, bd = Infinity;
+    for(let n=0; n<=TILES; n+=r.S){
+      const dx = tileX(n)-px, dy = tileY(n)-py, d = dx*dx+dy*dy;
+      if(d < bd){ bd = d; best = n; }
     }
-    announce('Nu chiar. '+r.N+' × '+r.S+' = '+r.P+'. Uite drumul.');
+    G.goal = best;
   }
 }
 
+/* the finger lifts: Rex stops where he is and digs, unless it was a burst of taps */
+function release(mash){
+  const r = G.round;
+  if(!r || G.phase!=='ask') return;
+  if(mash){
+    G.mashHint = 2.4; G.nudge = 0.6;
+    if(r.leap) G.mark = 0;
+    return;
+  }
+  if(r.leap){
+    if(!G.mark) return;
+    G.goal = G.mark; G.mark = 0;
+  }
+  if(G.goal <= 0) return;
+  G.released = true;
+  announce(r.type==='factor' ? ('O săritură de '+G.goal+'.') : (r.leap ? ('Salt până la '+G.goal+'.') : ('Rex sapă la '+G.goal+'.')));
+}
+
+function driveRex(dt){
+  const R = G.rex, r = G.round;
+  if(R.moving){ advanceHop(dt); return; }
+  if(R.at === G.goal) return;
+  if(r.leap){ hopTo(G.goal, {big:true, dur:FEEL.leapS, kind:'leap'}); return; }
+  if(r.type==='factor'){ hopTo(G.goal); return; }
+  const dir = G.goal > R.at ? 1 : -1;
+  const remaining = Math.abs(G.goal - R.at)/r.S;
+  const base = hopDur(r.S);
+  hopTo(R.at + dir*r.S, { dur: remaining > 1 ? Math.max(FEEL.hopFastS, base/(1 + 0.55*(remaining-1))) : base });
+}
+
+function outcome(){
+  const r = G.round, R = G.rex;
+  r.tries++;
+  const landed = R.at;
+  const chose = r.type==='factor' ? r.chose : landed;
+  const ok = r.type==='factor' ? chose === r.S : landed === r.P;
+  r.landed = landed;
+  const k = key(r);
+
+  if(ok){
+    const first = r.tries === 1;
+    G.eggs++; if(first) G.firsts++;
+    r.leapWin = r.leap && first;
+    if(first){ G.level = clamp(G.level + FEEL.levelUp, 0, 1); G.mastery[k] = (G.mastery[k]||0) + 1; }
+    else G.level = clamp(G.level + FEEL.levelUp*0.3, 0, 1);
+    G.history.push({S:r.S, N:r.N, P:r.P, ok:true, first, retry:r.retry, golden:r.golden, leap:r.leapWin});
+    const col = !first ? PLAIN_COL : (r.golden ? GOLD_COL : BABY_COLS[Math.floor(drng()*BABY_COLS.length)]);
+    G.slots[G.idx] = {ok:true, first, col, arrived:false};
+    G.phase = 'result'; G.t = 0;
+    G.mood = {kind:'cheer', t:0};
+    if(r.golden) Sound.golden(); else { Sound.hatch(); Sound.fanfare(); }
+    if(!reduceMotion){ G.hitstop = FEEL.hitstopS; G.shake = FEEL.shakeS; }
+    Parts.leaves(tileX(r.P), tileY(r.P), reduceMotion?5:(r.golden||r.leapWin?28:16), L.cell);
+    Parts.sparks(tileX(r.P), tileY(r.P), reduceMotion?4:(r.golden||r.leapWin?24:12), L.cell);
+    /* a giant leap is proved afterwards: the jumps it skipped are drawn in gold */
+    if(r.leapWin) for(let i=1;i<=r.N;i++) G.ghosts.push({n:r.S*i, t:-0.25-i*0.08, gold:true});
+    announce(r.N+' × '+r.S+' = '+r.P+'. '+(r.leapWin?'Salt de uriaș! ':'')+'Bravo! A ieșit un pui. Ai '+G.eggs+' pui.');
+    return;
+  }
+
+  G.level = clamp(G.level - FEEL.levelDown*(r.tries===1 ? 1 : 0.5), 0, 1);
+  G.mastery[k] = 0;
+  G.mood = {kind:'hmm', t:0};
+  if(r.tries < 2){
+    G.phase = 'miss'; G.t = 0;
+    if(r.type==='produs') G.holes.push({n:landed, kind:G.holes.length%2, rot:drnd(-0.5,0.5)});
+    Sound.miss(); if(r.type==='produs') Sound.fossil();
+    announce(missText(r)+' Mai încearcă o dată.');
+    return;
+  }
+  G.history.push({S:r.S, N:r.N, P:r.P, ok:false, first:false, retry:r.retry, golden:r.golden});
+  G.slots[G.idx] = {ok:false};
+  G.phase = 'reveal'; G.t = 0; G.revealK = 0;
+  Sound.miss();
+  /* a missed fact comes back two questions later, with its first two jumps shown */
+  if(!r.retry && G.idx + 2 < GOLDEN) G.retries.push({S:r.S, N:r.N, P:r.P, due:G.idx+2});
+  announce(revealText(r)+' Revine mai încolo.');
+}
+
+function missText(r){
+  if(r.type==='factor'){
+    const got = r.N*r.chose;
+    return 'Oul e pe '+r.P+': săritura trebuie '+(got < r.P ? 'mai lungă!' : 'mai scurtă!');
+  }
+  const at = r.landed, where = at < r.P ? 'departe' : 'aproape';
+  if(at % r.S === 0) return 'Aici e '+at+' = '+(at/r.S)+' × '+r.S+'. Oul e mai '+where+'!';
+  return 'Aici e '+at+'. Oul e mai '+where+'!';
+}
+function revealText(r){
+  if(r.type==='factor') return 'Săritura bună e '+r.S+': '+r.N+' × '+r.S+' = '+r.P+'.';
+  const at = r.landed, d = (r.P - at)/r.S;
+  if(Number.isInteger(d) && d !== 0){
+    const a = Math.abs(d);
+    const n = a===1 ? 'o săritură' : a+' sărituri';
+    return d > 0 ? ('De la '+at+' mai '+(a===1?'era ':'erau ')+n+' până la '+r.P+'.')
+                 : ('De la '+at+' '+(a===1?'era ':'erau ')+n+' înapoi, la '+r.P+'.');
+  }
+  return 'Oul era pe '+r.P+' = '+r.N+' × '+r.S+'.';
+}
+
+/* after a first miss: Rex is back on the post, the dug stone keeps its fossil, try again */
+function retryAsk(){
+  const r = G.round;
+  G.phase = 'ask'; G.t = 0; G.idleT = 0; G.plaqueT = 0;
+  G.goal = 0; G.mark = 0; G.released = false;
+  resetRex(); G.marks.length = 0;
+  for(let i=0;i<=TILES;i++) trail[i] = 0;
+  if(r.leap){ r.leap = false; r.board = 'hop'; buildBoardFor(r); }
+  G.mood = {kind:'watch', t:0};
+  G.gate = performance.now() + FEEL.gateS*1000;
+}
+
 function nextRound(){
+  const s = G.slots[G.idx];
+  if(s && s.ok) s.arrived = true;
   G.idx++;
-  if(G.idx >= ROUNDS) finishExpedition();
+  G.ptero = null;
+  if(G.idx >= ROUNDS) startFinale();
   else startRound();
+}
+
+function startFinale(){
+  G.phase = 'finale'; G.t = 0; G.plaqueT = 0; G.round = null; G.drag = null;
+  G.marks.length = 0; G.ghosts.length = 0; G.holes.length = 0; G.demo = null;
+  for(let i=0;i<=TILES;i++) trail[i] = 0;
+  resetRex();
+  buildBoardFor(null);
+  G.mood = {kind:'dance', t:0};
+  Sound.fanfare();
+  if(!reduceMotion) Parts.leaves(VW/2, VH*0.45, 40, L.cell);
 }
 
 function finishExpedition(){
   G.phase = 'done';
   G.best = Math.max(G.best, G.eggs);
   store('best', G.best);
+  store('done', '1');
+  store('level.'+G.group, G.level.toFixed(3));
+  store('mastery', JSON.stringify(G.mastery));
+  /* facts still wrong at the end are asked again early next time; nothing else is kept */
+  const last = {};
+  for(const h of G.history) last[h.S+'x'+h.N] = h.ok;
+  const keep = Object.keys(last).filter(k => !last[k]);
+  for(const f of G.review) if(keep.indexOf(key(f))<0) keep.push(key(f));
+  store('review', JSON.stringify(keep.slice(0,6)));
   showEnd();
 }
 
@@ -1223,53 +1693,93 @@ const DT = 1/120;
 
 function step(dt){
   G.animT += dt;
+  G.plaqueT += dt;
+  G.mood.t += dt;
   if(G.squash > 0) G.squash = Math.max(0, G.squash - dt/FEEL.squashS);
   if(G.shake  > 0) G.shake  = Math.max(0, G.shake - dt);
   if(G.nudge  > 0) G.nudge  = Math.max(0, G.nudge - dt);
-  G.fog += (G.fogTarget - G.fog) * Math.min(1, dt*3.2);
-  for(let i=1;i<=TILES;i++) if(trail[i] > 0) trail[i] = Math.max(0, trail[i] - dt*1.5);
+  if(G.mashHint > 0) G.mashHint = Math.max(0, G.mashHint - dt);
+  if(G.eggWob > 0) G.eggWob = Math.max(0, G.eggWob - dt*1.6);
+  if(G.ptero){ G.ptero.t += dt; if(G.ptero.t > G.ptero.dur) G.ptero = null; }
+  for(let i=1;i<=TILES;i++) if(trail[i] > 0) trail[i] = Math.max(0, trail[i] - dt*0.9);
   for(const m of G.marks) m.t += dt;
+  for(const m of G.ghosts) m.t += dt;
   Parts.update(dt);
+  const R = G.rex, r = G.round;
 
-  if(G.phase === 'run'){
-    const R = G.run;
-    R.t += dt;
-    const before = Math.floor(G.rexPos);
-    G.rexPos = R.step*R.k + R.step*easeInOut(clamp(R.t/R.dur,0,1));
-    const after = Math.floor(G.rexPos);
-    for(let n=before+1; n<=after && n<=TILES; n++) trail[n] = 1;
-
-    if(R.t >= R.dur){
-      R.k++; R.t = 0;
-      const landed = Math.min(TILES, R.step*R.k);
-      G.rexPos = landed;
-      G.marks.push({n:landed, t:0, i:R.k});
-      G.squash = 1;
-      Sound.stomp(R.k-1);
-      Parts.dust(tileX(landed), tileY(landed)+L.cell*0.30, 10, L.cell);
-      if(R.k >= R.count){ finishRun(); return; }
+  if(G.phase === 'ask'){
+    if(!G.drag) G.idleT += dt;
+    if(G.demo) G.demo.t += dt;
+    else if(G.idleT >= FEEL.idleHintS && !r.leap && !G.useKeys) G.demo = {kind:'idle', t:0};
+    driveRex(dt);
+    if(G.released && !R.moving && R.at === G.goal && G.goal > 0){
+      G.released = false; G.phase = 'settle'; G.t = 0;
     }
   }
+  else if(G.phase === 'settle'){
+    G.t += dt;
+    if(G.t >= FEEL.settleS){
+      G.t = 0;
+      if(r.type==='factor'){ r.chose = R.at; G.phase = 'auto'; G.arcS = r.chose; G.arcN = 1; G.marks.length = 0; G.marks.push({n:R.at, t:0}); }
+      else { G.phase = 'dig'; Sound.dig(); }
+    }
+  }
+  else if(G.phase === 'dig'){
+    G.t += dt;
+    const before = G.t - dt;
+    for(const at of [0.05, 0.2, 0.35]) if(before < at && G.t >= at) Parts.dirt(tileX(R.at), tileY(R.at)+L.cell*0.3, reduceMotion?3:7, L.cell);
+    if(G.t >= FEEL.digS) outcome();
+  }
+  else if(G.phase === 'auto'){
+    G.t += dt;
+    if(R.moving) advanceHop(dt);
+    else if(R.at/r.chose < r.N && R.at + r.chose <= TILES) hopTo(R.at + r.chose, {dur:FEEL.autoHopS});
+    else if(G.t > 0.15) outcome();
+  }
   else if(G.phase === 'result'){
-    G.t += dt; G.eggT = Math.min(1, G.t/0.75);
+    G.t += dt;
+    if(!R.moving && R.at !== 0 && G.t >= 0.22) hopTo(0, {big:true, dur:FEEL.homeS, kind:'home'});
+    advanceHop(dt);
     if(G.t >= FEEL.resultS) nextRound();
+  }
+  else if(G.phase === 'miss'){
+    G.t += dt;
+    if(!R.moving && R.at !== 0 && G.t >= FEEL.missS - 0.55) hopTo(0, {big:true, dur:FEEL.homeS, kind:'home'});
+    advanceHop(dt);
+    if(G.t >= FEEL.missS) retryAsk();
   }
   else if(G.phase === 'reveal'){
     G.t += dt;
-    const r = G.round;
-    const k = Math.min(r.N, Math.floor(G.t/FEEL.revealStepS));
+    if(!R.moving && R.at !== 0 && G.t >= 0.2) hopTo(0, {big:true, dur:FEEL.homeS, kind:'home'});
+    advanceHop(dt);
+    const k = Math.min(r.N, Math.floor((G.t-0.5)/FEEL.revealStepS)+1);
     while(G.revealK < k){
       G.revealK++;
       Sound.reveal(G.revealK-1);
-      const n = Math.min(TILES, r.S*G.revealK);
-      trail[n] = 1;
+      G.ghosts.push({n: Math.min(TILES, r.S*G.revealK), t:0});
     }
-    if(G.t >= r.N*FEEL.revealStepS + FEEL.revealTailS) nextRound();
+    if(G.t >= 0.5 + r.N*FEEL.revealStepS + FEEL.revealTailS) nextRound();
+  }
+  else if(G.phase === 'finale'){
+    const before = G.t;
+    G.t += dt;
+    const n = G.slots.filter(s=>s&&s.ok).length;
+    for(let i=0;i<n;i++){ const at = 0.25 + i*0.14; if(before < at && G.t >= at) Sound.parade(i); }
+    if(G.t >= (reduceMotion ? 1.4 : FEEL.finaleS)) finishExpedition();
   }
 }
 
+/* tap during a beat: move on, but never in the first instant (a double tap must not skip) */
+function skipBeat(){
+  if(G.phase==='result' && G.t >= FEEL.resultSkipS){ nextRound(); return true; }
+  if(G.phase==='miss' && G.t >= FEEL.missSkipS && G.t < FEEL.missS - 0.55){ G.t = FEEL.missS - 0.55; return true; }
+  if(G.phase==='reveal' && G.t >= FEEL.revealSkipS){ nextRound(); return true; }
+  if(G.phase==='finale' && G.t >= FEEL.finaleSkipS){ finishExpedition(); return true; }
+  return false;
+}
+
 /* ============================================================
-   7 · render
+   7 · render — only what moves is drawn each frame
    ============================================================ */
 function stoneRing(g, n, col, width, dash, inset){
   const x = tileX(n), y = tileY(n), s = L.cell*(0.86 + (inset||0));
@@ -1280,77 +1790,103 @@ function stoneRing(g, n, col, width, dash, inset){
   g.restore();
 }
 function stoneWash(g, n, col, alpha){
-  const x = tileX(n), y = tileY(n), s = L.cell*0.86;
+  const dim = boardKinds[n]==='dim';
+  const x = tileX(n), y = tileY(n), s = L.cell*(dim ? 0.64 : 0.86);
   g.save(); g.globalAlpha = alpha; g.fillStyle = col;
-  rr(g, x-s/2, y-s/2, s, s, s*0.26); g.fill(); g.restore();
+  rr(g, x-s/2, y-s/2, s, s, s*(dim ? 0.40 : 0.26)); g.fill(); g.restore();
 }
 
 function drawTrail(g){
   for(let n=1;n<=TILES;n++){
     const t = trail[n];
     if(t <= 0.001) continue;
-    stoneWash(g, n, '#ffd24a', 0.42*t);
-    stoneRing(g, n, 'rgba(255,226,150,'+(0.55*t).toFixed(3)+')', Math.max(1.5,L.cell*0.05));
+    stoneWash(g, n, '#ffd24a', 0.36*t);
   }
 }
 
-function drawMist(g){
-  const a = G.fog;
-  if(a <= 0.01) return;
+/* in a stride question the first row is where the choice lives: say so with light, not words */
+function drawRowGlow(g){
+  const r = G.round;
+  if(!r || r.type!=='factor' || G.phase!=='ask') return;
+  const a = 0.12 + (G.nudge>0 ? 0.25 : 0);
   g.save();
-  g.globalAlpha = a*0.55;
-  const mg = g.createLinearGradient(0, L.gy-L.cell, 0, L.gy+L.gh);
-  mg.addColorStop(0,'rgba(196,214,206,.0)');
-  mg.addColorStop(0.25,'rgba(190,208,201,.55)');
-  mg.addColorStop(1,'rgba(176,196,190,.62)');
-  g.fillStyle = mg;
-  g.fillRect(L.gx-L.cell*0.3, L.gy-L.cell*0.3, L.gw+L.cell*0.6, L.gh+L.cell*0.6);
-  const dr = mulberry32(4242);
-  for(let i=0;i<12;i++){
-    const y = L.gy + dr()*L.gh;
-    const w = L.gw*(0.4+dr()*0.7);
-    const x = L.gx + ((dr()*L.gw + G.animT*(6+dr()*14)) % (L.gw+w)) - w*0.5;
-    g.fillStyle = 'rgba(222,234,228,'+(0.05+dr()*0.07).toFixed(3)+')';
-    g.beginPath(); g.ellipse(x, y, w*0.5, L.cell*(0.30+dr()*0.35), 0, 0, TAU); g.fill();
-  }
+  g.fillStyle = 'rgba(255,214,90,'+a.toFixed(3)+')';
+  rr(g, L.gx-2, L.gy-2, L.gw+4, L.cell+4, L.cell*0.3); g.fill();
+  g.restore();
+}
+
+/* the control point of a hop: over the top for sideways hops, bowed toward the
+   middle of the board for the straight-down ones, a tall arch for a giant leap */
+function arcCtrl(a, b, big){
+  const ax = tileX(a), ay = tileY(a), bx = tileX(b), by = tileY(b);
+  const mx = (ax+bx)/2, my = (ay+by)/2;
+  const dist = Math.hypot(bx-ax, by-ay);
+  if(big) return { x:mx, y:Math.min(ay,by) - Math.max(L.cell*1.6, dist*0.38) };
+  const lift = L.cell*(0.9 + Math.min(dist/L.cell, 8)*0.12);
+  if(Math.abs(bx-ax) >= Math.abs(by-ay)*0.8) return { x:mx, y:Math.min(ay,by) - lift };
+  const side = mx > L.gx + L.gw/2 ? -1 : 1;
+  return { x: mx + side*lift*0.9, y: my - lift*0.35 };
+}
+function arcBetween(g, a, b, big){
+  const c = arcCtrl(a, b, big);
+  g.beginPath(); g.moveTo(tileX(a), tileY(a)); g.quadraticCurveTo(c.x, c.y, tileX(b), tileY(b));
+}
+function bez(a, c, b, t){ const u = 1-t; return u*u*a + 2*u*t*c + t*t*b; }
+function hopPoint(a, b, e, big){
+  const c = arcCtrl(a, b, big), off = L.cell*0.26;
+  return { x: bez(tileX(a), c.x, tileX(b), e), y: bez(tileY(a), c.y, tileY(b), e) + off };
+}
+function rexAt(n){ return { x: tileX(n), y: tileY(n) + L.cell*0.26 }; }
+
+/* the hops already made, as dotted arcs: "7 jumps of 8" is something you can see */
+function drawHopArcs(g){
+  if(!G.round || G.arcN < 1 || !G.arcS) return;
+  g.save();
+  g.setLineDash([L.cell*0.10, L.cell*0.12]);
+  g.lineWidth = Math.max(1.6, L.cell*0.055); g.lineCap = 'round';
+  g.strokeStyle = 'rgba(255,226,140,.72)';
+  for(let i=0;i<G.arcN;i++){ arcBetween(g, G.arcS*i, G.arcS*(i+1)); g.stroke(); }
   g.restore();
 }
 
 function drawBracket(g){
   const r = G.round;
-  if(!r || G.phase==='done') return;
-  const known = r.type !== 'factor';
-  let span = known ? r.S : 0;
-  if(!known){
-    if(G.pointerDown && G.hover>0 && G.hover<=COLS) span = G.hover;
-    else if(G.chosen>0 && G.chosen<=COLS) span = G.chosen;
-    else if(G.useKeys && G.cursor<=COLS) span = G.cursor;
-  }
-  if(span < 1) span = 0;
+  if(!r || r.type!=='factor'){ G.labelSpan = -1; return; }
+  const R = G.rex;
+  let span = 0, ghost = false;
+  if(G.phase==='reveal' || G.phase==='result') span = r.S;
+  else if(G.phase==='auto' || G.phase==='miss') span = r.chose;
+  else if(R.moving && R.to>0 && R.to<=COLS) span = R.to;
+  else if(R.at>0 && R.at<=COLS) span = R.at;
+  else { const d = demoBracket(); if(d){ span = d; ghost = true; } }
 
-  const pulse = G.nudge>0 && r.type==='factor' ? 1 + Math.sin(G.nudge*40)*0.03 : 1;
+  const pulse = G.nudge>0 ? 1 + Math.sin(G.nudge*40)*0.04 : 1;
   const x0 = L.gx + 0.02*L.cell, y0 = L.gy + 0.02*L.cell;
   const w = (span>0 ? span : COLS)*L.cell - 0.04*L.cell, h = L.cell - 0.04*L.cell;
-
   g.save();
-  if(span===0 || !known){
+  if(span===0 || ghost){
     g.setLineDash([L.cell*0.16, L.cell*0.12]);
-    g.strokeStyle = 'rgba(242,163,60,'+(span?0.95:0.6)+')';
+    g.strokeStyle = 'rgba(242,163,60,'+(span?0.8:0.55)+')';
   }else{
-    g.strokeStyle = 'rgba(242,163,60,.95)';
+    g.strokeStyle = (G.phase==='reveal'||G.phase==='result') ? 'rgba(158,210,79,.98)' : 'rgba(242,163,60,.95)';
   }
   g.lineWidth = Math.max(2.4, L.cell*0.085)*pulse;
   rr(g, x0, y0, w, h, L.cell*0.28); g.stroke();
   g.restore();
+  G.labelSpan = span>0 && !ghost ? span : 0;
+}
 
-  /* one-step label, hung in the soil above the band so it never covers a numeral */
-  const txt = span>0 ? ('1 pas = '+span) : '1 pas = ?';
+/* "o săritură = 6", hung above the first row; drawn late so Rex never covers it */
+function drawBracketLabel(g){
+  if(!G.round || G.labelSpan < 0) return;
+  const span = G.labelSpan;
+  const txt = span>0 ? ('o săritură = '+span) : 'o săritură = ?';
   g.save();
-  g.font = '800 '+Math.round(L.cell*0.30)+'px '+UIF;
+  g.font = '800 '+Math.round(clamp(L.cell*0.32, 13, 17))+'px '+UIF;
   const tw = g.measureText(txt).width + L.cell*0.36;
-  const th = L.cell*0.42;
-  const bx = clamp(L.gx + L.cell*1.28, L.gx, L.gx + L.gw - tw);
-  const by = L.gy - L.cell*0.50;
+  const th = clamp(L.cell*0.46, 18, 24);
+  const bx = clamp(L.gx + L.gw - tw - L.cell*0.1, L.gx, L.gx + L.gw - tw);
+  const by = L.gy - th - L.cell*0.10;
   g.fillStyle = 'rgba(242,163,60,.96)';
   rr(g, bx, by, tw, th, th*0.5); g.fill();
   g.fillStyle = '#3a2408'; g.textAlign='center'; g.textBaseline='middle';
@@ -1358,50 +1894,91 @@ function drawBracket(g){
   g.restore();
 }
 
+function popLabel(g, n, t, col, size){
+  const e = easeOutBack(clamp(t*2.4,0,1));
+  const a = t<0.72 ? 1 : 1-(t-0.72)/0.28;
+  g.save();
+  g.globalAlpha = clamp(a,0,1);
+  g.translate(tileX(n), tileY(n) - L.cell*(0.30 + 0.30*clamp(t*2.4,0,1)));
+  g.scale(0.4+0.6*e, 0.4+0.6*e);
+  g.font = '900 '+Math.round(L.cell*size)+'px '+UIF;
+  g.textAlign='center'; g.textBaseline='middle';
+  g.lineWidth = Math.max(3, L.cell*0.10); g.lineJoin='round'; g.strokeStyle = 'rgba(28,20,8,.8)';
+  g.strokeText(String(n), 0, 0);
+  g.fillStyle = col; g.fillText(String(n), 0, 0);
+  g.restore();
+}
+
 function drawMarks(g){
   for(const m of G.marks){
     stoneRing(g, m.n, 'rgba(255,214,80,.95)', Math.max(2,L.cell*0.07), null, 0.05);
     const t = m.t/FEEL.markPopS;
-    if(t < 1){
-      const e = easeOutBack(clamp(t*2.4,0,1));
-      const a = t<0.72 ? 1 : 1-(t-0.72)/0.28;
-      g.save();
-      g.globalAlpha = clamp(a,0,1);
-      g.translate(tileX(m.n), tileY(m.n) - L.cell*(0.30 + 0.30*clamp(t*2.4,0,1)));
-      g.scale(0.4+0.6*e, 0.4+0.6*e);
-      g.font = '900 '+Math.round(L.cell*0.60)+'px '+UIF;
-      g.textAlign='center'; g.textBaseline='middle';
-      g.lineWidth = Math.max(3, L.cell*0.10); g.strokeStyle = 'rgba(28,20,8,.75)';
-      g.strokeText(String(m.n), 0, 0);
-      g.fillStyle = PAL.gold; g.fillText(String(m.n), 0, 0);
-      g.restore();
-    }
+    if(t < 1) popLabel(g, m.n, t, PAL.gold, 0.60);
+  }
+  /* the true path after a second miss (green), or the jumps a giant leap skipped (gold) */
+  for(let i=0;i<G.ghosts.length;i++){
+    const m = G.ghosts[i];
+    if(m.t < 0) continue;
+    const prev = i===0 ? 0 : G.ghosts[i-1].n;
+    g.save();
+    g.setLineDash([L.cell*0.10, L.cell*0.12]); g.lineWidth = Math.max(1.6, L.cell*0.055); g.lineCap='round';
+    g.strokeStyle = m.gold ? 'rgba(255,214,90,.85)' : 'rgba(178,232,120,.85)';
+    g.globalAlpha = clamp(m.t*5,0,1);
+    arcBetween(g, prev, m.n); g.stroke();
+    g.restore();
+    stoneRing(g, m.n, m.gold ? 'rgba(255,214,80,.95)' : 'rgba(178,232,120,.95)', Math.max(2,L.cell*0.075), m.gold?null:[L.cell*0.12,L.cell*0.08], 0.10);
+    const t = m.t/(FEEL.markPopS*1.3);
+    if(t < 1 && !(G.round && m.n===G.round.P && G.phase==='reveal')) popLabel(g, m.n, t, m.gold ? PAL.gold : '#c9f59a', 0.50);
   }
 }
 
-function drawChoice(g){
+/* a retried fact: its first two jumps shown as faint footprints */
+function drawHintSteps(g){
   const r = G.round;
-  if(!r || !G.chosen) return;
-  if(G.phase === 'ask') return;
-  const wrong = G.phase==='reveal';
-  if(r.type==='produs' && !wrong && G.chosen===r.P) return;
-  const col = wrong ? 'rgba(212,86,47,.98)' : 'rgba(246,236,214,.9)';
-  stoneRing(g, G.chosen, col, Math.max(2,L.cell*0.075), [L.cell*0.14, L.cell*0.11], 0.10);
-  if(wrong){
-    g.save();
-    g.font = '900 '+Math.round(L.cell*0.34)+'px '+UIF;
-    g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle = 'rgba(212,86,47,.98)';
-    const x = tileX(G.chosen)+L.cell*0.34, y = tileY(G.chosen)-L.cell*0.34;
-    g.beginPath(); g.arc(x,y,L.cell*0.19,0,TAU); g.fillStyle='rgba(28,20,10,.8)'; g.fill();
-    g.fillStyle = '#ffb59a'; g.fillText('?', x, y+1);
-    g.restore();
+  if(!r || !r.hint || G.phase!=='ask') return;
+  g.save();
+  for(let i=1;i<=Math.min(2, r.N-1);i++){
+    const n = r.S*i;
+    g.globalAlpha = 0.6;
+    drawFoot(g, tileX(n)+L.cell*0.28, tileY(n)-L.cell*0.28, L.cell*0.24);
   }
+  g.restore();
+}
+function drawFoot(g, x, y, s){
+  g.save(); g.translate(x,y);
+  g.fillStyle = 'rgba(60,36,12,.85)';
+  g.beginPath(); g.ellipse(0, s*0.15, s*0.32, s*0.38, 0, 0, TAU); g.fill();
+  for(let i=-1;i<=1;i++){ g.beginPath(); g.ellipse(i*s*0.28, -s*0.38, s*0.11, s*0.17, i*0.35, 0, TAU); g.fill(); }
+  g.restore();
+}
+
+/* where Rex already dug: a hole and the fossil he found, so the child sees "not here" */
+function drawHoles(g){
+  const popping = G.phase==='miss' ? G.holes[G.holes.length-1] : null;
+  for(const h of G.holes){
+    const x = tileX(h.n), y = tileY(h.n);
+    g.save();
+    g.fillStyle = 'rgba(30,18,8,.55)';
+    g.beginPath(); g.ellipse(x, y+L.cell*0.12, L.cell*0.30, L.cell*0.13, 0, 0, TAU); g.fill();
+    g.restore();
+    if(h !== popping) Art.drawFossil(g, x + L.cell*0.24, y - L.cell*0.22, L.cell*0.52, h.kind, h.rot);
+  }
+}
+/* the fossil from this dig flies up beside Rex, drawn over him, then settles on its stone */
+function drawFossilPop(g){
+  if(G.phase!=='miss' || !G.holes.length) return;
+  const h = G.holes[G.holes.length-1];
+  const x = tileX(h.n), y = tileY(h.n);
+  const up = easeOutBack(clamp(G.t/0.45, 0, 1));
+  const down = easeInOut(clamp((G.t - (FEEL.missS-0.75))/0.4, 0, 1));
+  const lift = L.cell*1.35*up*(1-down);
+  const spin = reduceMotion ? 0 : Math.sin(G.t*5)*0.25*(1-down);
+  Art.drawFossil(g, x + L.cell*(0.24 + 0.5*(1-down)*up), y - L.cell*0.22 - lift, L.cell*(0.52 + 0.3*up*(1-down)), h.kind, h.rot + spin);
 }
 
 function eggNumber(g, n, y){
   g.save();
-  g.font = '900 '+Math.round(L.cell*0.36)+'px '+UIF;
+  g.font = '900 '+Math.round(L.cell*0.38)+'px '+UIF;
   g.textAlign='center'; g.textBaseline='middle';
   g.lineWidth = Math.max(3, L.cell*0.11); g.lineJoin='round';
   g.strokeStyle = 'rgba(26,18,8,.9)';
@@ -1413,263 +1990,588 @@ function eggNumber(g, n, y){
 
 function drawEggs(g){
   const r = G.round;
-  if(!r || r.type === 'produs') return;
-  const s = L.cell*0.92;
-  const lift = L.cell*0.20;          // the egg rests high on the stone so its number stays readable
-  for(const e of r.eggs){
-    if(G.phase==='result' && e===r.P) continue;    // the hatching one is drawn above Rex
-    const isTarget = e === r.P;
-    const revealed = (G.phase==='reveal');
-    const bounce = (G.nudge>0 && r.type==='multipli') ? Math.abs(Math.sin(G.nudge*26))*L.cell*0.10 : 0;
-    Art.drawEgg(g, tileX(e), tileY(e)-lift, s, {
-      crack: 0,
-      glow: isTarget && (revealed || r.type==='factor') ? 0.85 : 0,
-      bounce,
-    });
-    eggNumber(g, e, tileY(e)+L.cell*0.34);
+  if(!r) return;
+  const s = L.cell*0.92, lift = L.cell*0.20;
+  /* a giant leap: a see-through egg follows the finger — "he will jump here" */
+  if(r.leap && (G.phase==='ask') && G.mark){
+    Art.drawEgg(g, tileX(G.mark), tileY(G.mark)-lift, s, {alpha:0.7, gold:r.golden, bounce:Math.abs(Math.sin(G.animT*6))*L.cell*0.04});
   }
+  if(r.type!=='factor' || G.phase==='result') return;
+  const wob = (G.phase==='miss' ? Math.sin(G.t*14)*0.2*Math.max(0,1-G.t/1.2) : 0) + (reduceMotion ? 0 : Math.sin(G.animT*22)*0.16*G.eggWob);
+  Art.drawEgg(g, tileX(r.P), tileY(r.P)-lift, s, {glow: G.phase==='reveal' ? 0.9 : 0.4, gold:r.golden, tilt:wob});
+  eggNumber(g, r.P, tileY(r.P)+L.cell*0.36);
+}
+/* a product question's egg, shown where it was after the second miss */
+function drawRevealEgg(g){
+  const r = G.round;
+  if(!r || r.type!=='produs' || G.phase!=='reveal') return;
+  const u = easeOutBack(clamp((G.t - 0.5 - r.N*FEEL.revealStepS)/0.35, 0, 1));
+  if(u<=0) return;
+  Art.drawEgg(g, tileX(r.P), tileY(r.P)-L.cell*0.20, L.cell*0.92*u, {glow:0.9, alpha:0.75, gold:r.golden});
+  eggNumber(g, r.P, tileY(r.P)+L.cell*0.36);
 }
 
 /* the reward is drawn after Rex so he can never stand in front of it */
 function drawHatch(g){
   const r = G.round;
   if(!r || G.phase !== 'result') return;
-  const s = L.cell*0.92, lift = L.cell*0.20;
-  Art.drawEgg(g, tileX(r.P), tileY(r.P)-lift, s, {
-    crack: G.eggT, glow: 1,
-    bounce: Math.abs(Math.sin(G.t*7))*L.cell*0.05*(1-G.eggT),
-  });
-  if(G.eggT > 0.55) drawBaby(g, tileX(r.P), tileY(r.P)+L.cell*0.10, (G.eggT-0.55)/0.45);
-  eggNumber(g, r.P, tileY(r.P)+L.cell*0.34);
-}
-
-function drawBaby(g, x, y, t){
-  const e = easeOutBack(clamp(t,0,1));
-  Art.drawRex(g, x, y, L.cell*0.62*e, 1, G.animT*3, 0, true);
-}
-
-function drawStartPost(g){
-  const x = L.startX, y = L.startY + L.cell*0.30;
-  g.save();
-  g.fillStyle='rgba(0,0,0,.4)';
-  g.beginPath(); g.ellipse(x, y+2, L.cell*0.30, L.cell*0.10, 0,0,TAU); g.fill();
-  g.fillStyle = '#6a4b2c';
-  rr(g, x-L.cell*0.055, y-L.cell*0.60, L.cell*0.11, L.cell*0.62, L.cell*0.04); g.fill();
-  const pg = g.createLinearGradient(0, y-L.cell*0.95, 0, y-L.cell*0.52);
-  pg.addColorStop(0,'#f2e6c6'); pg.addColorStop(1,'#cdbb93');
-  g.fillStyle = pg;
-  rr(g, x-L.cell*0.26, y-L.cell*0.96, L.cell*0.52, L.cell*0.42, L.cell*0.10); g.fill();
-  g.strokeStyle='rgba(90,70,40,.55)'; g.lineWidth=1.5;
-  rr(g, x-L.cell*0.26, y-L.cell*0.96, L.cell*0.52, L.cell*0.42, L.cell*0.10); g.stroke();
-  g.fillStyle='#4a3418'; g.font='900 '+Math.round(L.cell*0.30)+'px '+UIF;
-  g.textAlign='center'; g.textBaseline='middle';
-  g.fillText('0', x, y-L.cell*0.74);
-  g.restore();
+  const s = L.cell*0.92, lift = L.cell*0.20, n = r.P;
+  const rise = easeOutBack(clamp(G.t/0.25, 0, 1));
+  const eggT = clamp((G.t-0.15)/0.75, 0, 1);
+  const slot = G.slots[G.idx];
+  if(G.t < 1.05){
+    Art.drawEgg(g, tileX(n), tileY(n)-lift - (1-rise)*-L.cell*0.3, s*rise, {
+      crack: eggT, glow: 1, gold: r.golden,
+      bounce: Math.abs(Math.sin(G.t*7))*L.cell*0.05*(1-eggT),
+    });
+  }
+  if(eggT > 0.5 && slot){
+    /* the baby pops out, then hops down to its place in the nest */
+    const grow = easeOutBack(clamp((eggT-0.5)/0.5,0,1));
+    const fly = clamp((G.t-1.05)/0.6, 0, 1);
+    const sx = tileX(n), sy = tileY(n)+L.cell*0.10;
+    const [hx, hy] = slotPos(G.idx);
+    const e = easeInOut(fly);
+    const x = lerp(sx, hx, e), y = lerp(sy, hy, e) - Math.sin(Math.PI*e)*L.cell*2.2;
+    const size = lerp(L.cell*0.66, herdSize(), e);
+    if(fly < 1) Art.drawRex(g, x, y, size*(fly>0?1:grow), hx>=sx?1:-1, G.animT*3, 0, true, slot.col);
+    else slot.arrived = true;
+  }
+  if(G.t < 1.0) eggNumber(g, n, tileY(n)+L.cell*0.36);
 }
 
 function drawRex(g){
-  const s = L.cell*1.22;
-  let pos = G.rexPos, hop = 0, phase = G.animT*1.4;
-
-  if(G.phase === 'run'){
-    const R = G.run, t = clamp(R.t/R.dur, 0, 1), e = easeInOut(t);
-    pos = R.step*R.k + R.step*e;
-    const bounces = Math.max(2, Math.round(R.step*0.6));
-    hop = -Math.abs(Math.sin(Math.PI*e*bounces)) * L.cell*0.24;
-    phase = e*bounces;
-  }else if(G.phase === 'result'){
-    /* step back off the landing stone so the egg he found is never hidden */
-    pos = Math.max(0, G.rexPos - easeOut(clamp(G.t/0.34,0,1))*1.55);
-    hop = -Math.abs(Math.sin(G.t*8)) * L.cell*0.22 * Math.max(0, 1-G.t/1.1);
-    phase = G.t*3;
-  }else if(G.phase === 'reveal'){
-    pos = Math.max(0, G.rexPos - easeOut(clamp(G.t/0.34,0,1))*1.55);
-  }else if(G.phase === 'ask'){
-    hop = -Math.abs(Math.sin(G.animT*1.9))*L.cell*0.03;
+  const s = L.cell*1.22, R = G.rex;
+  let p = rexAt(R.at), hop = 0, phase = G.animT*1.4;
+  if(R.moving){
+    const e = easeInOut(clamp(R.t/R.dur, 0, 1));
+    p = hopPoint(R.from, R.to, e, R.big);
+    phase = e*2;
+    const dx = tileX(R.to) - tileX(R.from);
+    if(Math.abs(dx) > 1) G.rexDir = dx > 0 ? 1 : -1;
+  }else if(G.phase==='settle'){
+    hop = reduceMotion ? 0 : -Math.abs(Math.sin(G.t*14))*L.cell*0.05;
+  }else if(G.phase==='dig'){
+    hop = reduceMotion ? 0 : Math.abs(Math.sin(G.t*22))*L.cell*0.10;
+    phase = G.t*6;
+  }else if(G.phase==='result' && R.at===0){
+    if(!reduceMotion) hop = -Math.abs(Math.sin(G.t*8)) * L.cell*0.18 * Math.max(0, 1-(G.t-0.7)/0.9);
+  }else if(G.phase==='ask' && R.at===0 && !G.drag){
+    hop = reduceMotion ? 0 : -Math.abs(Math.sin(G.animT*1.9))*L.cell*0.03;
+  }else if(G.phase==='finale'){
+    const k = clamp(G.t/2.2, 0, 1);
+    hop = reduceMotion ? 0 : -Math.abs(Math.sin(G.t*5))*L.cell*0.5*(1-k*0.5);
   }
+  G.rexXY.x = p.x; G.rexXY.y = p.y + hop;
+  Art.drawRex(g, p.x, p.y + hop, s, G.rexDir, phase, G.squash, false);
+}
 
-  const p = pathPoint(pos), p2 = pathPoint(Math.min(TILES, pos+0.4));
-  if(Math.abs(p2.x - p.x) > 0.6) G.rexDir = p2.x >= p.x ? 1 : -1;
+/* ---- the wordless demo: a ghost Rex and a hand that drags him ---------- */
+function drawHand(g, x, y, s, press){
+  g.save();
+  g.translate(x, y + press*s*0.10);
+  g.rotate(-0.42);
+  g.lineJoin='round';
+  g.lineWidth = Math.max(1.5, s*0.06);
+  g.strokeStyle = 'rgba(40,28,12,.9)';
+  g.fillStyle = '#fff6e2';
+  rr(g, -s*0.31, s*0.46, s*0.64, s*0.60, s*0.20); g.fill(); g.stroke();
+  rr(g, -s*0.115, 0, s*0.23, s*0.70, s*0.115); g.fill(); g.stroke();
+  g.fillStyle = '#fff6e2';
+  g.fillRect(-s*0.085, s*0.44, s*0.17, s*0.12);
+  g.strokeStyle = 'rgba(40,28,12,.35)'; g.lineWidth = Math.max(1, s*0.035);
+  for(let i=0;i<2;i++){ g.beginPath(); g.moveTo(s*(0.12+i*0.11), s*0.50); g.lineTo(s*(0.12+i*0.11), s*0.66); g.stroke(); }
+  g.restore();
+  if(press > 0){
+    g.save();
+    g.globalAlpha = 0.7*press;
+    g.strokeStyle = '#fff6e2'; g.lineWidth = Math.max(2, s*0.07);
+    g.beginPath(); g.arc(x, y, s*0.30, 0, TAU); g.stroke();
+    g.restore();
+  }
+}
 
-  Art.drawRex(g, p.x, p.y + L.cell*0.26 + hop, s, G.rexDir, phase, G.squash, false);
+function demoBracket(){
+  const d = G.demo, r = G.round;
+  if(!d || !r || r.type!=='factor' || G.phase!=='ask' || G.drag) return 0;
+  const t = (d.t % 3.2)/3.2;
+  return 1 + Math.round(4*Math.sin(Math.PI*clamp(t*1.2,0,1)));
+}
+
+function drawDemo(g){
+  const d = G.demo, r = G.round;
+  if(!d || !r || G.phase!=='ask' || G.drag) return;
+  const hs = L.cell*0.95;
+  if(r.type==='factor'){
+    const k = demoBracket();
+    drawHand(g, tileX(k), tileY(k)+L.cell*0.05, hs, 0.8);
+    return;
+  }
+  if(r.leap) return;
+  /* the first time ever: the whole walk and the dig; later: one hop, never the answer */
+  const hops = d.kind==='first' ? r.N : 1;
+  const hopT = 0.55, lead = 0.7, tail = d.kind==='first' ? 1.7 : 1.0;
+  const cycle = lead + hops*hopT + tail;
+  const t = d.t % cycle;
+  let k = 0, f = 0;
+  if(t >= lead){ const u = t - lead; k = Math.min(hops, Math.floor(u/hopT)); f = k>=hops ? 1 : (u - k*hopT)/hopT; }
+  const gp = (t >= lead && k < hops) ? hopPoint(r.S*k, r.S*(k+1), easeInOut(clamp(f*1.3,0,1))) : rexAt(t<lead ? 0 : r.S*hops);
+  g.save();
+  g.globalAlpha = 0.45;
+  g.setLineDash([L.cell*0.1, L.cell*0.12]); g.lineWidth = Math.max(1.5, L.cell*0.05);
+  g.strokeStyle = 'rgba(255,246,226,.9)';
+  for(let i=0;i<k;i++){ arcBetween(g, r.S*i, r.S*(i+1)); g.stroke(); }
+  g.setLineDash([]);
+  Art.drawRex(g, gp.x, gp.y, L.cell*1.1, 1, G.animT*2, 0, false, GHOST_COL);
+  g.restore();
+  const end = lead + hops*hopT;
+  const lifted = t > end + 0.2;
+  const press = t < lead ? clamp(t/0.3,0,1) : (lifted ? 0 : 1);
+  const up = lifted ? L.cell*0.5*clamp((t-end-0.2)/0.3,0,1) : 0;
+  drawHand(g, gp.x + L.cell*0.12, gp.y - L.cell*0.55 - up, hs, press);
+  if(d.kind==='first' && lifted){
+    const u = clamp((t - end - 0.5)/0.4, 0, 1);
+    if(u>0) Art.drawEgg(g, tileX(r.P), tileY(r.P)-L.cell*0.2, L.cell*0.92*easeOutBack(u), {alpha:0.75});
+  }
+}
+
+/* while the finger is down: a soft ring under it, and the stone number above Rex */
+function drawFinger(g){
+  if(!G.drag) return;
+  g.save();
+  g.strokeStyle = 'rgba(255,248,230,.55)'; g.lineWidth = 2;
+  g.beginPath(); g.arc(G.drag.x, G.drag.y, L.cell*0.55, 0, TAU); g.stroke();
+  g.restore();
 }
 
 function drawReadout(g){
-  if(!G.pointerDown && !G.useKeys) return;
-  if(G.phase !== 'ask') return;
+  if(G.phase!=='ask' && G.phase!=='settle') return;
+  if(!G.drag && !G.useKeys) return;
   const r = G.round;
-  const tile = G.pointerDown ? G.hover : G.cursor;
-  if(!tile) return;
-
-  const legal = r.type==='multipli' ? r.eggs.indexOf(tile)>=0
-              : r.type==='factor'   ? tile<=COLS
-              : true;
-
-  stoneRing(g, tile, legal ? 'rgba(255,255,255,.95)' : 'rgba(246,236,214,.4)',
-            Math.max(2.5, L.cell*0.09), legal?null:[L.cell*0.12,L.cell*0.1], 0.14);
-
-  const ax = G.pointerDown ? G.px : tileX(tile);
-  const ay = G.pointerDown ? G.py : tileY(tile);
-  const label = r.type==='factor' ? ('pas de '+tile) : String(tile);
-
+  if(!r || r.type==='factor') return;
+  let n, ax, ay;
+  if(r.leap){
+    n = G.mark; if(!n) return;
+    stoneRing(g, n, 'rgba(255,255,255,.95)', Math.max(2.5, L.cell*0.09), null, 0.14);
+    ax = tileX(n); ay = tileY(n) - L.cell*0.5;
+  }else{
+    const R = G.rex;
+    n = R.moving ? R.to : R.at; if(!n) return;
+    ax = G.rexXY.x; ay = G.rexXY.y - L.cell*1.25;
+  }
+  const label = String(n);
   g.save();
-  g.font = '900 '+Math.round(L.cell*0.86)+'px '+UIF;
+  g.font = '900 '+Math.round(L.cell*0.80)+'px '+UIF;
   const tw = g.measureText(label).width;
-  const bw = tw + L.cell*0.9, bh = L.cell*1.22;
-  /* the readout always sits well clear of the finger */
-  const bx = clamp(ax - bw/2, 8, VW-bw-8);
-  const by = clamp(ay - L.cell*2.15, L.hy + (L.land?0:L.hh) + 6, VH - bh - 8);
-
+  const bw = tw + L.cell*0.8, bh = L.cell*1.1;
+  let bx = clamp(ax - bw/2, 8, VW-bw-8);
+  const by = clamp(ay - bh - L.cell*0.35, L.land ? 8 : L.hy + L.hh + 6, VH - bh - 8);
+  /* never under the menu chip */
+  if(by < L.chip.y + L.chip.h && bx + bw > L.chip.x) bx = L.chip.x - bw - 6;
   g.fillStyle = 'rgba(0,0,0,.4)';
   rr(g, bx+2, by+5, bw, bh, bh*0.28); g.fill();
   const bgr = g.createLinearGradient(0,by,0,by+bh);
   bgr.addColorStop(0,'#fbf3dd'); bgr.addColorStop(1,'#ddcda6');
   g.fillStyle = bgr; rr(g, bx, by, bw, bh, bh*0.28); g.fill();
-  g.strokeStyle = legal ? 'rgba(90,70,40,.55)' : 'rgba(212,86,47,.85)';
+  g.strokeStyle = 'rgba(90,70,40,.55)';
   g.lineWidth = 2.5; rr(g, bx, by, bw, bh, bh*0.28); g.stroke();
   g.fillStyle = '#3d2c12'; g.textAlign='center'; g.textBaseline='middle';
   g.fillText(label, bx+bw/2, by+bh/2+1);
   g.restore();
 }
 
-/* ---- plaque -------------------------------------------------------- */
-function segs(){
+/* ---- sky life: the volcano breathes, stars come out, sometimes a flyer ---- */
+const STARS = (() => { const r = mulberry32(3131), a = []; for(let i=0;i<36;i++) a.push([r(), r(), r()*TAU, 0.6+r()*1.2]); return a; })();
+function drawSky(g){
+  const hz = L.horizon;
+
+  const v = L.vol;
+  if(v && v.h > 10){
+    g.save();
+    for(let i=0;i<5;i++){
+      const ph = reduceMotion ? i/5 : (G.animT*0.10 + i/5) % 1;
+      const x = v.x + Math.sin(ph*3 + i)*v.w*0.04 + ph*v.w*0.16;
+      const y = v.top - ph*v.h*1.25;
+      const rad = v.w*(0.03 + ph*0.075);
+      g.globalAlpha = 0.24*(1-ph)*clamp(ph*5,0,1);
+      g.fillStyle = '#e2d6c6';
+      g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  const p = G.ptero;
+  if(p && !reduceMotion){
+    const u = p.t/p.dur;
+    const x = p.dir>0 ? lerp(-60, VW+60, u) : lerp(VW+60, -60, u);
+    const y = 10 + p.y*Math.max(30, Math.min(hz, VH*0.25) - 20) + Math.sin(p.t*2)*6;
+    const s = clamp(L.cell*0.7, 16, 34), flap = Math.sin(p.t*7);
+    g.save(); g.translate(x, y); g.scale(p.dir, 1);
+    g.fillStyle = 'rgba(32,36,44,.78)';
+    g.beginPath(); g.ellipse(0, 0, s*0.32, s*0.09, 0, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(s*0.28, -s*0.02); g.lineTo(s*0.62, -s*0.08); g.lineTo(s*0.30, s*0.06); g.closePath(); g.fill();
+    for(const side of [-1,1]){
+      g.beginPath(); g.moveTo(-s*0.12, 0); g.lineTo(s*0.05, side*s*0.55*flap - s*0.12); g.lineTo(s*0.16, 0); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+}
+
+/* ---- the nest: Mama watches, babies arrive, empty places wait ---- */
+function drawMama(g){
+  const m = G.mood, ms = L.ms;
+  let hop = 0, tilt = 0, dir = 1;
+  if(!reduceMotion){
+    if(m.kind==='cheer') hop = -Math.abs(Math.sin(m.t*9))*ms*0.22*Math.max(0, 1-m.t/1.5);
+    else if(m.kind==='hmm') tilt = -0.14*Math.min(1, m.t*4)*clamp(1-(m.t-1.6)/0.5, 0, 1);
+    else if(m.kind==='dance') { hop = -Math.abs(Math.sin(m.t*6))*ms*0.18; dir = Math.sin(m.t*3) > 0 ? 1 : -1; }
+  }
+  const breathe = reduceMotion ? 0 : Math.sin(G.animT*1.6)*ms*0.02;
+  stampRex(g, L.mamaX, L.mamaY + hop + breathe, ms, dir, MAMA_COL, false, tilt);
+}
+
+function drawStar(g, x, y, s, a){
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#ffe27a';
+  g.beginPath();
+  for(let i=0;i<8;i++){ const rad = i%2 ? s*0.4 : s; const ang = i*Math.PI/4 - Math.PI/2; i ? g.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad) : g.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad); }
+  g.closePath(); g.fill(); g.restore();
+}
+
+/* the bowl lives on the still layer and the twig rim is one cached bitmap: only the
+   babies and Mama are drawn each frame */
+function nestBowl(g){
+  const N = L.nest, s = N.bs;
+  const cx = (N.x0+N.x1)/2, w = N.nw + s*0.5, h = N.bottom - N.top;
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,.30)';
+  g.beginPath(); g.ellipse(cx, N.bottom + s*0.08, w*0.52, s*0.28, 0, 0, TAU); g.fill();
+  g.fillStyle = '#3b2715';
+  g.beginPath(); g.ellipse(cx, N.bottom - h*0.22, w*0.5, h*0.36, 0, 0, TAU); g.fill();
+  g.restore();
+}
+let rimCache = null;
+/* babies and Mama are stamped from cached bitmaps; only Rex himself is drawn live */
+const rexSprites = new Map();
+function stampRex(g, x, y, s, dir, pal, baby, rot){
+  const k = (pal ? pal.body : 'rex') + (baby ? 'b' : 'a') + Math.round(s*4) + ':' + DPR;
+  let sp = rexSprites.get(k);
+  if(!sp){
+    const w = s*2.1, h = s*1.75, ox = s*1.05, oy = s*1.5;
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w*DPR)); c.height = Math.max(1, Math.ceil(h*DPR));
+    const cg = c.getContext('2d'); cg.setTransform(DPR,0,0,DPR,0,0);
+    Art.drawRex(cg, ox, oy, s, 1, 0.25, 0, baby, pal);
+    sp = { c, w, h, ox, oy };
+    if(rexSprites.size > 40) rexSprites.clear();
+    rexSprites.set(k, sp);
+  }
+  g.save(); g.translate(x, y); if(rot) g.rotate(rot); if(dir < 0) g.scale(-1, 1);
+  g.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
+  g.restore();
+}
+function nestRim(){
+  if(rimCache) return rimCache;
+  const N = L.nest, s = N.bs;
+  const cx = (N.x0+N.x1)/2, w = N.nw + s*0.5, h = N.bottom - N.top;
+  const ox = cx - w*0.5 - s, oy = N.bottom - h*0.22 - s, cw = w + s*2, ch = h*0.36 + s*2;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(cw*DPR)); c.height = Math.max(1, Math.ceil(ch*DPR));
+  const g = c.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.translate(-ox, -oy);
+  g.lineCap = 'round';
+  g.strokeStyle = '#6b4a2a'; g.lineWidth = Math.max(3, s*0.30);
+  g.beginPath(); g.ellipse(cx, N.bottom - h*0.22, w*0.5, h*0.36, 0, Math.PI*0.06, Math.PI*0.94); g.stroke();
+  g.strokeStyle = '#8a6239'; g.lineWidth = Math.max(1.2, s*0.07);
+  const tr = mulberry32(77);
+  for(let i=0;i<16;i++){
+    const a = Math.PI*(0.08 + 0.84*tr());
+    const px = cx + Math.cos(a)*w*0.5, py = N.bottom - h*0.22 + Math.sin(a)*h*0.36;
+    g.beginPath(); g.moveTo(px - s*0.35, py + (tr()-0.5)*s*0.2); g.lineTo(px + s*0.35, py + (tr()-0.5)*s*0.2); g.stroke();
+  }
+  rimCache = { c, x:ox, y:oy, w:cw, h:ch };
+  return rimCache;
+}
+
+function drawNest(g){
+  if(!G.round && G.phase!=='finale' && G.phase!=='done') return;
+  const N = L.nest, s = N.bs;
+  drawMama(g);
+  for(let i=0;i<ROUNDS;i++){
+    const [x, y] = slotPos(i);
+    const slot = G.slots[i];
+    const golden = i===GOLDEN;
+    if(slot && slot.ok && slot.arrived){
+      let hop = 0;
+      if(G.phase==='finale' && !reduceMotion){
+        const t = G.t - (0.25 + i*0.14);
+        if(t > 0) hop = -Math.abs(Math.sin(t*6))*s*0.9*Math.max(0, 1-t/1.6);
+      }
+      const bob = reduceMotion ? 0 : Math.sin(G.animT*2.4 + i*0.9)*s*0.035;
+      stampRex(g, x, y + hop + bob, s, 1, slot.col, true);
+      if(slot.first) drawStar(g, x + s*0.38, y + hop - s*1.25, s*0.16, reduceMotion ? 0.9 : 0.65 + 0.35*Math.sin(G.animT*3 + i));
+      continue;
+    }
+    g.save();
+    const cur = i===G.idx && G.phase!=='finale' && G.phase!=='done';
+    g.strokeStyle = golden ? 'rgba(255,210,74,.9)' : (cur ? 'rgba(246,236,214,.95)' : 'rgba(246,236,214,.40)');
+    g.lineWidth = cur ? 2.4 : 1.6;
+    if(!slot) g.setLineDash([3,3]);
+    const pr = cur && !reduceMotion ? 1+Math.sin(G.animT*4)*0.08 : 1;
+    g.beginPath(); g.ellipse(x, y - s*0.34, s*0.30*pr, s*0.40*pr, 0, 0, TAU);
+    if(slot && !slot.ok){ g.fillStyle='rgba(246,236,214,.10)'; g.fill(); }
+    else if(golden){ g.fillStyle='rgba(255,210,74,.18)'; g.fill(); }
+    g.stroke();
+    g.restore();
+  }
+  const rim = nestRim();
+  g.drawImage(rim.c, rim.x, rim.y, rim.w, rim.h);
+}
+/* ---- plaque: always N × S = P with one blank, and one short line ---- */
+const INK = { brown:'#5a4526', amber:'#c26a12', clay:'#a8331a', green:'#3d7a22', slate:'#3f7590' };
+
+function eqSegs(){
   const r = G.round;
   if(!r) return [];
-  const brown = '#5a4526', amber = '#c26a12', clay = '#a8331a';
-  if(r.type==='produs')   return [[r.N+' × ',brown],[String(r.S),amber],[' = ',brown],['?',clay]];
-  if(r.type==='multipli') return [['pași de ',brown],[String(r.S),amber]];
-  return [[r.N+' pași → ',brown],[String(r.P),clay]];
+  const B = INK.brown, A = INK.amber, ph = G.phase, R = G.rex;
+  const n = String(r.N), s = String(r.S), p = String(r.P);
+  if(r.type==='produs'){
+    const right = ph==='result' ? {t:p, c:INK.green} : ph==='reveal' ? {t:p, c:INK.clay} : {egg:true};
+    return [{t:n+' × ',c:B},{t:s,c:A},{t:' = ',c:B}, right];
+  }
+  if(ph==='result' || ph==='reveal') return [{t:n+' × ',c:B},{t:s,c:INK.green},{t:' = ',c:B},{t:p,c:A}];
+  if(ph==='miss') return [{t:n+' × ',c:B},{t:String(r.chose),c:INK.clay},{t:' = ',c:B},{t:String(r.N*r.chose),c:INK.clay}];
+  if(ph==='auto'){
+    const k = Math.round(R.at/r.chose);
+    return [{t:k+' × ',c:B},{t:String(r.chose),c:INK.slate,box:true},{t:' = ',c:B},{t:String(R.at),c:INK.slate}];
+  }
+  const sv = R.moving ? R.to : R.at;
+  if(sv > 0) return [{t:n+' × ',c:B},{t:String(sv),c:INK.slate,box:true},{t:' = ',c:B},{t:'?',c:INK.slate}];
+  return [{t:n+' × ',c:B},{t:'?',c:INK.clay,box:true},{t:' = ',c:B},{t:p,c:A}];
 }
+
 function caption(){
   const r = G.round; if(!r) return '';
-  if(G.phase==='reveal') return 'drumul corect: '+r.N+' × '+r.S+' = '+r.P;
-  if(G.phase==='result') return r.N+' × '+r.S+' = '+r.P+' · bravo!';
-  if(r.type==='produs')   return 'atinge piatra unde ajunge Rex';
-  if(r.type==='multipli') return 'la care ou ajunge exact?';
-  return 'atinge piatra unde cade primul pas';
-}
-function measureSegs(g, ss, size){
-  g.font = '800 '+size+'px '+UIF;
-  let w = 0; for(const s of ss) w += g.measureText(s[0]).width;
-  return w;
+  const ph = G.phase, R = G.rex, touching = G.drag || G.useKeys;
+  if(ph==='result') return r.golden && r.tries===1 ? 'Oul de aur! Bravo!' : (r.leapWin ? 'Salt de uriaș! Bravo!' : (r.tries>1 ? 'L-ai găsit! Un pui nou!' : 'Bravo! Un pui nou!'));
+  if(ph==='settle') return r.type==='factor' ? 'Hop, hop…' : 'Rex adulmecă…';
+  if(ph==='dig') return 'Rex sapă…';
+  if(ph==='auto') return r.N+' sărituri de '+r.chose+'…';
+  if(ph==='miss') return missText(r);
+  if(ph==='reveal') return revealText(r);
+  if(G.mashHint > 0) return 'Ține degetul pe ecran și trage-l pe Rex.';
+  if(G.useKeys && !G.drag) return r.leap ? 'Săgețile aleg piatra, Enter: salt!' : 'Săgețile îl mută, Enter: aici!';
+  if(r.type==='factor'){
+    if(touching || R.at>0) return 'Oul e pe '+r.P+'. Ridică degetul!';
+    return r.tries ? 'Încă o dată: ce săritură ajunge la '+r.P+'?' : 'Trage pe primul rând: cât e o săritură?';
+  }
+  if(r.leap) return touching ? 'Ridică degetul și Rex sare!' : 'Salt de uriaș: atinge piatra oului!';
+  if(touching) return R.at>0 || R.moving ? 'Ridică degetul unde e oul.' : 'Trage-l pe pietrele luminate.';
+  if(r.tries) return 'Încă o dată! Oul e la '+r.N+' × '+r.S+'.';
+  return r.golden ? 'Oul de aur! Trage-l pe Rex la el.' : 'Trage-l pe Rex la ou!';
 }
 
+function segWidth(g, s, size){
+  if(s.egg) return size*0.78;
+  g.font = '800 '+size+'px '+UIF;
+  return g.measureText(s.t).width + (s.box ? size*0.34 : 0);
+}
+function wrapText(g, text, maxW){
+  if(g.measureText(text).width <= maxW) return [text];
+  const words = text.split(' ');
+  let best = null;
+  for(let i=1;i<words.length;i++){
+    const a = words.slice(0,i).join(' '), b = words.slice(i).join(' ');
+    const w = Math.max(g.measureText(a).width, g.measureText(b).width);
+    if(!best || w < best.w) best = {a, b, w};
+  }
+  return best ? [best.a, best.b] : [text];
+}
+
+/* the plaque is painted once per change of wording into its own bitmap, then only
+   stamped (and popped) each frame: text and gradients are the costliest pixels */
+const plaqueCache = { c:null, key:'', w:0, h:0, dpr:0 };
+function plaqueKey(segs){
+  const r = G.round;
+  return [G.phase==='finale'||G.phase==='done' ? 'end'+G.slots.filter(s=>s&&s.ok).length : '', r ? r.golden : '', L.hw, L.hh, DPR,
+          segs.map(s => s.egg ? 'egg' : s.t+s.c+(s.box?'b':'')).join('|'), r ? caption() : '', G.phase==='reveal'||G.phase==='miss'].join('#');
+}
 function drawPlaque(g){
-  const x=L.hx, y=L.hy, w=L.hw, h=L.hh;
+  const r = G.round;
+  const segs = r ? eqSegs() : [];
+  const key = plaqueKey(segs);
+  const pc = plaqueCache, pad = 8;
+  if(key !== pc.key){
+    pc.key = key;
+    pc.w = L.hw + pad*2; pc.h = L.hh + pad*2;
+    if(!pc.c) pc.c = document.createElement('canvas');
+    pc.c.width = Math.ceil(pc.w*DPR); pc.c.height = Math.ceil(pc.h*DPR);
+    const pg = pc.c.getContext('2d');
+    pg.setTransform(DPR,0,0,DPR,0,0);
+    pg.clearRect(0,0,pc.w,pc.h);
+    paintPlaque(pg, pad, pad, L.hw, L.hh, segs);
+  }
+  const pop = reduceMotion ? 1 : easeOutBack(clamp(G.plaqueT/0.32, 0, 1));
+  const sc = 0.94 + 0.06*pop;
+  const cx = L.hx + L.hw/2, cy = L.hy + L.hh/2;
+  g.drawImage(pc.c, cx - pc.w*sc/2, cy - pc.h*sc/2, pc.w*sc, pc.h*sc);
+}
+function paintPlaque(g, x, y, w, h, ss){
+  const r = G.round;
   g.save();
   g.fillStyle='rgba(0,0,0,.38)';
-  rr(g, x+3, y+7, w, h, 16); g.fill();
+  rr(g, x+3, y+6, w, h, 14); g.fill();
   const pg = g.createLinearGradient(0,y,0,y+h);
   pg.addColorStop(0,'#f5ebd0'); pg.addColorStop(0.55,'#e6d8b4'); pg.addColorStop(1,'#c9b58a');
-  g.fillStyle = pg; rr(g, x, y, w, h, 16); g.fill();
-  g.strokeStyle='rgba(96,76,44,.45)'; g.lineWidth=2; rr(g, x+1.5, y+1.5, w-3, h-3, 15); g.stroke();
-  g.fillStyle='rgba(120,96,58,.35)';
-  g.beginPath(); g.arc(x+15, y+13, 3.6, 0, TAU); g.fill();
-  g.beginPath(); g.arc(x+w-15, y+13, 3.6, 0, TAU); g.fill();
+  g.fillStyle = pg; rr(g, x, y, w, h, 14); g.fill();
+  const goldRim = r && r.golden;
+  g.strokeStyle = goldRim ? 'rgba(232,168,20,.95)' : 'rgba(96,76,44,.45)';
+  g.lineWidth = goldRim ? 4 : 2; rr(g, x+1.5, y+1.5, w-3, h-3, 13); g.stroke();
 
-  const inner = w - 28;
-  const ss = segs();
-  const cap = caption();
-  const maxMain = L.land ? Math.min(46, h*0.20) : Math.min(46, h*0.40);
-  let mainSize = maxMain;
-  if(ss.length){
-    const at100 = measureSegs(g, ss, 100);
-    mainSize = Math.min(maxMain, Math.floor(inner/at100*100));
+  const inner = w - 24;
+  g.textAlign='center'; g.textBaseline='middle';
+  if(G.phase==='finale' || G.phase==='done'){
+    const n = G.slots.filter(s=>s&&s.ok).length;
+    g.fillStyle = INK.brown;
+    g.font = '800 '+Math.round(Math.min(36, h*0.30, inner/7))+'px '+DIF;
+    g.fillText('Expediție gata!', x+w/2, y+h*0.38);
+    g.font = '700 '+Math.round(clamp(h*0.15, 15, 19))+'px '+UIF;
+    g.fillStyle = INK.green;
+    g.fillText(n+' pui în cuib', x+w/2, y+h*0.70);
+    g.restore();
+    return;
   }
-  const capSize = clamp(Math.round(mainSize*0.36), 11, 15);
-  const pipR = clamp(inner/28, 5, 8);
-  const blockH = mainSize*1.02 + capSize*2.2 + pipR*3.4;
-  let cy = y + Math.max(12, (h - blockH)/2);
+  if(!r){ g.restore(); return; }
 
-  if(ss.length){
-    g.font = '800 '+mainSize+'px '+UIF;
-    const total = measureSegs(g, ss, mainSize);
-    let sx = x + w/2 - total/2;
-    g.textAlign='left'; g.textBaseline='top';
-    for(const s of ss){
-      g.fillStyle='rgba(255,255,255,.45)'; g.fillText(s[0], sx, cy-1);
-      g.fillStyle=s[1]; g.fillText(s[0], sx, cy);
-      sx += g.measureText(s[0]).width;
+  let capSize = clamp(Math.round(Math.min(h*0.17, inner/17)), 15, 20);
+  g.font = '700 '+capSize+'px '+UIF;
+  let lines = wrapText(g, caption(), inner);
+  if(lines.length > 1){
+    capSize = Math.max(14, capSize-1);
+    g.font = '700 '+capSize+'px '+UIF;
+    lines = wrapText(g, caption(), inner);
+  }
+  const capH = lines.length*capSize*1.22;
+  const maxMain = Math.min(L.land ? 54 : 46, (h - capH - 14)*0.92);
+  let at100 = 0; for(const s of ss) at100 += segWidth(g, s, 100);
+  const mainSize = Math.max(18, Math.min(maxMain, Math.floor(inner/at100*100)));
+  const blockH = mainSize*1.02 + 4 + capH;
+  let cy = y + Math.max(6, (h - blockH)/2);
+
+  let total = 0; for(const s of ss) total += segWidth(g, s, mainSize);
+  let sx = x + w/2 - total/2;
+  g.textBaseline='top'; g.textAlign='left';
+  for(const s of ss){
+    const sw = segWidth(g, s, mainSize);
+    if(s.egg){
+      Art.drawEgg(g, sx+sw/2, cy+mainSize*0.55, mainSize*0.78, {gold: r.golden});
+    }else{
+      g.font = '800 '+mainSize+'px '+UIF;
+      let tx = sx;
+      if(s.box){
+        const pulse = 1;
+        g.save();
+        g.translate(sx+sw/2, cy+mainSize*0.5); g.scale(pulse,pulse);
+        g.setLineDash(s.t==='?' ? [mainSize*0.12, mainSize*0.09] : []);
+        g.strokeStyle = s.c; g.lineWidth = Math.max(2, mainSize*0.06);
+        g.fillStyle = s.t==='?' ? 'rgba(255,255,255,.35)' : 'rgba(63,117,144,.12)';
+        rr(g, -sw/2+mainSize*0.04, -mainSize*0.56, sw-mainSize*0.08, mainSize*1.08, mainSize*0.2); g.fill(); g.stroke();
+        g.restore();
+        tx = sx + mainSize*0.17;
+      }
+      g.fillStyle='rgba(255,255,255,.45)'; g.fillText(s.t, tx, cy-1);
+      g.fillStyle=s.c; g.fillText(s.t, tx, cy);
     }
-    cy += mainSize*1.02;
+    sx += sw;
   }
-  g.font = '600 '+capSize+'px '+UIF;
+  cy += mainSize*1.02 + 4;
+
+  g.font = '700 '+capSize+'px '+UIF;
   g.textAlign='center'; g.textBaseline='top';
-  g.fillStyle='rgba(92,72,42,.85)';
-  g.fillText(cap, x + w/2, cy + capSize*0.35);
-  cy += capSize*2.2;
-
-  /* egg pips — ten questions, filled as they are answered */
-  const gap = Math.min(pipR*3.0, inner/ROUNDS);
-  const totalW = gap*(ROUNDS-1);
-  const px0 = x + w/2 - totalW/2;
-  for(let i=0;i<ROUNDS;i++){
-    const cx = px0 + i*gap, cyy = cy + pipR*1.2;
-    const done = i < G.idx || (i===G.idx && (G.phase==='result'));
-    const hit  = i < G.history.length ? G.history[i].ok : false;
-    const cur  = i === G.idx;
-    g.beginPath(); g.ellipse(cx, cyy, pipR*0.78, pipR, 0, 0, TAU);
-    if(done && hit){ g.fillStyle = PAL.gold; g.fill(); }
-    else if(done){ g.fillStyle='rgba(168,51,26,.35)'; g.fill(); }
-    else { g.fillStyle='rgba(255,255,255,.34)'; g.fill(); }
-    g.strokeStyle = cur ? 'rgba(92,72,42,.95)' : 'rgba(92,72,42,.4)';
-    g.lineWidth = cur ? 2.4 : 1.3;
-    if(cur){ const p = 1+Math.sin(G.animT*4)*0.10; g.save(); g.translate(cx,cyy); g.scale(p,p); g.translate(-cx,-cyy); }
-    g.stroke();
-    if(cur) g.restore();
-  }
-
-  /* fog badge — the streak reward, tucked in a corner the plaque text never uses */
-  if(G.streak >= 1){
-    g.font='800 '+Math.round(clamp(w*0.031,10,12))+'px '+UIF;
-    g.textAlign='left'; g.textBaseline='alphabetic';
-    g.fillStyle = G.fogTarget>0 ? '#a8331a' : 'rgba(92,72,42,.65)';
-    g.fillText((G.fogTarget>0?'ceață · ':'')+'×'+G.streak, x+14, y+h-12);
-  }
+  g.fillStyle = (G.phase==='reveal' || G.phase==='miss') ? INK.clay : 'rgba(74,54,28,.98)';
+  for(const line of lines){ g.fillText(line, x + w/2, cy); cy += capSize*1.22; }
   g.restore();
 }
 
-function drawHerd(g){
-  if(G.eggs <= 0) return;
-  const s = clamp(L.herdW/13, 16, 30);
-  const gap = Math.min(s*1.55, (L.herdW-10)/Math.max(1,G.eggs));
-  const total = gap*(G.eggs-1);
-  const x0 = L.herdX + L.herdW/2 - total/2;
-  for(let i=0;i<G.eggs;i++){
-    Art.drawRex(g, x0+i*gap, L.herdY, s, 1, G.animT*1.2 + i*0.35, 0, true);
+const DRAW = [drawSky, drawRowGlow, drawTrail, drawHoles, drawBracket, drawHopArcs, drawHintSteps, drawMarks, drawEggs, drawDemo, drawRex, drawFossilPop, drawHatch, drawRevealEgg, drawBracketLabel, drawNest, g=>Parts.draw(g), drawFinger, drawReadout, g=>{ if(G.phase!=='menu') drawPlaque(g); }];
+
+/* Only the parts of the screen that change are repainted. On a 3x phone the dynamic
+   layer is ~3.6 million pixels; while the child thinks, only Rex, the volcano plume,
+   the plaque when its words change and the nest need fresh pixels. */
+const Dirty = { prev:[], full:2, phase:'', idx:-1, frame:0, want:null, prevWant:null };
+function markFull(){ Dirty.full = 2; }
+function rectsThisFrame(){
+  const out = [], R = G.rex, r = G.round, c = L.cell;
+  const want = { sky:false, nest:false, plaque:false };
+  if(Dirty.full > 0 || G.shake > 0 || G.paused) return null;
+  if(G.phase !== 'ask' && G.phase !== 'settle') return null;
+  if(R.moving && R.big) return null;
+  const add = (x,y,w,h) => out.push([x,y,w,h]);
+  let partsBusy = false;
+  const busy = G.drag || R.moving || G.useKeys || G.demo || G.nudge>0 || G.eggWob>0 || G.phase==='settle'
+    || G.marks.some(m => m.t < FEEL.markPopS) || trailActive() || (partsBusy = Parts.active());
+  if(busy){
+    const x0 = Math.max(0, L.gx - 1.8*c);
+    const y0 = L.land ? 0 : L.hy + L.hh + 2;
+    add(x0, y0, VW - x0, L.gy + L.gh + 0.8*c - y0);
+  }else{
+    const p = rexAt(R.at), s = c*1.22;
+    add(p.x - s*1.1, p.y - s*1.6, s*2.2, s*2.0);
   }
+  const v = L.vol;
+  if(v && v.h > 10){ want.sky = true; add(v.x - v.w*0.2, v.top - v.h*1.3 - v.w*0.13, v.w*0.7, v.h*1.3 + v.w*0.13 + 6); }
+  if(G.ptero){ want.sky = true; add(0, 0, VW, Math.min(L.horizon, VH*0.3) + 20); }
+  const ms = L.ms, N = L.nest;
+  const nestAnim = G.mood.kind !== 'watch' && G.mood.t < 2.2;
+  if(busy || nestAnim || (Dirty.frame & 1) === 0){
+    want.nest = true;
+    const nx = Math.min(L.mamaX - ms*1.2, N.x0 - N.bs), ny = Math.min(L.mamaY - ms*1.7, N.top - N.bs*1.6);
+    add(nx, ny, Math.max(L.mamaX + ms*1.2, N.x1 + N.bs) - nx, Math.max(L.mamaY + ms*0.3, N.bottom + N.bs*0.6) - ny);
+  }
+  if(G.plaqueT < 0.45 || plaqueKey(G.round ? eqSegs() : []) !== plaqueCache.key){ want.plaque = true; add(L.hx - 12, L.hy - 12, L.hw + 24, L.hh + 26); }
+  if(busy) want.nest = want.plaque = true;
+  Dirty.want = want;
+  return out;
 }
+function trailActive(){ for(let n=1;n<=TILES;n++) if(trail[n] > 0.001) return true; return false; }
 
 function render(){
   const g = ctx;
+  g.setTransform(DPR,0,0,DPR,0,0);
+  Dirty.frame++;
+  if(G.phase !== Dirty.phase || G.idx !== Dirty.idx){ Dirty.phase = G.phase; Dirty.idx = G.idx; Dirty.full = Math.max(Dirty.full, 2); }
+  const cur = rectsThisFrame();
+  let clip = null;
+  let want = null;
+  if(cur){
+    clip = cur.concat(Dirty.prev);
+    Dirty.prev = cur;
+    /* a group drawn last frame must be repainted where it was, so merge both frames' needs */
+    const pw = Dirty.prevWant || {sky:true, nest:true, plaque:true};
+    want = { sky: Dirty.want.sky || pw.sky, nest: Dirty.want.nest || pw.nest, plaque: Dirty.want.plaque || pw.plaque };
+    Dirty.prevWant = Dirty.want;
+  }else{
+    Dirty.prev = [[0,0,VW,VH]];
+    Dirty.prevWant = null;
+    if(Dirty.full > 0) Dirty.full--;
+  }
   g.save();
+  if(clip){
+    g.beginPath();
+    for(const q of clip){
+      const x0 = Math.max(0, Math.floor(q[0]*DPR)/DPR), y0 = Math.max(0, Math.floor(q[1]*DPR)/DPR);
+      const x1 = Math.min(VW, Math.ceil((q[0]+q[2])*DPR)/DPR), y1 = Math.min(VH, Math.ceil((q[1]+q[3])*DPR)/DPR);
+      if(x1 > x0 && y1 > y0){ g.rect(x0, y0, x1-x0, y1-y0); g.clearRect(x0, y0, x1-x0, y1-y0); }
+    }
+    g.clip();
+  }else g.clearRect(0,0,VW,VH);
   if(G.shake > 0){
     const m = G.shake/FEEL.shakeS;
     g.translate((Math.random()-0.5)*2*FEEL.shakePx*m, (Math.random()-0.5)*2*FEEL.shakePx*m);
   }
-  g.drawImage(Art.bg, 0, 0, VW, VH);
-  g.drawImage(Art.stones, 0, 0, VW, VH);
-  g.drawImage(Art.numsRuler, 0, 0, VW, VH);
-  g.globalAlpha = 1 - G.fog*0.94;
-  g.drawImage(Art.numsRest, 0, 0, VW, VH);
-  g.globalAlpha = 1;
-  drawMist(g);
-  drawTrail(g);
-  drawBracket(g);
-  drawMarks(g);
-  drawEggs(g);
-  drawChoice(g);
-  drawStartPost(g);
-  drawRex(g);
-  drawHatch(g);
-  Parts.draw(g);
-  drawReadout(g);
-  drawPlaque(g);
-  drawHerd(g);
+  for(let i=0;i<DRAW.length;i++){
+    if(want && ((i===0 && !want.sky) || (i===15 && !want.nest) || (i===19 && !want.plaque))) continue;
+    DRAW[i](g);
+  }
   g.restore();
 }
-
 /* ============================================================
    8 · loop
    ============================================================ */
@@ -1678,6 +2580,7 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt = (now - last)/1000; last = now;
   if(dt > 0.25) dt = 0.25;              // a backgrounded tab must not fast-forward a whole run
+  if(stage.dataset.phase !== G.phase) stage.dataset.phase = G.phase;
   if(G.paused || G.phase==='menu' || G.phase==='done'){ render(); return; }
   if(G.hitstop > 0){ G.hitstop -= dt; render(); return; }
   acc += dt;
@@ -1687,99 +2590,158 @@ function frame(now){
 }
 
 /* ============================================================
-   9 · input — one thing to learn: touch a stone
+   9 · input — drag Rex, lift the finger where the egg is
    ============================================================ */
+const gated = () => performance.now() < G.gate;
+
 stage.addEventListener('pointerdown', e => {
   Sound.unlock();
-  if(G.phase !== 'ask') return;
-  stage.setPointerCapture(e.pointerId);
-  G.pointerDown = true; G.useKeys = false;
-  G.px = e.clientX; G.py = e.clientY;
-  const t = tileAt(G.px, G.py);
-  if(t !== G.hover && t) Sound.tick();
-  G.hover = t;
   e.preventDefault();
+  if(G.paused) return;
+  const now = performance.now();
+  G.downs.push(now);
+  while(G.downs.length && now - G.downs[0] > FEEL.mashWindowS*1000) G.downs.shift();
+  const live = (G.phase==='ask' || G.phase==='settle') && !gated() && !G.drag && onPath(e.clientX, e.clientY);
+  if(!live){
+    /* a touch that starts during a hatch, a dig or a fresh question is used up here:
+       it may skip the beat, but it can never move Rex or answer */
+    G.consumed.add(e.pointerId);
+    if(!gated()) skipBeat();
+    return;
+  }
+  if(G.phase==='settle'){ G.phase = 'ask'; G.t = 0; }
+  G.released = false;
+  try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+  G.drag = { id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:now, moved:0 };
+  G.useKeys = false; G.idleT = 0; G.demo = null; G.mashHint = 0;
+  aimAt(e.clientX, e.clientY);
 }, {passive:false});
 
 stage.addEventListener('pointermove', e => {
-  if(!G.pointerDown) return;
-  G.px = e.clientX; G.py = e.clientY;
-  const t = tileAt(G.px, G.py);
-  if(t && t !== G.hover) Sound.tick();
-  G.hover = t;
+  const d = G.drag;
+  if(!d || e.pointerId !== d.id) return;
+  d.x = e.clientX; d.y = e.clientY;
+  d.moved = Math.max(d.moved, Math.hypot(d.x-d.x0, d.y-d.y0));
+  if(G.phase==='ask') aimAt(d.x, d.y);
   e.preventDefault();
 }, {passive:false});
 
 function endPointer(e, commitIt){
-  if(!G.pointerDown) return;
-  G.pointerDown = false;
-  const t = G.hover; G.hover = 0;
-  if(commitIt && t){ G.cursor = t; commit(t); }
-  if(e) e.preventDefault();
+  if(G.consumed.has(e.pointerId)){ G.consumed.delete(e.pointerId); return; }
+  const d = G.drag;
+  if(!d || e.pointerId !== d.id) return;
+  G.drag = null;
+  e.preventDefault();
+  if(!commitIt || G.phase!=='ask'){ if(G.round && G.round.leap) G.mark = 0; G.goal = G.rex.moving ? G.rex.to : G.rex.at; return; }
+  const dur = (performance.now() - d.t0)/1000;
+  const mash = G.downs.length >= FEEL.mashN && dur < FEEL.mashTapS && d.moved < L.cell*0.5;
+  release(mash);
 }
 stage.addEventListener('pointerup',     e => endPointer(e, true),  {passive:false});
 stage.addEventListener('pointercancel', e => endPointer(e, false), {passive:false});
 stage.addEventListener('contextmenu',   e => e.preventDefault());
 
-window.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){
-    if(!$('menuOverlay').classList.contains('hidden')) closeMenu();
-    return;
-  }
-  if(!$('startOverlay').classList.contains('hidden')){
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('startBtn').click(); }
-    return;
-  }
-  if(!$('endOverlay').classList.contains('hidden')){
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('againBtn').click(); }
-    return;
-  }
-  if(e.key === 'm' || e.key === 'M'){
-    e.preventDefault();
-    if($('menuOverlay').classList.contains('hidden')) openMenu(); else closeMenu();
-    return;
-  }
-  if(!$('menuOverlay').classList.contains('hidden')) return;
-  if(G.phase !== 'ask') return;
+const isOpen = id => !$(id).classList.contains('hidden');
 
-  const r = G.round;
-  let c = tileCol(G.cursor), rw = tileRow(G.cursor), moved = false;
-  if(e.key === 'ArrowLeft'){ c = clamp(c-1, 0, COLS-1); moved = true; }
-  else if(e.key === 'ArrowRight'){ c = clamp(c+1, 0, COLS-1); moved = true; }
-  else if(e.key === 'ArrowUp'){ rw = clamp(rw-1, 0, ROWS-1); moved = true; }
-  else if(e.key === 'ArrowDown'){ rw = clamp(rw+1, 0, ROWS-1); moved = true; }
-  else if(e.key === 'Enter' || e.key === ' '){
-    e.preventDefault(); Sound.unlock(); commit(G.cursor); return;
+window.addEventListener('keydown', e => {
+  const menuOpen = isOpen('menuOverlay');
+  if(e.key === 'Escape'){ if(menuOpen) closeMenu(); return; }
+  if(menuOpen){
+    if(e.key === 'm' || e.key === 'M'){ e.preventDefault(); closeMenu(); }
+    return;
   }
-  if(moved){
-    e.preventDefault();
-    G.useKeys = true;
-    const i = (rw%2===0) ? c : COLS-1-c;
-    G.cursor = rw*COLS + i + 1;
-    if(r && r.type==='factor') G.cursor = clamp(G.cursor, 1, COLS);
-    Sound.tick();
+  /* on the start and end screens the focused button handles Enter and Space itself;
+     only with nothing focused does Enter mean "go" */
+  if(isOpen('startOverlay') || isOpen('endOverlay')){
+    const nothing = !document.activeElement || document.activeElement === document.body;
+    if(e.key === 'Enter' && nothing && !e.repeat){
+      e.preventDefault();
+      if(isOpen('startOverlay')) $('startBtn').click();
+      else if(!$('endOverlay').classList.contains('arming')) $('againBtn').click();
+    }
+    return;
+  }
+  if(e.key === 'm' || e.key === 'M'){ e.preventDefault(); openMenu(); return; }
+
+  const act = e.key === 'Enter' || e.key === ' ';
+  const arrow = /^Arrow/.test(e.key);
+  if(act || arrow) e.preventDefault();
+  if(G.paused || gated() || G.drag) return;
+  const r = G.round;
+  if(act){
+    Sound.unlock();
+    if(e.repeat) return;
+    if(skipBeat()) return;
+    if(G.phase !== 'ask') return;
+    /* the first Enter only shows the keyboard cursor, so a blind key press never answers */
+    if(!G.useKeys){ G.useKeys = true; G.demo = null; if(r.leap) G.mark = G.cursor; Sound.tick(); return; }
+    if(r.leap) G.mark = G.cursor;
+    release(false);
+    return;
+  }
+  if(!arrow) return;
+  if(G.phase === 'settle'){ G.phase = 'ask'; G.t = 0; }
+  if(G.phase !== 'ask') return;
+  G.released = false;
+  G.useKeys = true; G.idleT = 0; G.demo = null; G.mashHint = 0;
+  const fwd = e.key==='ArrowRight' || e.key==='ArrowDown';
+  Sound.unlock(); Sound.tick();
+  if(r.type==='factor'){
+    G.goal = clamp((G.goal||0) + (fwd?1:-1), 1, COLS);
+  }else if(r.leap){
+    let c = tileCol(G.cursor), rw = tileRow(G.cursor);
+    if(e.key==='ArrowLeft') c = clamp(c-1,0,COLS-1);
+    else if(e.key==='ArrowRight') c = clamp(c+1,0,COLS-1);
+    else if(e.key==='ArrowUp') rw = clamp(rw-1,0,ROWS-1);
+    else rw = clamp(rw+1,0,ROWS-1);
+    G.cursor = rw*COLS + c + 1; G.mark = G.cursor;
+  }else{
+    const K = Math.floor(TILES/r.S);
+    G.goal = clamp(Math.round(G.goal/r.S) + (fwd?1:-1), 0, K)*r.S;
   }
 }, {passive:false});
 
 /* ============================================================
    10 · chrome
    ============================================================ */
-function openMenu(){ G.paused = true; $('menuOverlay').classList.remove('hidden'); $('resumeBtn').focus(); }
-function closeMenu(){ $('menuOverlay').classList.add('hidden'); if(G.phase!=='menu' && G.phase!=='done') G.paused = false; last = performance.now(); }
+function arm(id){
+  const el = $(id);
+  el.classList.add('arming');
+  setTimeout(() => el.classList.remove('arming'), 450);
+}
+function showOverlay(id, focusId){
+  const el = $(id);
+  el.classList.remove('hidden');
+  el.scrollTop = 0;
+  /* the menu chip sits under the start and end screens; keep it out of the tab order there */
+  if(id !== 'menuOverlay') $('menuBtn').hidden = true;
+  arm(id);
+  if(focusId){ try{ $(focusId).focus({preventScroll:true}); }catch(e){ $(focusId).focus(); } }
+}
+function openMenu(){ markFull(); G.paused = true; G.drag = null; showOverlay('menuOverlay', 'resumeBtn'); }
+function closeMenu(){
+  markFull();
+  $('menuOverlay').classList.add('hidden');
+  if(G.phase!=='menu' && G.phase!=='done') G.paused = false;
+  last = performance.now();
+  G.gate = performance.now() + FEEL.gateS*1000;
+}
 
 function buildTablePicker(){
   const wrap = $('tables');
   wrap.innerHTML = '';
-  GROUPS.forEach(([id,label,desc,steps]) => {
+  GROUPS.forEach(([id,label,desc]) => {
     const b = document.createElement('button');
     b.className = 'tbl'; b.type='button';
     b.setAttribute('aria-pressed', String(id===G.group));
     b.innerHTML = '<span class="n">'+label+'</span><span class="d">'+desc+'</span>';
     const cv = document.createElement('canvas');
-    cv.width = 80; cv.height = 80; cv.setAttribute('aria-hidden','true');
+    const dpr = Math.min(3, window.devicePixelRatio||1);
+    cv.width = Math.round(34*dpr); cv.height = Math.round(34*dpr); cv.setAttribute('aria-hidden','true');
     const cg = cv.getContext('2d');
-    cg.scale(2,2);
-    Art.drawRex(cg, 20, 36, 26, 1, 0.2, 0, true);
+    cg.scale(dpr*34/40, dpr*34/40);
+    const col = BABY_COLS[GROUPS.findIndex(x=>x[0]===id) % BABY_COLS.length];
+    Art.drawRex(cg, 20, 36, 26, 1, 0.2, 0, true, col);
     b.appendChild(cv);
     b.addEventListener('click', () => {
       G.group = id; store('group', id);
@@ -1788,68 +2750,109 @@ function buildTablePicker(){
     });
     wrap.appendChild(b);
   });
+  [].forEach.call(document.querySelectorAll('#lenRow .len'), b => {
+    b.setAttribute('aria-pressed', String(+b.dataset.n === G.len));
+  });
 }
+[].forEach.call(document.querySelectorAll('#lenRow .len'), b => {
+  b.addEventListener('click', () => {
+    setRunLength(+b.dataset.n); store('len', String(G.len));
+    [].forEach.call(document.querySelectorAll('#lenRow .len'), x => x.setAttribute('aria-pressed', String(x===b)));
+    Sound.unlock(); Sound.tick();
+  });
+});
 
 function showEnd(){
-  const ok = G.history.filter(h=>h.ok).length;
-  $('endTitle').textContent = ok===ROUNDS ? 'Toate ouăle!' : (ok>=7 ? 'Turmă bună' : 'Bun început');
-  $('endSub').textContent = ok + ' din ' + ROUNDS + ' ouă' + (G.eggs>=G.best && G.eggs>0 ? ' · record nou' : ' · record ' + G.best);
-  const list = $('factList'); list.innerHTML = '';
-  const seen = {};
-  for(const h of G.history){
-    const key = h.S+'x'+h.N;
-    if(seen[key] && seen[key].ok) continue;
-    seen[key] = h;
-  }
-  Object.keys(seen).forEach(k => {
-    const h = seen[k];
-    const d = document.createElement('div');
-    d.className = 'fact' + (h.ok ? '' : ' miss');
-    d.textContent = h.N + ' × ' + h.S + ' = ' + h.P;
-    list.appendChild(d);
-  });
-  const missed = G.history.filter(h=>!h.ok).length;
-  $('endLine').textContent = missed
-    ? 'Pașii de azi. Cele punctate sunt cele de reluat:'
-    : 'Pașii de azi, toți nimeriți din prima:';
-  $('endFoot').textContent = missed ? 'Cele cu contur punctat sunt cele de reluat mâine' : 'Încearcă pași mai mari data viitoare';
+  const ok = G.eggs;
+  $('endTitle').textContent = ok===ROUNDS ? 'Cuibul e plin!' : (ok >= ROUNDS*0.7 ? 'Turmă mare!' : (ok >= ROUNDS*0.4 ? 'Turmă frumoasă' : 'Primii pui'));
+  const isRecord = G.eggs>0 && G.eggs>=G.best;
+  $('endSub').textContent = ok+' din '+ROUNDS+' ouă · '+G.firsts+' din prima'+(isRecord ? ' · record' : '');
 
-  /* the herd you hatched */
+  /* one chip per fact, in the state it ended the expedition in */
+  const list = $('factList'); list.innerHTML = '';
+  const facts = {}, order = [];
+  for(const h of G.history){
+    const k = h.S+'x'+h.N;
+    if(!facts[k]){ facts[k] = {h, missed:false, ok:false, golden:false, leap:false}; order.push(k); }
+    const f = facts[k];
+    if(!h.ok || !h.first) f.missed = true;
+    f.ok = h.ok;
+    if(h.golden) f.golden = true;
+    if(h.leap) f.leap = true;
+  }
+  let nFirst = 0, nFixed = 0, nOpen = 0, nLeap = 0;
+  for(const k of order){
+    const f = facts[k];
+    const d = document.createElement('div');
+    let cls = 'fact', state;
+    if(f.ok && !f.missed){ cls += f.leap ? ' leap' : ' first'; nFirst++; if(f.leap) nLeap++; state = f.leap ? 'salt de uriaș' : 'din prima'; }
+    else if(f.ok){ cls += ' fixed'; nFixed++; state = 'găsit a doua oară'; }
+    else { cls += ' miss'; nOpen++; state = 'de reluat'; }
+    if(f.golden) cls += ' gold';
+    d.className = cls;
+    d.textContent = f.h.N + ' × ' + f.h.S + ' = ' + f.h.P;
+    d.setAttribute('aria-label', d.textContent + ', ' + state);
+    list.appendChild(d);
+  }
+  const leg = [];
+  if(nFirst-nLeap) leg.push('✓ din prima');
+  if(nLeap) leg.push('⚡ salt de uriaș, din memorie');
+  if(nFixed) leg.push('↺✓ găsit a doua oară');
+  if(nOpen)  leg.push('↺ revine în expediția următoare');
+  $('endLegend').textContent = leg.join(' · ');
+  $('endFoot').textContent = nOpen ? 'Nicio greșeală nu se pierde: devine o întrebare nouă'
+                                   : (G.firsts===ROUNDS ? 'Faptele găsite de două ori din prima devin salturi de uriaș' : 'Puii găsiți din prima au culori-surpriză');
+
   const hc = $('herdCanvas');
-  const w = hc.clientWidth || 420, h = 76, dpr = Math.min(2, window.devicePixelRatio||1);
+  showOverlay('endOverlay', 'againBtn');
+  const w = hc.clientWidth || 420, h = hc.clientHeight || 76, dpr = Math.min(3, window.devicePixelRatio||1);
   hc.width = Math.round(w*dpr); hc.height = Math.round(h*dpr);
   const hg = hc.getContext('2d'); hg.setTransform(dpr,0,0,dpr,0,0);
   hg.clearRect(0,0,w,h);
-  const n = Math.max(1, ok);
+  const babies = G.slots.filter(s=>s&&s.ok);
+  const n = Math.max(1, babies.length);
+  const size = Math.min(34, h*0.46);
   const gap = Math.min(46, (w-30)/n);
-  for(let i=0;i<ok;i++) Art.drawRex(hg, 20 + gap*0.5 + i*gap, h-10, 34, 1, i*0.4, 0, true);
-  if(ok===0){
-    hg.fillStyle='rgba(246,236,214,.5)'; hg.font='600 14px '+UIF; hg.textAlign='center';
-    hg.fillText('Niciun ou de data asta — mai încearcă o expediție.', w/2, h/2);
+  const x0 = w/2 - gap*(babies.length-1)/2;
+  babies.forEach((b,i) => {
+    Art.drawRex(hg, x0 + i*gap, h-10, b.col===GOLD_COL ? size*1.18 : size, 1, i*0.4, 0, true, b.col);
+    if(b.first) drawStar(hg, x0 + i*gap + size*0.38, h-10-size*1.3, size*0.16, 0.95);
+  });
+  if(!babies.length){
+    hg.fillStyle='rgba(246,236,214,.6)'; hg.font='600 14px '+UIF; hg.textAlign='center';
+    hg.fillText('Ouăle te așteaptă în expediția următoare.', w/2, h/2);
   }
-  $('endOverlay').classList.remove('hidden');
-  $('againBtn').focus();
+  announce($('endTitle').textContent + '. ' + $('endSub').textContent + '.');
 }
 
-$('startBtn').addEventListener('click', () => {
+function begin(){
+  /* a stray second tap or a held Enter must not start a run the instant a screen appears */
+  if(['startOverlay','endOverlay'].some(id => isOpen(id) && $(id).classList.contains('arming'))) return;
   Sound.unlock();
   $('startOverlay').classList.add('hidden');
+  $('endOverlay').classList.add('hidden');
+  $('menuBtn').hidden = false;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   G.paused = false;
+  nestLayout();
   newRun();
-  last = performance.now();
-});
+  last = performance.now(); acc = 0;
+}
+$('startBtn').addEventListener('click', begin);
 $('menuBtn').addEventListener('click', openMenu);
 $('resumeBtn').addEventListener('click', closeMenu);
-$('restartBtn').addEventListener('click', () => { closeMenu(); newRun(); });
-$('againBtn').addEventListener('click', () => {
-  $('endOverlay').classList.add('hidden');
-  G.paused = false; newRun(); last = performance.now();
-});
+$('closeMenuBtn').addEventListener('click', closeMenu);
+/* a tap on the dark backdrop around the journal closes it too */
+$('menuOverlay').addEventListener('click', e => { if(e.target === $('menuOverlay')) closeMenu(); });
+$('restartBtn').addEventListener('click', () => { closeMenu(); begin(); });
+$('againBtn').addEventListener('click', begin);
 $('changeTableBtn').addEventListener('click', () => {
   $('endOverlay').classList.add('hidden');
-  $('startOverlay').classList.remove('hidden');
   G.phase = 'menu';
   buildTablePicker();
+  showOverlay('startOverlay', null);
+  const sel = $('tables').querySelector('[aria-pressed="true"]');
+  if(sel) sel.focus({preventScroll:true});
 });
 
 const soundToggle = $('soundToggle');
@@ -1861,8 +2864,8 @@ function setSound(v){
 soundToggle.addEventListener('click', () => setSound(soundToggle.getAttribute('aria-checked') !== 'true'));
 
 document.addEventListener('visibilitychange', () => {
-  if(document.hidden) G.paused = true;
-  else if($('menuOverlay').classList.contains('hidden') && G.phase!=='menu' && G.phase!=='done'){
+  if(document.hidden){ G.paused = true; G.drag = null; }
+  else if(!isOpen('menuOverlay') && G.phase!=='menu' && G.phase!=='done'){
     G.paused = false; last = performance.now(); acc = 0;
   }
 });
@@ -1876,12 +2879,29 @@ window.addEventListener('orientationchange', () => setTimeout(layout, 220));
 
 /* ---- boot ---------------------------------------------------------- */
 G.best = parseInt(load('best','0'),10) || 0;
-G.group = load('group','tot');
+/* a first visit starts on the smallest steps; after that, whatever was chosen last */
+G.group = load('group', load('done','')==='1' ? 'tot' : 'mic');
 if(!GROUPS.some(g=>g[0]===G.group)) G.group = 'tot';
+setRunLength(parseInt(load('len','5'),10) === 10 ? 10 : 5);
 layout();
 buildTablePicker();
 setSound(load('sound','1') === '1');
 $('menuBtn').textContent = coarse ? 'Meniu' : 'Meniu · M';
+$('menuBtn').hidden = true;
+if(/[?&]test\b/.test(location.search)) window.__rex = {
+  G, L, FEEL, tileX, tileY, step, skipBeat, newRun, factDiff, DT, setRunLength,
+  /* the bot check drives the same code the finger does: aim, then lift */
+  answer(tile){
+    const r = G.round;
+    if(!r || G.phase !== 'ask' || gated()) return false;
+    if(r.type==='factor') G.goal = clamp(tile, 1, COLS);
+    else if(r.leap) G.mark = tile;
+    else G.goal = tile;
+    release(false);
+    return true;
+  },
+  sim(sec){ const n = Math.round(sec/DT); for(let i=0;i<n;i++) step(DT); G.gate = 0; },
+};
 requestAnimationFrame(frame);
 
 })();

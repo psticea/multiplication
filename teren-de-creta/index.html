@@ -46,7 +46,7 @@
     -webkit-user-select:none; user-select:none;
     touch-action:none;
   }
-  #board{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #board{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
 
   /* ---- painted control chip ---------------------------------------- */
   .chip{
@@ -55,13 +55,13 @@
     font-size:13px; line-height:1;
     color:var(--cream); background:transparent;
     border:2.5px solid var(--cream); border-radius:2px;
-    padding:11px 14px; cursor:pointer;
+    padding:11px 14px; cursor:pointer; min-height:48px;
     transition:transform .06s ease, background .12s ease, color .12s ease;
   }
   .chip:hover{ background:rgba(239,234,217,.12) }
   .chip:active{ transform:translateY(2px) }
   .chip:focus-visible{ outline:3px solid var(--yellow); outline-offset:3px }
-  a.chip{ display:inline-block; text-decoration:none }
+  a.chip{ display:inline-flex; align-items:center; justify-content:center; text-decoration:none }
   .chip.solid{ background:var(--cream); color:#171511 }
   .chip.solid:hover{ background:#fff }
   .chip.go{ background:var(--yellow); border-color:var(--yellow); color:#171511; font-size:19px; padding:15px 30px; letter-spacing:.1em }
@@ -70,7 +70,7 @@
   #menuBtn{
     position:fixed; z-index:8;
     top:calc(env(safe-area-inset-top, 0px) + 9px); right:11px;
-    padding:9px 12px; font-size:12px;
+    padding:9px 14px; font-size:12px; min-width:76px;
     background:rgba(30,28,24,.55); backdrop-filter:blur(2px);
   }
 
@@ -130,6 +130,16 @@
   .w:hover{ border-color:var(--cream) }
   .w:focus-visible{ outline:3px solid var(--yellow); outline-offset:2px }
   .w[aria-pressed="true"]{ background:var(--yellow); border-color:var(--yellow); color:#171511 }
+  .pickLabel{
+    margin:0 0 6px; font-size:12px; font-weight:900; text-transform:uppercase;
+    letter-spacing:.13em; color:var(--cream-dim);
+  }
+  .pickLabel .st{ color:var(--yellow) }
+  .levels{ grid-template-columns:repeat(7,1fr); margin-bottom:14px }
+  .levels .w{ font-size:17px; padding:9px 0 8px }
+  .levels .w .st{ color:var(--yellow); font-size:.8em; margin-left:1px }
+  .levels .w[aria-pressed="true"] .st{ color:#171511 }
+  .levels.off{ opacity:.4 }
   #previewWrap{
     display:flex; justify-content:center; align-items:center;
     background:#171511; border:2px solid rgba(239,234,217,.2); padding:12px 8px;
@@ -145,7 +155,35 @@
   .fact{
     border:2.5px solid var(--yellow); color:var(--cream);
     padding:8px 11px; font-weight:900; font-size:16px; letter-spacing:.02em;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
   }
+  .fact.secret{ border-style:dashed }
+  .fact small{ font-size:11.5px; font-weight:800; color:var(--cream-dim); letter-spacing:.04em; text-transform:none }
+  .note{
+    margin:4px 0 12px; padding:10px 12px; border:2px dashed rgba(239,234,217,.35);
+    background:rgba(0,0,0,.22); font-size:14.5px; line-height:1.5; color:#e4dece;
+  }
+  .note p{ margin:0 0 6px; font-size:inherit; color:inherit }
+  .note p:last-child{ margin:0 }
+  .note b{ color:var(--cream) }
+  #muralCanvas{ display:block; width:100%; height:150px; margin:2px 0 12px }
+  /* the way on is always on screen, however long the feedback above it gets */
+  .actions{
+    position:sticky; bottom:-16px; z-index:2;
+    margin:16px -22px 0; padding:12px 22px 14px;
+    background:var(--asphalt-hi); border-top:2px solid rgba(239,234,217,.18);
+  }
+  @media (max-width:480px){
+    #muralCanvas{ height:112px; margin-bottom:10px }
+    .note{ font-size:13.5px; padding:8px 10px }
+    .fact{ padding:6px 8px; font-size:14.5px }
+    .fact small{ font-size:10.5px }
+    .actions{ margin:12px -22px 0; padding:10px 14px 12px; gap:8px }
+    .actions .chip{ padding:10px 11px; font-size:12px }
+    .actions .chip.go{ font-size:16px; padding:13px 18px; flex:1 1 100% }
+  }
+  .kbHint{ display:none }
+  @media (hover:hover) and (pointer:fine){ .kbHint{ display:inline } }
   .switchRow{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
     margin-top:20px; padding:12px 14px; border:2px solid rgba(239,234,217,.25);
@@ -187,18 +225,46 @@
       grid-template-areas:"widths preview" "go preview"; align-items:center;
     }
     .gWidths{ grid-area:widths } .gPreview{ grid-area:preview } .gGo{ grid-area:go }
-    .setupGrid .widths{ margin:0; grid-template-columns:repeat(4,1fr); gap:7px }
+    .setupGrid .widths{ margin:0; grid-template-columns:repeat(8,1fr); gap:6px }
     .setupGrid .w{ padding:8px 0 7px; font-size:17px }
+    .setupGrid .levels{ grid-template-columns:repeat(7,1fr); gap:5px }
+    .setupGrid .levels .w{ padding:6px 0 5px; font-size:15px }
+    .setupGrid .pickLabel{ margin:8px 0 4px; font-size:11px }
     #previewCanvas{ height:122px }
     #previewWrap{ padding:9px 8px }
     .sign p{ margin-bottom:9px; font-size:14px }
     .caption{ font-size:11px; letter-spacing:.06em; margin-top:6px }
     .row{ margin-top:9px }
     #setupOverlay .foot{ display:none }   /* repeated in full in the parent guide */
+    .actions{ margin-left:-18px; margin-right:-18px; padding-top:8px; padding-bottom:8px }
   }
-  @media (max-width:400px){
-    .widths{ gap:4px }
-    .w{ font-size:17px; padding:10px 0 9px }
+  .w{ min-height:48px }
+  .switch{ min-height:40px; width:64px }
+  /* a narrow phone: two rows of chips, so every one is a full thumb wide */
+  @media (max-width:480px){
+    .widths{ grid-template-columns:repeat(4,1fr); gap:6px }
+    .levels{ grid-template-columns:repeat(4,1fr) }
+    .w{ font-size:18px; padding:10px 0 9px }
+  }
+  @media (max-height:620px) and (min-width:660px){
+    #muralCanvas{ height:96px }
+  }
+  /* a big desktop window: the chrome grows with it instead of shrinking into a corner */
+  @media (min-width:1100px) and (min-height:760px){
+    #menuBtn{ font-size:18px; padding:14px 22px; top:calc(env(safe-area-inset-top, 0px) + 14px); right:18px }
+    .sign{ width:min(660px,100%) }
+    .sign h2{ font-size:44px }
+    .sign .sub{ font-size:15px }
+    .sign p, .note{ font-size:17px }
+    .sign ul{ font-size:16px }
+    .chip{ font-size:15px; padding:13px 18px }
+    .chip.go{ font-size:21px; padding:17px 34px }
+    .w{ font-size:22px; padding:14px 0 12px }
+    #previewCanvas{ height:230px }
+    .fact{ font-size:18px }
+    .fact small{ font-size:13px }
+    #muralCanvas{ height:190px }
+    .foot{ font-size:13px }
   }
   @media (prefers-reduced-motion:reduce){
     *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
@@ -207,7 +273,7 @@
 </head>
 <body>
 
-<canvas id="board" aria-label="Teren de înmulțire"></canvas>
+<canvas id="board" tabindex="0" role="application" aria-label="Teren de înmulțire. Săgețile mută cursorul, Enter sau Spațiu apucă un număr și îl lasă, Escape renunță, Tab sare la următorul număr."></canvas>
 <button class="chip" id="menuBtn" aria-label="Deschide meniul și ghidul pentru părinți">Meniu</button>
 <p class="sr" id="live" aria-live="polite"></p>
 
@@ -222,6 +288,8 @@
       <div class="setupGrid">
         <div class="gWidths">
           <div class="widths" id="widths" role="group" aria-label="Lățimea terenului"></div>
+          <p class="pickLabel" id="levelLabel" aria-hidden="true">Numere secrete <span class="st">★</span></p>
+          <div class="widths levels" id="levels" role="group" aria-label="Câte numere secrete să aibă terenul"></div>
         </div>
         <div class="gPreview">
           <div id="previewWrap"><canvas id="previewCanvas"></canvas></div>
@@ -235,7 +303,7 @@
         </div>
       </div>
     </div>
-    <div class="foot">Ține apăsat un număr · trage ca să întinzi · potrivește pătratele</div>
+    <div class="foot">Ține apăsat un număr · trage ca să întinzi · potrivește pătratele<span class="kbHint"> · tastatură: săgeți, Enter, Esc</span></div>
   </div>
 </div>
 
@@ -253,19 +321,30 @@
         <li><b>Trage</b> degetul pe teren. Pătratul de sub deget este colțul opus.</li>
         <li>Prea puține pătrate și conturul rămâne o <b>linie subțire de cretă</b>, punctată. Prea multe — sau alt număr prins înăuntru — și se umple cu <b>dungi roșii de avertizare</b>. Exact cât trebuie și devine <b>vopsea verde plină, cu margine dublă</b>.</li>
         <li><b>Ridică degetul</b> pe vopseaua plină ca să iei numărul de pe teren. Curăță toate cele cinci ca să termini.</li>
+        <li>Un număr cu <b>lacăt</b> e prins de alte numere: nu are loc pentru niciun dreptunghi până nu curăță copilul altceva. Lacătul se deschide singur, cu un clic.</li>
+        <li>Un număr cu <b>stea</b> este <b>secret</b>: în timp ce trage, copilul vede rândurile și coloanele (<b>4 × 6 = ?</b>) și pătrățelele de numărat, dar nu și aria. Află dacă a nimerit abia când ridică degetul. O încercare greșită arată cât a construit și încotro să meargă; după două, steaua cade și numărul devine obișnuit. Nimic nu se pierde.</li>
+        <li>Verdele dinainte e o schelă care se retrage singură: după ce copilul a ghicit un număr secret din prima, numerele <b>până la acea mărime</b> nu se mai fac verzi în timpul tragerii. Aria se vede în continuare, iar bifa vine când lasă. După două încercări greșite pe un astfel de număr, verdele revine.</li>
+        <li>După cele cinci numere vine <b>runda de aur</b>: unul dintre ele revine, iar copilul îl construiește cu <b>altă pereche de factori</b> (12 = 3 × 4 → 2 × 6). Aceeași formă întoarsă (4 × 3) nu se pune. După primul teren, și runda de aur e secretă.</li>
+        <li>Tastatură: <b>săgețile</b> mută cursorul, <b>Enter</b> sau <b>Spațiu</b> apucă și lasă, <b>Esc</b> renunță, <b>Tab</b> sare la următorul număr.</li>
       </ul>
 
       <h3>Ce se învață</h3>
       <ul>
         <li>Înmulțirea ca <b>arie</b>: rânduri × coloane = pătrate acoperite. Răspunsul se vede și se numără, nu trebuie ținut minte.</li>
-        <li><b>Perechile de factori și comutativitatea</b>, descoperite, nu explicate — 12 se poate construi ca 2×6, 3×4, 4×3 sau 6×2, și oricare dintre ele merge.</li>
+        <li><b>Perechile de factori</b>, descoperite, nu explicate — 12 se poate construi ca 2×6 sau 3×4. Runda de aur cere exact asta, iar la final apar toate formele care mai încăpeau (și, pentru numerele care încap într-un singur fel, forma de pe un teren mai lat).</li>
         <li>Pe fiecare teren se ascund două produse mai mari decât jumătate din suprafață, așa că numerele mari apar la fel de des ca cele ușoare.</li>
-        <li>Pentru că un dreptunghi curățat dispare și eliberează pătratele, copiii încep să-și facă un <b>plan</b>: iau întâi numerele mici, ca să facă loc pentru cele uriașe.</li>
+        <li><b>Numerele secrete se adaptează</b>: primul teren nu are niciunul; fiecare teren ghicit fără greșeală mai adaugă unul (până la toate cinci; apoi <b>nivelul de meșter</b>, „M★”, în care dispar și punctele de numărat, așa că doar înmulțirea mai ajută), iar după un teren fără niciun secret ghicit nivelul rămâne același, doar că secretele sunt numerele cele mai mici — nimic câștigat nu se pierde. Primele secrete sunt numerele mici; de la trei în sus sunt cele cu mai multe forme posibile. Când merge bine, jocul propune un teren mai lat, cu numere mai mari. Copilul alege mereu.</li>
+        <li>Jocul ține minte <b>doar pe acest dispozitiv</b> lățimea și câte numere secrete erau. Pe ecranul de start se poate alege oricând alt număr (0 = tot verde, pentru un frate mai mic).</li>
+        <li>Un dreptunghi curățat dispare și eliberează pătratele, deci <b>ordinea contează</b> pentru numerele cu lacăt: întâi cele libere, apoi cele prinse.</li>
       </ul>
 
       <div class="switchRow">
         <span>Sunet</span>
         <button class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="Sunet"></button>
+      </div>
+      <div class="switchRow">
+        <span>Numere secrete (provocare)</span>
+        <button class="switch" id="secretToggle" role="switch" aria-checked="true" aria-label="Numere secrete"></button>
       </div>
 
       <div class="row">
@@ -285,16 +364,18 @@
     <div class="hazard"></div>
     <div class="pad">
       <h2>Teren curățat</h2>
-      <p class="sub">Cinci dreptunghiuri vopsite</p>
-      <p>Iată tot ce ai trasat:</p>
+      <p class="sub" id="winSub">Cinci dreptunghiuri vopsite</p>
+      <canvas id="muralCanvas" aria-hidden="true"></canvas>
+      <div class="note" id="winNote"></div>
       <div class="facts" id="factList"></div>
-      <div class="row mid">
+      <div class="row mid actions">
         <button class="chip go" id="playAgainBtn">Următorul teren</button>
+        <button class="chip" id="sameWidthBtn" hidden>Tot 6</button>
         <button class="chip" id="winChangeBtn">Schimbă lățimea</button>
         <a class="chip" href="../">← Toate jocurile</a>
       </div>
     </div>
-    <div class="foot">Încearcă un teren mai lat pentru numere mai mari</div>
+    <div class="foot" id="winFoot">Încearcă un teren mai lat pentru numere mai mari</div>
   </div>
 </div>
 
@@ -370,7 +451,9 @@ const GLYPHS = {
         ["C",.19,.08,.07,.19,.07,.35],["C",.07,.49,.19,.59,.33,.59],
         ["C",.46,.59,.57,.51,.59,.40]]],
   "\u00d7":[[["M",.13,.28],["L",.57,.72]],[["M",.57,.28],["L",.13,.72]]],
-  "=":[[["M",.08,.40],["L",.62,.40]],[["M",.08,.64],["L",.62,.64]]]
+  "=":[[["M",.08,.40],["L",.62,.40]],[["M",.08,.64],["L",.62,.64]]],
+  "?":[[["M",.12,.28],["C",.12,.13,.24,.08,.35,.08],["C",.49,.08,.60,.17,.60,.30],
+        ["C",.60,.46,.36,.48,.36,.66]],[["M",.36,.89],["L",.36,.895]]]
 };
 const ADVANCES = { " ":0.34, "\u00d7":0.70, "=":0.70 };
 const adv = ch => ADVANCES[ch] !== undefined ? ADVANCES[ch] : ADV;
@@ -504,6 +587,15 @@ const Sound = (() => {
       scrape({t:.01,dur:.34,vol:.13,freq:2200});
     },
     nope(){ tone(174,{dur:.15,type:"sine",vol:.24,glideTo:116}); },
+    lockOpen(){ tone(1568,{dur:.05,type:"square",vol:.05}); tone(784,{t:.05,dur:.10,type:"triangle",vol:.14}); },
+    star(){
+      [1046.5,1318.5,1568,2093].forEach((f,i)=> tone(f,{t:.10+i*.07,dur:.30,type:"sine",vol:.16}));
+    },
+    reveal(){ tone(330,{dur:.16,type:"triangle",vol:.16}); tone(440,{t:.12,dur:.22,type:"triangle",vol:.16}); },
+    echo(){
+      [392,523.25,659.25,783.99,1046.5].forEach((f,i)=> tone(f,{t:i*.08,dur:.34,type:"triangle",vol:.17}));
+      scrape({t:.02,dur:.4,vol:.08,freq:3000});
+    },
     win(){
       [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach((f,i)=>{
         tone(f,{t:i*.12,dur:.48,type:"triangle",vol:.27});
@@ -534,6 +626,17 @@ function factorPairs(v, cols){
     if(w>=1 && w<=cols) out.push({h,w});
   }
   return out;
+}
+/* a flip (3 × 4 → 4 × 3) is the same factor pair, so it never counts as a new shape */
+const pairKey = (h,w)=> Math.min(h,w)*100 + Math.max(h,w);
+function shapeCount(v, cols){
+  const seen = new Set();
+  for(const p of factorPairs(v, cols)) if(p.h>1 && p.w>1) seen.add(pairKey(p.h,p.w));
+  return seen.size;
+}
+function otherPairs(v, used, cols){
+  const u = pairKey(used.h, used.w);
+  return factorPairs(v, cols).filter(p=> pairKey(p.h,p.w)!==u);
 }
 function placementsFor(v, row, col, cols){
   const out = [];
@@ -607,17 +710,30 @@ function buildBoard(cols, choose, values){
   }
   return placed;
 }
-function boardScore(board){
+function boardScore(board, cols){
   let s = 0;
   for(let i=0;i<board.length;i++) for(let j=i+1;j<board.length;j++)
     s += Math.abs(board[i].row-board[j].row) + Math.abs(board[i].col-board[j].col);
-  return s;
+  // one or two numbers that start locked give the board an order to discover;
+  // more than that turns into a wall of padlocks for a seven-year-old
+  const locked = countLocked(board, cols);
+  // at least one number that fits two genuinely different ways, for the golden round
+  const rich = board.some(b=> shapeCount(b.value, cols)>=2);
+  return s + (locked===0 ? 0 : locked<=2 ? 1000 : 400) + (rich ? 3000 : 0);
+}
+function countLocked(board, cols){
+  let n = 0;
+  for(const b of board){
+    const others = board.filter(o=> o!==b);
+    if(!canClear(b.value, b.row, b.col, cols, others)) n++;
+  }
+  return n;
 }
 let TID = 0;
-function makeTarget(value, row, col, idx){
-  return { id:++TID, row, col, value, marker:idx%MARKERS.length,
+function makeTarget(value, row, col, marker){
+  return { id:++TID, row, col, value, marker:marker%MARKERS.length,
            cleared:false, born:performance.now(), pop:0, clearT:-1,
-           tilt:rnd(-0.012,0.012) };
+           tilt:rnd(-0.012,0.012), secret:false, plain:false, misses:0, locked:false, unlockT:-1 };
 }
 function makeLevel(cols){
   const first = arr => arr[0];
@@ -625,7 +741,7 @@ function makeLevel(cols){
   for(let attempt=0; attempt<60; attempt++){
     const board = buildBoard(cols, pick, chooseValues(cols, pick));
     if(!board || !isSolvable(board, cols)) continue;
-    const s = boardScore(board);
+    const s = boardScore(board, cols);
     if(s > bestScore){ bestScore = s; best = board; }
   }
   if(!best) best = buildBoard(cols, first, chooseValues(cols, first));
@@ -637,12 +753,56 @@ function makeLevel(cols){
 /* ============================================================
    4 · State
    ============================================================ */
+const RMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+const calm = () => !!(RMQ && RMQ.matches);
+
 const G = {
   cols:6, targets:[], cleared:[],
   running:false, paused:false, won:false,
-  drag:null, dust:[], flecks:[], rings:[], shake:0, hintT:0,
-  pointer:{x:0,y:0,touch:false}
+  phase:"play",                 // play · echo-wait · echo · done
+  token:0, timers:[],
+  drag:null, dust:[], flecks:[], rings:[], notes:[], shake:0, hintT:0, hint:undefined,
+  pointer:{x:0,y:0,touch:false},
+  kb:{on:false, r:0, c:0},
+  skill:0, secretsOn:true, boards:0, proven:0,
+  stats:null, echo:null, muralT:-1,
+  mascot:{mood:"idle", moodT:0, dur:0, blinkT:2.4, blink:0, bubble:null, bubbleT:9,
+          tip:null, lookX:0, lookY:0}
 };
+const MS = { x:0, y:0, s:0 };      // where the chalk mascot stands
+const MAX_LEVEL = 6;               // 0 … 5 secret numbers on a board, then 5 with no dots to count
+const ALL_SECRET = 5;
+
+/* the only thing remembered between visits, and only on this device:
+   the width and how many secret numbers the child had reached */
+const STORE_KEY = "terenDeCreta.v2";
+function loadProgress(){
+  try{
+    const o = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(o && typeof o==="object") return o;
+  }catch(_){}
+  return null;
+}
+function saveProgress(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({ level:G.skill, proven:G.proven, cols:G.cols }));
+  }catch(_){}
+}
+
+/* every delayed step belongs to one board; a new board cancels the old ones */
+function later(ms, fn){
+  const tok = G.token;
+  const id = setTimeout(()=>{
+    G.timers = G.timers.filter(x=> x!==id);
+    if(tok===G.token) fn();
+  }, ms);
+  G.timers.push(id);
+}
+function cancelTimers(){
+  G.timers.forEach(id=> clearTimeout(id));
+  G.timers = [];
+  G.token++;
+}
 
 /* ============================================================
    5 · Canvas, textures, layout
@@ -650,9 +810,9 @@ const G = {
 const canvas = $("board");
 const ctx = canvas.getContext("2d");
 let DPR=1, VW=0, VH=0;
-const L = { cell:0, ox:0, oy:0, hud:0, safeTop:0, boardTop:0 };
+const L = { cell:0, ox:0, oy:0, hud:0, safeTop:0, boardTop:0, menuW:84, side:false, hudBox:{x:0,y:0,w:0,h:0} };
 
-let groundCv=null, courtCv=null, courtPad=0, dustSprite=null;
+let groundCv=null, courtCv=null, courtPad=0, dustSprite=null, grainTile=null, grainDPR=0;
 
 function makeDustSprite(){
   const s=64, c=document.createElement("canvas"); c.width=c.height=s;
@@ -665,27 +825,123 @@ function makeDustSprite(){
   return c;
 }
 
-/* asphalt + worn ghost markings, rendered once per resize */
+/* aggregate grain lives on one seamless tile, so a full-HD resize paints a
+   pattern instead of eighty thousand separate dots */
+function makeGrainTile(){
+  const T = 256, S = Math.round(T*DPR);
+  const c=document.createElement("canvas"); c.width=c.height=S;
+  const x=c.getContext("2d");
+  const R = mulberry32(20240711);
+  const n = Math.floor(T*T/26);
+  for(let i=0;i<n;i++){
+    const px=R()*S, py=R()*S, r=R();
+    const size = (0.6 + R()*1.9)*DPR;
+    if(r<.52) x.fillStyle = `rgba(158,150,132,${0.05+R()*0.13})`;
+    else if(r<.86) x.fillStyle = `rgba(10,9,7,${0.10+R()*0.22})`;
+    else x.fillStyle = `rgba(214,204,180,${0.04+R()*0.10})`;
+    const xs=[0], ys=[0];
+    if(px<size) xs.push(S); if(px>S-size) xs.push(-S);
+    if(py<size) ys.push(S); if(py>S-size) ys.push(-S);
+    for(const ox of xs) for(const oy of ys){
+      x.beginPath(); x.arc(px+ox,py+oy,size,0,6.2832); x.fill();
+    }
+  }
+  grainTile=c; grainDPR=DPR;
+}
+
+/* old chalk drawings other children left around the court */
+function drawDoodle(x, kind, px, py, r, color, R){
+  x.save();
+  x.globalAlpha = 0.12 + R()*0.06;
+  x.strokeStyle=color; x.fillStyle=color;
+  x.lineWidth=Math.max(2.2, r*0.085); x.lineCap="round"; x.lineJoin="round";
+  x.translate(px,py); x.rotate((R()-.5)*0.6);
+  switch(kind){
+    case "sun":
+      x.beginPath(); x.arc(0,0,r*.42,0,6.2832); x.stroke();
+      for(let i=0;i<9;i++){
+        const a=i/9*6.2832;
+        x.beginPath(); x.moveTo(Math.cos(a)*r*.6,Math.sin(a)*r*.6); x.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95); x.stroke();
+      }
+      break;
+    case "flower":
+      for(let i=0;i<5;i++){
+        const a=i/5*6.2832;
+        x.beginPath(); x.ellipse(Math.cos(a)*r*.3, Math.sin(a)*r*.3-r*.3, r*.24, r*.14, a, 0, 6.2832); x.stroke();
+      }
+      x.beginPath(); x.arc(0,-r*.3,r*.1,0,6.2832); x.fill();
+      x.beginPath(); x.moveTo(0,-r*.05); x.quadraticCurveTo(r*.1,r*.4,0,r*.95); x.stroke();
+      x.beginPath(); x.moveTo(r*.03,r*.5); x.quadraticCurveTo(r*.4,r*.3,r*.45,r*.55); x.quadraticCurveTo(r*.25,r*.65,r*.03,r*.5); x.stroke();
+      break;
+    case "heart":
+      x.beginPath(); x.moveTo(0,r*.7);
+      x.bezierCurveTo(-r*1.05,0,-r*.55,-r*.85,0,-r*.3);
+      x.bezierCurveTo(r*.55,-r*.85,r*1.05,0,0,r*.7); x.stroke();
+      break;
+    case "star":
+      x.beginPath();
+      for(let i=0;i<10;i++){
+        const a=-Math.PI/2+i*Math.PI/5, rr = i%2 ? r*.38 : r*.9;
+        x.lineTo(Math.cos(a)*rr, Math.sin(a)*rr);
+      }
+      x.closePath(); x.stroke();
+      break;
+    case "hop": {
+      const b=r*.55;
+      for(let i=0;i<3;i++){
+        x.strokeRect(-b/2, r*.8-(i+1)*b, b, b);
+        paintText(x, String(i+1), 0, r*.8-(i+.5)*b, b*.5, {color, weight:.16});
+      }
+      break;
+    }
+    case "spiral":
+      x.beginPath();
+      for(let t=0;t<15;t+=0.18){ const rr=r*0.058*t; x.lineTo(Math.cos(t)*rr, Math.sin(t)*rr); }
+      x.stroke();
+      break;
+    case "smile":
+      x.beginPath(); x.arc(0,0,r*.7,0,6.2832); x.stroke();
+      x.beginPath(); x.arc(-r*.24,-r*.16,r*.07,0,6.2832); x.arc(r*.24,-r*.16,r*.07,0,6.2832); x.fill();
+      x.beginPath(); x.arc(0,r*.02,r*.38,.5,Math.PI-.5); x.stroke();
+      break;
+  }
+  x.restore();
+}
+
+function chalkDoodles(x, w, h, R){
+  const pad = courtPad + 16;
+  const court = { x0:L.ox-pad, y0:L.oy-pad, x1:L.ox+L.cell*G.cols+pad, y1:L.oy+L.cell*ROWS+pad };
+  const kinds=["sun","hop","heart","flower","star","smile","spiral"];
+  const colors=[PAINT.yellow,PAINT.pink,PAINT.blue,PAINT.cream,PAINT.orange];
+  const size = clamp(Math.min(w,h)*0.085, 28, 84);
+  const placed=[];
+  let k = Math.floor(R()*kinds.length);
+  for(let tries=0; tries<80 && placed.length<6; tries++){
+    const r = size*(0.5+R()*0.3);
+    const px = r+R()*(w-2*r), py = L.hud+r+R()*Math.max(1,h-L.hud-2*r);
+    if(px+r>court.x0 && px-r<court.x1 && py+r>court.y0 && py-r<court.y1) continue;
+    if(MS.s && Math.abs(px-MS.x) < MS.s*0.7+r && py+r > MS.y-MS.s*1.3 && py-r < MS.y+12) continue;
+    const B = L.hudBox;
+    if(L.side && px-r < B.x+B.w+8 && py-r < B.y+B.h+8) continue;
+    if(placed.some(p=> Math.hypot(p.x-px,p.y-py) < p.r+r+14)) continue;
+    placed.push({x:px,y:py,r});
+    drawDoodle(x, kinds[k++ % kinds.length], px, py, r, colors[Math.floor(R()*colors.length)], R);
+  }
+}
+
+/* asphalt + worn ghost markings, rendered once per layout */
 function buildGround(){
   const w=Math.max(1,Math.ceil(VW)), h=Math.max(1,Math.ceil(VH));
   const c=document.createElement("canvas");
   c.width=Math.ceil(w*DPR); c.height=Math.ceil(h*DPR);
   const x=c.getContext("2d");
+  if(!grainTile || grainDPR!==DPR) makeGrainTile();
+
+  x.fillStyle=PAINT.asphalt; x.fillRect(0,0,c.width,c.height);
+  x.fillStyle=x.createPattern(grainTile,"repeat"); x.fillRect(0,0,c.width,c.height);
   x.setTransform(DPR,0,0,DPR,0,0);
 
-  x.fillStyle=PAINT.asphalt; x.fillRect(0,0,w,h);
-
-  const R = mulberry32(20240711);
-  // aggregate: chips of lighter and darker stone
-  const n = Math.floor(w*h/26);
-  for(let i=0;i<n;i++){
-    const px=R()*w, py=R()*h, r=R();
-    const size = 0.6 + R()*1.9;
-    if(r<.52) x.fillStyle = `rgba(158,150,132,${0.05+R()*0.13})`;
-    else if(r<.86) x.fillStyle = `rgba(10,9,7,${0.10+R()*0.22})`;
-    else x.fillStyle = `rgba(214,204,180,${0.04+R()*0.10})`;
-    x.beginPath(); x.arc(px,py,size,0,6.2832); x.fill();
-  }
+  const R = mulberry32(20240712);
   // patches of older, smoother tarmac
   for(let i=0;i<9;i++){
     const px=R()*w, py=R()*h, rr=60+R()*220;
@@ -713,11 +969,9 @@ function buildGround(){
     else { const py=R()*h; x.moveTo(-20,py); x.lineTo(w+20, py+(R()-.5)*60); }
     x.stroke();
   }
-  // a faded hopscotch box, half worn away
-  x.globalAlpha=.045; x.strokeStyle=PAINT.cream; x.lineWidth=5;
-  const hx=w*(.06+R()*.10), hy=h*(.58+R()*.26), hs=Math.min(w,h)*.09;
-  for(let i=0;i<3;i++) x.strokeRect(hx, hy+i*hs, hs, hs);
   x.restore();
+
+  chalkDoodles(x, w, h, R);
 
   // vignette keeps the eye on the court without killing the yard around it
   const vg=x.createRadialGradient(w/2,h*0.5,Math.min(w,h)*0.30,w/2,h*0.5,Math.max(w,h)*0.86);
@@ -741,11 +995,9 @@ function buildCourt(){
   const R = mulberry32(1000 + cols*97 + Math.round(cell));
   const P = courtPad;
 
-  // faint darkening inside the court so the ground reads as swept
   x.fillStyle="rgba(0,0,0,.20)";
   x.fillRect(P-lw, P-lw, cols*cell+lw*2, ROWS*cell+lw*2);
 
-  // paint has body: a soft drop under every line
   const line=(x1,y1,x2,y2,width,alpha)=>{
     x.strokeStyle=`rgba(0,0,0,.45)`; x.lineWidth=width;
     x.beginPath(); x.moveTo(x1,y1+width*.55); x.lineTo(x2,y2+width*.55); x.stroke();
@@ -756,7 +1008,6 @@ function buildCourt(){
   x.lineCap="butt";
   for(let r=1;r<ROWS;r++){
     const y=P+r*cell;
-    // laid in passes rather than one clean stroke, the way paint actually wears
     let cx0=P;
     while(cx0 < P+cols*cell){
       const seg = cell*(1.1+R()*2.2);
@@ -776,14 +1027,12 @@ function buildCourt(){
     }
   }
 
-  // court boundary — the one heavy, confident line
   const bw = lw*2.1;
   x.strokeStyle="rgba(0,0,0,.5)"; x.lineWidth=bw;
   x.strokeRect(P-bw/2, P-bw/2+bw*.5, cols*cell+bw, ROWS*cell+bw);
   x.strokeStyle="rgba(239,234,217,.82)"; x.lineWidth=bw;
   x.strokeRect(P-bw/2, P-bw/2, cols*cell+bw, ROWS*cell+bw);
 
-  // corner setting-out ticks
   x.strokeStyle="rgba(239,234,217,.55)"; x.lineWidth=lw;
   const t=cell*0.30;
   [[P,P,1,1],[P+cols*cell,P,-1,1],[P,P+ROWS*cell,1,-1],[P+cols*cell,P+ROWS*cell,-1,-1]]
@@ -798,42 +1047,93 @@ function buildCourt(){
 }
 
 function resize(){
+  const oldW = VW;
   VW = Math.max(1, window.innerWidth);
   VH = Math.max(1, window.innerHeight);
-  DPR = clamp(window.devicePixelRatio||1, 1, 2.5);
+  // turning the phone mid-drag moves every square: the drag is cancelled, never counted
+  if(G.drag && oldW && VW!==oldW) cancelDrag();
+  DPR = clamp(window.devicePixelRatio||1, 1, 3);
   canvas.width  = Math.round(VW*DPR);
   canvas.height = Math.round(VH*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  buildGround();
   layout();
+}
+
+function measureMenu(){
+  const mb = $("menuBtn");
+  const w = mb ? mb.offsetWidth : 0;
+  L.menuW = w ? w + 26 : (VW>=1100 && VH>=760 ? 140 : 86);
+}
+
+function placeMascot(){
+  const pad = courtPad || Math.max(10, L.cell*0.42);
+  const boardW = L.cell*G.cols, boardH = L.cell*ROWS;
+  const bottom = L.oy + boardH + pad;
+  const below = VH - bottom - 6;
+  const side = L.ox - pad - 8;
+  const sBelow = below >= 50 ? Math.min(130, below*0.80) : 0;
+  const sSide  = side  >= 44 ? Math.min(200, side*1.15, boardH*0.42) : 0;
+  if(sBelow>0 && sBelow>=sSide){
+    MS.s = sBelow;
+    MS.x = Math.max(L.ox + sBelow*0.42, sBelow*0.55 + 6);
+    MS.y = bottom + 4 + sBelow*0.94;
+  } else if(sSide>0){
+    MS.s = sSide;
+    MS.x = (L.ox - pad)/2;
+    MS.y = L.oy + boardH;
+  } else MS.s = 0;
 }
 
 function layout(){
   const cs = getComputedStyle(document.documentElement);
   const safe = v => { const n = parseFloat(v); return isNaN(n)?0:n; };
   L.safeTop = safe(cs.getPropertyValue("--sat")) || 0;
-  L.hud = L.safeTop + clamp(VH*0.085, 54, 72);
-  L.boardTop = L.hud;
+  measureMenu();
 
-  // the painted margin around the court is part of the artwork, so it has to
-  // be reserved here or the boundary line runs off the bottom of the screen
   const PADF = 0.42;
   const padX = 10, padTop = 10, padBottom = 12;
   const availW = VW - padX*2;
-  const availH = VH - L.boardTop - padTop - padBottom;
+  const fitFor = side => {
+    const top = side ? L.safeTop + 4 : L.safeTop + clamp(VH*0.085, 54, 84);
+    const availH = VH - top - padTop - padBottom;
+    return { top, availH, fit: Math.floor(Math.min(availW/(G.cols+PADF*2), availH/(ROWS+PADF*2))) };
+  };
+  // a phone on its side: the readout moves into the free strip beside the
+  // court, so the court gets the whole height of the screen
+  let F = fitFor(false), side = false;
+  if(VW > VH*1.3 && VH < 560){
+    const S = fitFor(true);
+    const strip = (VW - S.fit*(G.cols + PADF*2))/2;
+    if(strip >= 230 && S.fit > F.fit){ F = S; side = true; }
+  }
+  L.side = side;
+  L.hud = F.top;
+  L.boardTop = F.top;
+  const availH = F.availH, fit = F.fit;
 
-  const cell = Math.floor(Math.min(availW/(G.cols+PADF*2), availH/(ROWS+PADF*2)));
-  L.cell = Math.max(12, cell);
-  const boardW = L.cell*G.cols, boardH = L.cell*ROWS;
-  L.ox = Math.round((VW-boardW)/2);
-  // sits a little high on purpose: the hand comes from below, so the space
-  // beneath the court is where a thumb rests
-  const free = Math.max(0, availH - boardH - L.cell*PADF*2);
-  L.oy = Math.round(L.boardTop + padTop + L.cell*PADF + free*0.40);
+  let cell = Math.max(12, fit);
+  const place = ()=>{
+    L.cell = cell;
+    const boardW = L.cell*G.cols, boardH = L.cell*ROWS;
+    L.ox = Math.round((VW-boardW)/2);
+    // sits a little high on purpose: the hand comes from below
+    const free = Math.max(0, availH - boardH - L.cell*PADF*2);
+    L.oy = Math.round(L.boardTop + padTop + L.cell*PADF + free*0.40);
+    courtPad = Math.max(10, L.cell*0.42);
+    placeMascot();
+  };
+  place();
+  // the mascot is worth a slightly smaller court: give up to a tenth of a cell
+  while(!MS.s && cell > Math.max(12, fit*0.9)){ cell--; place(); }
+  L.hudBox = side
+    ? { x:8, y:L.safeTop+8, w:Math.max(0, L.ox - courtPad - 20), h:clamp(VH*0.17, 56, 76) }
+    : { x:0, y:0, w:VW, h:L.hud };
   buildCourt();
+  placeMascot();
+  buildGround();
+  if(G.kb.on) syncKbPointer();
 }
 
-// read the real safe-area inset via a probe element
 (function safeAreaProbe(){
   const d=document.createElement("div");
   d.style.cssText="position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:1px;pointer-events:none;opacity:0";
@@ -842,8 +1142,20 @@ function layout(){
   read(); window.addEventListener("resize", read);
 })();
 
-window.addEventListener("resize", resize);
-window.addEventListener("orientationchange", ()=> setTimeout(resize, 140));
+// one rebuild per frame at most, however many resize events the browser fires
+let resizeQueued = false;
+function queueResize(){
+  if(resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(()=>{
+    resizeQueued = false;
+    resize();
+    if(!$("setupOverlay").classList.contains("hidden")) drawPreview(chosen);
+    if(!$("winOverlay").classList.contains("hidden")) drawMuralCanvas();
+  });
+}
+window.addEventListener("resize", queueResize);
+window.addEventListener("orientationchange", ()=> setTimeout(queueResize, 140));
 
 const cellX = c => L.ox + c*L.cell;
 const cellY = r => L.oy + r*L.cell;
@@ -869,12 +1181,101 @@ const blockedBy = (rect, selfId) => activeTargets().filter(t =>
   t.row>=rect.r && t.row<rect.r+rect.h &&
   t.col>=rect.c && t.col<rect.c+rect.w);
 
+const othersOf = t => activeTargets().filter(o=> o!==t);
+const isClearable = t => canClear(t.value, t.row, t.col, G.cols, othersOf(t));
+
+/* a padlock is drawn on any number that has no room for any rectangle yet */
+function refreshLocks(celebrate){
+  const now = performance.now();
+  for(const t of activeTargets()){
+    const was = t.locked;
+    t.locked = t.echo ? false : !isClearable(t);
+    if(celebrate && was && !t.locked){
+      t.unlockT = now + 240; t.pop = 1;
+      later(240, ()=>{
+        Sound.lockOpen();
+        G.rings.push({x:cellX(t.col)+L.cell/2, y:cellY(t.row)+L.cell/2, t:performance.now(), kind:"clear", color:PAINT.cream});
+      });
+    }
+  }
+  G.hint = undefined;
+}
+
+/* everything the child is shown about the rectangle under their finger */
+function dragState(d){
+  const rect = dragRect(d), area = rect.w*rect.h, t = d.target, target = t.value;
+  const blockers = blockedBy(rect, t.id), blocked = blockers.length>0;
+  const fits = !blocked && area===target;
+  const u = t.echo && G.echo ? G.echo.used : null;
+  // in the golden round the old shape turned on its side is still the old shape
+  const same = !!(u && fits && pairKey(rect.h, rect.w)===pairKey(u.h, u.w));
+  const secret = !!t.secret;
+  const plain = !secret && !!t.plain;
+  let show;
+  if(blocked) show = "blocked";
+  else if(secret) show = "secret";
+  else if(plain) show = "plain";
+  else if(same) show = "same";
+  else if(fits) show = "perfect";
+  else if(area>target) show = "over";
+  else show = "grow";
+  return { rect, area, target, blockers, blocked, exact: fits && !same, same, secret, plain, show };
+}
+
+/* the hint points at a number that can be cleared right now — preferring the
+   one that opens the most padlocks, then the smallest */
+function hintTarget(){
+  if(G.hint !== undefined) return G.hint;
+  const act = activeTargets();
+  let best = null, bestScore = -Infinity;
+  for(const t of act){
+    if(t.locked) continue;
+    const rest = act.filter(o=> o!==t);
+    let opens = 0;
+    for(const o of rest)
+      if(o.locked && canClear(o.value, o.row, o.col, G.cols, rest.filter(q=> q!==o))) opens++;
+    const score = opens*1000 - t.value;
+    if(score > bestScore){ bestScore = score; best = t; }
+  }
+  G.hint = best;
+  return best;
+}
+function openPlacement(t){
+  const others = othersOf(t);
+  return placementsFor(t.value, t.row, t.col, G.cols)
+    .find(rect => !others.some(b => rectHolds(rect, b.row, b.col))) || null;
+}
+
+function secretCount(){ return G.secretsOn ? clamp(G.skill, 0, ALL_SECRET) : 0; }
+/* the top level: every number is secret and the dots are gone, so counting
+   stops working and only multiplying does */
+const noDots = () => !!(G.stats && G.secretsOn && G.stats.level >= MAX_LEVEL);
+function assignSecrets(targets, n){
+  // numbers no bigger than one the child already guessed blind lose the green
+  // preview: the area still shows, the tick comes on release
+  for(const t of targets) t.plain = !!(G.secretsOn && G.proven && t.value <= G.proven);
+  if(!n) return;
+  const total = ROWS*G.cols;
+  const fresh = t => t.value > G.proven ? 1 : 0;
+  const rich = t => shapeCount(t.value, G.cols)>=2 ? 1 : 0;
+  const order = targets.slice().sort(n<=2 || G.gentle
+    // the first secrets are the smallest numbers not yet proven
+    ? (a,b)=> fresh(b)-fresh(a) || a.value-b.value
+    // from three up: numbers with more than one shape, around the middle of the board's sizes
+    : (a,b)=> rich(b)-rich(a) || fresh(b)-fresh(a) ||
+              Math.abs(a.value-total*0.45) - Math.abs(b.value-total*0.45));
+  for(const t of order.slice(0, Math.min(n, targets.length))){
+    t.secret = true; t.wasSecret = true; t.misses = 0; t.plain = false;
+  }
+}
+
 /* ============================================================
    7 · Input
-   The readout is the one thing a finger must never cover, so the
-   tethered label is pushed a whole finger-width above the touch point
-   and clamped downward only — never toward the hand. The HUD band
-   repeats the same numbers where no hand can ever reach.
+   The readout is the one thing a finger must never cover. The tethered
+   label sits a finger-width above the touch point; where there is no
+   room above, it moves beside the finger, and where there is no room
+   beside either it is dropped — the HUD band repeats the same numbers
+   where no hand can reach.
    ============================================================ */
 let pointerId = null;
 
@@ -883,77 +1284,302 @@ function localPoint(e){
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 
-canvas.addEventListener("pointerdown", e=>{
-  if(!G.running || G.paused || G.won) return;
-  if(pointerId!==null) return;
-  Sound.unlock();
-  const p = localPoint(e);
-  G.pointer.x=p.x; G.pointer.y=p.y; G.pointer.touch = e.pointerType!=="mouse";
-  const {r,c,inside} = pointToCell(p.x,p.y);
-  if(!inside) return;
-  const t = targetAt(r,c);
-  if(!t){
-    G.rings.push({x:p.x,y:p.y,t:performance.now(),kind:"scuff"});
+/* the number under the finger, or one just beside it: a finger that lands a
+   little off a 30-pixel square still picks the number up */
+function nearTarget(p, touch){
+  const reach = touch ? Math.max(L.cell*0.6, 20) : Math.max(L.cell*0.3, 8);
+  let best = reach, found = null;
+  for(const o of activeTargets()){
+    const x0 = cellX(o.col), y0 = cellY(o.row);
+    const dx = Math.max(x0 - p.x, 0, p.x - (x0+L.cell));
+    const dy = Math.max(y0 - p.y, 0, p.y - (y0+L.cell));
+    const dist = Math.hypot(dx, dy);
+    if(dist < best){ best = dist; found = o; }
+  }
+  return found;
+}
+
+function mood(m, dur){ const M=G.mascot; M.mood=m; M.moodT=0; M.dur=dur||1; }
+function bubble(kind){ const M=G.mascot; M.bubble=kind; M.bubbleT=0; }
+
+function beginDrag(t, r, c, src){
+  G.drag = { target:t, ar:r, ac:c, cr:r, cc:c, lastArea:1, src };
+  t.pop = 1; G.hintT = 0;
+  // old floating notes step aside so they never sit on the live readout
+  const fade = performance.now() - 1500;
+  for(const n of G.notes) n.t0 = Math.min(n.t0, fade);
+  Sound.pickup();
+  if(src==="pointer" && !G.pointer.touch) canvas.style.cursor = "grabbing";
+  if(t.locked){ mood("lock", 1.3); bubble("lock"); }
+  else if(t.secret) bubble("?");
+  else if(t.echo) bubble("star");
+  let msg = `Ai apucat ${t.value}.`;
+  if(t.secret) msg += " Număr secret: vezi rândurile și coloanele, aria o afli când lași.";
+  else if(t.plain) msg += " Pe acesta îl știi: nu se mai face verde, uită-te la arie și lasă când e exact.";
+  if(t.echo && G.echo) msg += ` Construiește-l cu altă pereche decât ${G.echo.used.h} ori ${G.echo.used.w}; întoarsă nu se pune.`;
+  if(t.locked) msg += " Are lacăt: alte numere îi țin locul. Curăță-le întâi pe ele.";
+  announce(msg);
+}
+
+function describeDrag(s){
+  const m = `${s.rect.h} ori ${s.rect.w}`;
+  if(s.blocked) return `${m}: prinde alt număr.`;
+  if(s.secret) return `${m}, egal cu semnul întrebării. Lasă ca să afli.`;
+  const e = `${m} egal ${s.area}`;
+  if(s.show==="plain") return `${e}.`;
+  if(s.show==="perfect") return `${e}. Exact! Apasă Enter.`;
+  if(s.show==="same") return `${e}. E aceeași pereche ca înainte, caută alta.`;
+  if(s.show==="over") return `${e}. Prea mult.`;
+  return `${e}. Mai întinde.`;
+}
+
+function moveDragTo(r,c){
+  const d = G.drag; if(!d) return;
+  if(r===d.cr && c===d.cc) return;
+  d.cr = r; d.cc = c;
+  const s = dragState(d);
+  if(s.area !== d.lastArea){
+    if(s.show==="perfect") Sound.perfect();
+    // a secret or known number's pitch follows the area alone, so the ear cannot find the target
+    else if(s.secret || s.plain) Sound.grow(clamp(Math.round(Math.sqrt(s.area)),0,10));
+    else Sound.grow(Math.round((s.area/Math.max(1,s.target))*7));
+    d.lastArea = s.area;
+    if(d.src==="key") announce(describeDrag(s));
+  }
+}
+
+function commitDrag(){
+  const d = G.drag; if(!d) return;
+  G.drag = null; pointerId = null;
+  canvas.style.cursor = "";
+  const s = dragState(d), t = d.target;
+  if(s.exact){ clearTarget(t, s.rect); return; }
+  t.pop = 1;
+  if(s.area<=1 && !s.blocked) return;            // a tap, not a try
+  Sound.nope();
+  const cx = cellX(s.rect.c)+s.rect.w*L.cell/2, cy = cellY(s.rect.r)+s.rect.h*L.cell/2;
+  const eq = `${s.rect.h} \u00d7 ${s.rect.w} = ${s.area}`;
+  if(s.blocked){
+    if(!calm()) G.shake = 6;
+    mood("hmm", 0.9);
+    announce("Dreptunghiul prinde alt număr. Încearcă în altă parte.");
     return;
   }
+  G.stats.wrong++;
+  mood("hmm", 0.9);
+  let msg;
+  if(s.same){
+    const u = G.echo.used;
+    G.echo.misses++; G.echo.flash = performance.now();
+    addNote(cx, cy, eq, "same", s.rect, u);
+    msg = (s.rect.h===u.h && s.rect.w===u.w)
+      ? `${s.rect.h} ori ${s.rect.w} e forma de dinainte.`
+      : `${s.rect.h} ori ${s.rect.w} e tot ${u.h} ori ${u.w}, doar întoarsă.`;
+    msg += ` Găsește altă pereche pentru ${t.value}.`;
+  } else {
+    const dir = s.area < s.target ? "grow" : "shrink";
+    const how = dir==="grow" ? "prea puțin" : "prea mult";
+    addNote(cx, cy, eq, dir, s.rect);
+    if(t.echo && G.echo) G.echo.misses++;
+    msg = `${s.rect.h} ori ${s.rect.w} egal ${s.area}, ${how} pentru ${t.value}.`;
+  }
+  if(t.secret || t.plain){
+    t.misses++;
+    if(t.secret) G.stats.secretMisses++;
+    if(t.misses>=2){
+      // two tries is enough: the green preview comes back, nobody gets stuck
+      if(t.secret){ t.secret = false; t.revealT = performance.now(); }
+      t.plain = false;
+      later(350, ()=> Sound.reveal());
+      bubble("eye");
+      msg += " Acum se face verde când e exact.";
+    } else if(t.secret) msg += " Mai încearcă.";
+  }
+  announce(msg);
+}
+
+function cancelDrag(){
+  const d = G.drag; if(!d) return;
+  G.drag = null; pointerId = null;
+  canvas.style.cursor = "";
+  d.target.pop = 1;
+}
+
+canvas.addEventListener("pointerdown", e=>{
+  if(!G.running || G.paused || G.won) return;
+  if(G.drag && G.drag.src==="key") cancelDrag();
+  if(pointerId!==null) return;
+  Sound.unlock();
+  try{ canvas.focus({preventScroll:true}); }catch(_){}
+  const p = localPoint(e);
+  G.pointer.x=p.x; G.pointer.y=p.y; G.pointer.touch = e.pointerType!=="mouse";
+  G.kb.on = false;
+  const {r,c,inside} = pointToCell(p.x,p.y);
+  const t = nearTarget(p, G.pointer.touch);
+  if(!t){
+    if(inside) G.rings.push({x:p.x,y:p.y,t:performance.now(),kind:"scuff"});
+    return;
+  }
+  G.kb.r = t.row; G.kb.c = t.col;
   pointerId = e.pointerId;
   try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
-  G.drag = { target:t, ar:r, ac:c, cr:r, cc:c, lastArea:1 };
-  t.pop = 1; G.hintT = 0;
-  Sound.pickup();
+  beginDrag(t, t.row, t.col, "pointer");
   e.preventDefault();
 }, {passive:false});
 
 canvas.addEventListener("pointermove", e=>{
-  if(!G.drag || e.pointerId!==pointerId) return;
+  if(!G.drag || G.drag.src!=="pointer" || e.pointerId!==pointerId){
+    if(e.pointerType==="mouse" && G.running && !G.drag && !G.paused){
+      const p = localPoint(e);
+      canvas.style.cursor = nearTarget(p, false) ? "grab" : "";
+    }
+    return;
+  }
   const p = localPoint(e);
   G.pointer.x=p.x; G.pointer.y=p.y;
   const {r,c} = pointToCell(p.x,p.y);
-  if(r!==G.drag.cr || c!==G.drag.cc){
-    G.drag.cr=r; G.drag.cc=c;
-    const rect = dragRect(G.drag), area = rect.w*rect.h;
-    if(area !== G.drag.lastArea){
-      const target = G.drag.target.value;
-      if(area===target && !blockedBy(rect, G.drag.target.id).length) Sound.perfect();
-      else Sound.grow(Math.round((area/Math.max(1,target))*7));
-      G.drag.lastArea = area;
-    }
-  }
+  moveDragTo(r,c);
   e.preventDefault();
 }, {passive:false});
 
-function endDrag(e){
-  if(!G.drag || (e && e.pointerId!==pointerId)) return;
-  const d = G.drag;
-  G.drag = null; pointerId = null;
-  const rect = dragRect(d), area = rect.w*rect.h;
-  const blocked = blockedBy(rect, d.target.id).length>0;
-  if(!blocked && area === d.target.value) clearTarget(d.target, rect);
-  else{
-    if(area>1 || blocked) Sound.nope();
-    d.target.pop = 1;
-    if(blocked) G.shake = 6;
-  }
-}
-canvas.addEventListener("pointerup", e=>{ endDrag(e); e.preventDefault(); }, {passive:false});
-canvas.addEventListener("pointercancel", endDrag, {passive:false});
+canvas.addEventListener("pointerup", e=>{
+  if(G.drag && G.drag.src==="pointer" && e.pointerId===pointerId) commitDrag();
+  e.preventDefault();
+}, {passive:false});
+// a cancelled gesture (system swipe, incoming call) is never a release
+canvas.addEventListener("pointercancel", e=>{
+  if(G.drag && G.drag.src==="pointer" && e.pointerId===pointerId) cancelDrag();
+});
+window.addEventListener("blur", ()=>{ if(G.drag && G.drag.src==="pointer") cancelDrag(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && G.drag) cancelDrag(); });
 canvas.addEventListener("contextmenu", e=> e.preventDefault());
 document.addEventListener("gesturestart", e=> e.preventDefault());
 
+/* ---- keyboard: the same drag, one square at a time ----------------- */
+function syncKbPointer(){
+  const r = G.drag ? G.drag.cr : G.kb.r, c = G.drag ? G.drag.cc : G.kb.c;
+  G.pointer.x = cellX(c)+L.cell/2; G.pointer.y = cellY(r)+L.cell/2; G.pointer.touch = false;
+}
+function kbAnnounceCell(){
+  const t = targetAt(G.kb.r, G.kb.c);
+  if(t) announce(`Numărul ${t.value}${t.secret?", secret":t.plain?", fără verde, îl știi":""}${t.locked?", cu lacăt":""}${t.echo?", runda de aur":""}. Enter ca să-l apuci.`);
+  else announce(`Rândul ${G.kb.r+1}, coloana ${G.kb.c+1}.`);
+}
+function kbStart(){
+  if(G.kb.on) return;
+  G.kb.on = true;
+  if(!G.drag){
+    const h = (G.phase==="echo" && G.echo) ? G.echo.target : (hintTarget() || activeTargets()[0]);
+    if(h){ G.kb.r = h.row; G.kb.c = h.col; }
+  }
+  syncKbPointer();
+}
+canvas.addEventListener("focus", ()=>{
+  let kbFocus = false;
+  try{ kbFocus = canvas.matches(":focus-visible"); }catch(_){}
+  if(kbFocus && G.running && !G.won){ kbStart(); kbAnnounceCell(); }
+});
+
+const DIRS = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] };
+function overlayOpen(){ return !!document.querySelector(".overlay:not(.hidden)"); }
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){
+    if(!$("menuOverlay").classList.contains("hidden")){ closeMenu(); e.preventDefault(); return; }
+    if(overlayOpen()) return;
+    if(G.drag){ cancelDrag(); announce("Ai renunțat."); e.preventDefault(); return; }
+    if(G.running && !G.won){ openMenu(); e.preventDefault(); }
+    return;
+  }
+  if(overlayOpen() || !G.running || G.paused || G.won) return;
+  const ae = document.activeElement;
+  if(ae && ae!==canvas && ae!==document.body && /^(BUTTON|A|INPUT)$/.test(ae.tagName)) return;
+  const k = e.key;
+
+  if(DIRS[k]){
+    e.preventDefault();
+    const fresh = !G.kb.on;
+    kbStart();
+    if(fresh && !G.drag){ kbAnnounceCell(); return; }
+    const [dr,dc] = DIRS[k];
+    if(G.drag){
+      moveDragTo(clamp(G.drag.cr+dr,0,ROWS-1), clamp(G.drag.cc+dc,0,G.cols-1));
+      G.kb.r = G.drag.cr; G.kb.c = G.drag.cc;
+    } else {
+      G.kb.r = clamp(G.kb.r+dr,0,ROWS-1); G.kb.c = clamp(G.kb.c+dc,0,G.cols-1);
+      kbAnnounceCell();
+    }
+    G.hintT = 0;
+    syncKbPointer();
+    return;
+  }
+  if(k==="Enter" || k===" " || k==="Spacebar"){
+    e.preventDefault();
+    if(e.repeat) return;
+    kbStart();
+    Sound.unlock();
+    if(G.drag){ commitDrag(); return; }
+    const t = targetAt(G.kb.r, G.kb.c);
+    if(t){ beginDrag(t, G.kb.r, G.kb.c, "key"); syncKbPointer(); }
+    else announce("Aici nu e niciun număr. Apasă Tab ca să sari la un număr.");
+    return;
+  }
+  if(k==="Tab" && !G.drag && (ae===canvas || ae===document.body || !ae)){
+    const list = activeTargets().slice().sort((a,b)=> a.row-b.row || a.col-b.col);
+    if(!list.length) return;
+    const cur = list.findIndex(t=> t.row===G.kb.r && t.col===G.kb.c);
+    let next;
+    if(e.shiftKey) next = cur<=0 ? -1 : cur-1;
+    else next = cur<0 ? 0 : cur+1;
+    if(next<0 || next>=list.length) return;   // let focus leave the court
+    e.preventDefault();
+    if(ae!==canvas) try{ canvas.focus({preventScroll:true}); }catch(_){}
+    G.kb.on = true;
+    G.kb.r = list[next].row; G.kb.c = list[next].col;
+    G.hintT = 0;
+    syncKbPointer(); kbAnnounceCell();
+  }
+});
+
 /* ============================================================
-   8 · Clearing + chalk dust
+   8 · Clearing, the golden round, and the end of a board
    ============================================================ */
+/* a miss note sits just above (or below) the rectangle, never on the number */
+function addNote(x,y,text,kind,rect,shape){
+  let still = false;
+  if(rect){
+    const bh = clamp(L.cell*0.34, 14, 26)*2.2;
+    const above = cellY(rect.r) - bh*0.6 - 4;
+    if(above - bh/2 >= L.hud + 6) y = above;
+    else { y = cellY(rect.r+rect.h) + bh*0.6 + 4; still = true; }
+  }
+  G.notes.push({x,y,text,kind,still,shape,t0:performance.now()});
+  if(G.notes.length>4) G.notes.shift();
+}
+
 function clearTarget(t, rect){
+  const now = performance.now();
+  const star = t.secret ? (t.misses===0 ? "gold" : "silver") : null;
   t.cleared = true;
   t.clearRect = rect;
-  t.clearT = performance.now();
-  G.cleared.push({a:rect.h, b:rect.w, value:t.value});
-  G.shake = 4;
+  t.clearT = now;
+  G.cleared.push({ a:rect.h, b:rect.w, value:t.value, marker:t.marker, rect, row:t.row, col:t.col,
+                   star, wasSecret:!!t.wasSecret, misses:t.misses||0, echo:!!t.echo });
+  if(star==="gold") G.stats.gold++;
+  if(star==="silver") G.stats.silver++;
+  // a number built blind on the first try is proven: its size stops turning green
+  if(star==="gold" && !t.echo && G.secretsOn && t.value > G.proven){ G.proven = t.value; G.stats.provenUp = true; }
+  G.shake = calm() ? 0 : 4;
   Sound.clear();
+  if(star) later(140, ()=> Sound.star());
   const m = MARKERS[t.marker];
+  G.mascot.tip = m.paint;
+  mood(star ? "star" : "happy", star ? 1.3 : 0.9);
+  if(star) bubble("star");
 
   const cx = cellX(rect.c)+rect.w*L.cell/2, cy = cellY(rect.r)+rect.h*L.cell/2;
-  const n = clamp(22 + rect.w*rect.h, 24, 74);
+  const few = calm() ? 0.35 : 1;
+  const n = Math.round(clamp(22 + rect.w*rect.h, 24, 74)*few);
   for(let i=0;i<n;i++){
     G.dust.push({
       x: cellX(rect.c)+rnd(0,rect.w*L.cell),
@@ -963,7 +1589,7 @@ function clearTarget(t, rect){
       size: rnd(L.cell*.28, L.cell*.85)
     });
   }
-  const fn = clamp(10 + rect.w*rect.h*0.6, 12, 40);
+  const fn = Math.round(clamp(10 + rect.w*rect.h*0.6, 12, 40)*few);
   for(let i=0;i<fn;i++){
     const a = rnd(0,Math.PI*2), sp = rnd(1.6,7);
     G.flecks.push({
@@ -973,41 +1599,285 @@ function clearTarget(t, rect){
       g: rnd(.18,.32), life:1, decay: rnd(.010,.020),
       w: rnd(L.cell*.07,L.cell*.20), h: rnd(L.cell*.03,L.cell*.09),
       rot: rnd(0,6.28), vr: rnd(-.28,.28),
-      color: pick([m.paint, PAINT.cream, m.paint, PAINT.creamDim])
+      color: star==="gold" ? pick([PAINT.yellow, "#ffd84a", m.paint, PAINT.cream])
+                           : pick([m.paint, PAINT.cream, m.paint, PAINT.creamDim])
     });
   }
-  G.rings.push({x:cx, y:cy, t:performance.now(), kind:"clear", color:m.paint});
-  announce(`${rect.h} ori ${rect.w} egal ${t.value}. Curățat.`);
-  if(activeTargets().length===0) setTimeout(triggerWin, 620);
+  G.rings.push({x:cx, y:cy, t:now, kind:"clear", color: star==="gold" ? PAINT.yellow : m.paint});
+  addNote(cx, cy, `${rect.h} \u00d7 ${rect.w} = ${t.value}`, star ? "star" : "tick");
+  announce(`${rect.h} ori ${rect.w} egal ${t.value}. Curățat.` + (star ? " Ai ghicit numărul secret!" : ""));
+
+  if(t.echo){
+    if(G.echo) G.echo.found = { h:rect.h, w:rect.w };
+    G.phase = "echo-wait";
+    later(800, triggerWin);
+    return;
+  }
+  refreshLocks(true);
+  if(activeTargets().length===0){
+    G.phase = "echo-wait";
+    later(760, startEcho);
+  }
+}
+
+/* the golden round: one cleared number comes back and has to be built with
+   a different factor pair than the child used for it (a flip does not count).
+   After the very first board it is a secret too: no green, verdict on release */
+function startEcho(){
+  if(!G.running || G.phase!=="echo-wait") return;
+  const cols = G.cols;
+  const cand = [];
+  for(const f of G.cleared){
+    const alts = otherPairs(f.value, {h:f.a, w:f.b}, cols);
+    if(!alts.length) continue;
+    cand.push({ f, rich: alts.some(p=> p.h>1 && p.w>1) ? 1 : 0 });
+  }
+  if(!cand.length){ triggerWin(); return; }
+  cand.sort((x,y)=> (y.rich-x.rich) || (y.f.value-x.f.value));
+  const pool = cand.filter(c=> c.rich===cand[0].rich).slice(0,2);
+  const { f } = pick(pool);
+  const used = { h:f.a, w:f.b }, uk = pairKey(f.a, f.b);
+
+  const spots = [];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<cols;c++){
+    const pl = placementsFor(f.value, r, c, cols);
+    const ghost = pl.find(p=> p.h===f.a && p.w===f.b);
+    const alts = pl.filter(p=> pairKey(p.h,p.w)!==uk);
+    const alt = alts.find(p=> p.h>1 && p.w>1) || alts[0];
+    if(ghost && alt) spots.push({ r, c, ghost, alt, d: Math.abs(r-4.5)+Math.abs(c-(cols-1)/2) });
+  }
+  if(!spots.length){ triggerWin(); return; }
+  spots.sort((a,b)=> a.d-b.d);
+  const s = pick(spots.slice(0, Math.max(1, Math.ceil(spots.length/3))));
+
+  const t = makeTarget(f.value, s.r, s.c, f.marker);
+  t.echo = true; t.born = performance.now()+120;
+  const secret = G.secretsOn && G.stats.level>=1;
+  if(secret){ t.secret = true; t.wasSecret = true; G.stats.secrets++; }
+  G.targets.push(t);
+  G.phase = "echo";
+  G.echo = { target:t, used, ghost:s.ghost, alt:s.alt, misses:0, found:null, flash:-1, startT:performance.now() };
+  G.hint = undefined; G.hintT = 0;
+  Sound.echo(); mood("happy", 0.9); bubble(secret ? "?" : "star");
+  if(G.kb.on){ G.kb.r = t.row; G.kb.c = t.col; syncKbPointer(); }
+  announce(`Runda de aur! ${f.value} revine. Construiește-l cu altă pereche decât ${f.a} ori ${f.b}; întoarsă nu se pune.` +
+           (secret ? " E secret: aria o afli când lași." : ""));
+}
+
+/* the game reads how the board went and quietly sets up the next one */
+function adapt(){
+  const s = G.stats, before = G.skill;
+  if(G.secretsOn){
+    if(s.secrets===0) G.skill = Math.max(G.skill, 1);
+    else if(s.gold===s.secrets) G.skill = Math.min(MAX_LEVEL, G.skill+1);
+    // a hard board never takes a star away: the level stays, and the next
+    // board's secrets are its smallest numbers instead
+    G.gentle = s.secrets>0 && s.gold+s.silver===0;
+  }
+  const clean = s.wrong<=1 && s.gold===s.secrets;
+  const wider = G.cols<10 && clean && (!G.secretsOn || before>=2);
+  saveProgress();
+  return { before, after:G.skill, wider, clean };
 }
 
 function triggerWin(){
-  if(G.won) return;
-  G.won = true;
+  if(G.won || !G.running) return;
+  G.won = true; G.phase = "done"; G.muralT = performance.now();
+  G.boards++;
+  if(G.drag) cancelDrag();
   Sound.win();
-  for(let i=0;i<120;i++){
+  mood("win", 1e9);
+  const n = calm() ? 30 : 120;
+  for(let i=0;i<n;i++){
     G.flecks.push({
-      x: rnd(0,VW), y: rnd(-VH*.5,-10),
-      vx: rnd(-.8,.8), vy: rnd(1.4,3.6), g:0, life:1, decay:0,
-      w: rnd(6,15), h: rnd(3,7), rot: rnd(0,6.28), vr: rnd(-.14,.14),
+      x: rnd(0,VW), y: calm() ? rnd(0,VH) : rnd(-VH*.5,-10),
+      vx: rnd(-.8,.8), vy: calm() ? 0 : rnd(1.4,3.6), g:0, life:1, decay:0,
+      w: rnd(6,15), h: rnd(3,7), rot: rnd(0,6.28), vr: calm() ? 0 : rnd(-.14,.14),
       color: pick([PAINT.yellow,PAINT.blue,PAINT.pink,PAINT.orange,PAINT.cream]),
-      fall:true, sway:rnd(.4,1.5), phase:rnd(0,6.28)
+      fall:true, sway: calm() ? 0 : rnd(.4,1.5), phase:rnd(0,6.28)
     });
   }
-  const fl = $("factList"); fl.innerHTML="";
-  G.cleared.slice().sort((a,b)=>a.value-b.value).forEach(f=>{
-    const d=document.createElement("div");
-    d.className="fact"; d.textContent = `${f.a} × ${f.b} = ${f.value}`;
+  const plan = adapt();
+  buildWinScreen(plan);
+  announce("Teren curățat. Bravo!");
+  later(calm() ? 500 : 1150, ()=>{
+    show($("winOverlay"));
+    drawMuralCanvas();
+    try{ $("playAgainBtn").focus({preventScroll:true}); }catch(_){}
+  });
+}
+
+function pairText(p){ return `${p.h} \u00d7 ${p.w}`; }
+
+/* every other factor pair for a number (a flip is the same pair): on this
+   board, or else on a wider one */
+function altShapes(f, cols){
+  const uniq = list => {
+    const seen = new Set(), out = [];
+    list.slice().sort((p,q)=> (q.h>1&&q.w>1) - (p.h>1&&p.w>1))
+      .forEach(p=>{ const k = pairKey(p.h,p.w); if(!seen.has(k)){ seen.add(k); out.push(p); } });
+    return out;
+  };
+  const here = otherPairs(f.value, {h:f.a, w:f.b}, cols);
+  if(here.length) return { here:true, list:uniq(here) };
+  for(let c=cols+1; c<=10; c++){
+    const more = otherPairs(f.value, {h:f.a, w:f.b}, c);
+    if(more.length) return { here:false, cols:c, list:uniq(more) };
+  }
+  return null;
+}
+
+function buildWinScreen(plan){
+  const s = G.stats, cols = G.cols;
+  const guessed = s.gold + s.silver;
+  $("winSub").textContent = s.secrets
+    ? `★ ${guessed} din ${s.secrets} ${s.secrets===1?"număr secret ghicit":"numere secrete ghicite"}`
+    : "Cinci dreptunghiuri vopsite";
+
+  const lines = [];
+  if(s.secrets){
+    if(s.gold===s.secrets)
+      lines.push(`<b>Toate numerele secrete, din prima.</b> Ai calculat aria fără s-o vezi.`);
+    else if(guessed)
+      lines.push(`Ai ghicit <b>${guessed} din ${s.secrets}</b> numere secrete fără să vezi aria.`);
+    else
+      lines.push(`Numerele secrete au fost grele de data asta — le-ai terminat oricum. Ține minte: <b>rânduri × coloane</b>, sau numără pătrățelele.`);
+    const tough = G.cleared.find(f=> f.wasSecret && f.misses>0);
+    if(tough) lines.push(`La <b>${tough.value}</b> a mai trebuit o încercare: <b>${tough.a} × ${tough.b} = ${tough.value}</b>.`);
+  }
+  // every board ends on one number written as two different factor pairs
+  if(G.echo && G.echo.found){
+    const u = G.echo.used, f = G.echo.found, v = G.echo.target.value;
+    const gold = G.cleared.find(c=> c.echo);
+    lines.push(`<b>Runda de aur${gold && gold.star==="gold" ? " ★" : ""}:</b> ${v} = ${pairText(u)} = ${pairText(f)}. Același număr, altă pereche de factori.`);
+  } else {
+    const f = G.cleared.filter(c=> !c.echo).sort((a,b)=> shapeCount(b.value,cols)-shapeCount(a.value,cols))[0];
+    const alt = f && altShapes(f, cols);
+    if(alt) lines.push(`<b>Știai?</b> ${f.value} = ${f.a} × ${f.b} = ${pairText(alt.list.find(p=> p.h>1&&p.w>1) || alt.list[0])}.`);
+  }
+  if(s.provenUp)
+    lines.push(`Numerele până la <b>${G.proven}</b> nu se mai fac verzi dinainte: pe acelea le știi. Uită-te la arie și lasă când e exact.`);
+  if(G.secretsOn && plan.after>plan.before)
+    lines.push(plan.after>=MAX_LEVEL
+      ? `Nivel de meșter: terenul următor e <b>tot secret și fără puncte de numărat</b> — doar înmulțire&nbsp;★`
+      : plan.after>=ALL_SECRET
+      ? `Terenul următor e <b>tot secret: ${ALL_SECRET} din ${ALL_SECRET}&nbsp;★</b>.`
+      : `Terenul următor are <b>${plan.after} ${plan.after===1?"număr secret":"numere secrete"}&nbsp;★</b>.`);
+  else if(G.secretsOn && G.gentle)
+    lines.push(`Terenul următor păstrează stelele, cu numere secrete mai mici.`);
+  if(plan.wider){
+    const nc = cols+1, big = areaChoices(nc).filter(v=> v*2>ROWS*nc).pop();
+    lines.push(`Ești gata pentru un teren mai lat: pe ${nc} pătrate pot apărea numere până la <b>${big}</b>.`);
+  } else if(cols===10 && plan.clean && (!G.secretsOn || plan.before>=MAX_LEVEL)){
+    lines.push(`Cel mai lat teren, tot secret, fără puncte, fără greșeală. <b>Meșter de teren!</b>`);
+  }
+  $("winNote").innerHTML = lines.map(l=> `<p>${l}</p>`).join("");
+  $("winNote").hidden = !lines.length;
+
+  const fl = $("factList"); fl.innerHTML = "";
+  G.cleared.filter(f=> !f.echo).sort((a,b)=> a.value-b.value).forEach(f=>{
+    const d = document.createElement("div");
+    d.className = "fact" + (f.wasSecret ? " secret" : "");
+    const main = document.createElement("span");
+    main.textContent = `${f.a} × ${f.b} = ${f.value}` + (f.star==="gold" ? " ★" : f.star==="silver" ? " ☆" : "");
+    d.appendChild(main);
+    const alt = altShapes(f, cols);
+    const sm = document.createElement("small");
+    if(!alt) sm.textContent = f.a===f.b ? `un pătrat: doar ${f.a} × ${f.b}` : `o singură pereche`;
+    else if(alt.here) sm.textContent = "sau " + alt.list.slice(0,3).map(pairText).join(" · ");
+    else sm.textContent = `pe un teren de ${alt.cols}: ` + alt.list.slice(0,2).map(pairText).join(" · ");
+    d.appendChild(sm);
     fl.appendChild(d);
   });
-  announce("Teren curățat. Bravo!");
-  setTimeout(()=> show($("winOverlay")), 900);
+
+  const go = $("playAgainBtn"), same = $("sameWidthBtn");
+  if(plan.wider){
+    go.textContent = `Teren mai lat · ${cols+1}`;
+    go.dataset.cols = String(cols+1);
+    same.textContent = `Tot ${cols}`;
+    same.hidden = false;
+  } else {
+    go.textContent = "Următorul teren";
+    go.dataset.cols = String(cols);
+    same.hidden = true;
+  }
+  $("winFoot").textContent = plan.wider ? "Lățimea o alegi tu, mereu" : "Încearcă un teren mai lat pentru numere mai mari";
+}
+
+/* the shapes the child painted, side by side at one scale: each one a grid of
+   squares that can be counted, its number inside and its sides underneath */
+function drawMuralCanvas(){
+  const cv = $("muralCanvas"), x = cv.getContext("2d");
+  const W = cv.clientWidth || 300;
+  const maxH = VW<=480 ? 188 : (VH<=620 && VW>=660) ? 100 : (VW>=1100 && VH>=760) ? 210 : 168;
+  const board = G.cleared.filter(f=> !f.echo).sort((a,b)=> a.value-b.value);
+  const items = board.concat(G.cleared.filter(f=> f.echo));
+  if(!items.length){ cv.style.height = "0px"; return; }
+  const lab = W<360 ? 12 : clamp(maxH*0.085, 10, 15), labH = lab*1.9, gap = W<360 ? 10 : 14;
+  const label = f => `${f.a} \u00d7 ${f.b}`;
+  const slotW = (f,c)=> Math.max(f.b*c, textWidth(label(f), lab) + 6);
+  let best = null;
+  for(const nr of (items.length>3 ? [1,2] : [1])){
+    const cut = Math.ceil(items.length/nr);
+    const rows = nr===1 ? [items] : [items.slice(0,cut), items.slice(cut)];
+    const hRows = rows.map(r=> Math.max(...r.map(f=> f.a)));
+    let c = 18;
+    for(; c>3; c-=0.25){
+      const fitsW = rows.every(r=> r.reduce((s,f)=> s+slotW(f,c), 0) + gap*(r.length-1) <= W-8);
+      const totalH = hRows.reduce((s,h)=> s + h*c + labH, 0) + 8*(rows.length-1);
+      if(fitsW && totalH <= maxH) break;
+    }
+    if(!best || c > best.c+0.5) best = { c, rows, hRows };
+  }
+  const { c, rows, hRows } = best;
+  const H = Math.ceil(hRows.reduce((s,h)=> s + h*c + labH, 0) + 8*(rows.length-1) + 14);
+  const d = clamp(window.devicePixelRatio||1, 1, 3);
+  cv.style.height = H + "px";
+  cv.width = Math.round(W*d); cv.height = Math.round(H*d);
+  x.setTransform(d,0,0,d,0,0);
+  x.clearRect(0,0,W,H);
+
+  let y = 11;
+  rows.forEach((row, ri)=>{
+    const rowH = hRows[ri]*c;
+    const rowW = row.reduce((s,f)=> s+slotW(f,c), 0) + gap*(row.length-1);
+    let sx = (W-rowW)/2;
+    for(const f of row){
+      const m = MARKERS[f.marker], sw = slotW(f,c);
+      const w = f.b*c, h = f.a*c;
+      const rx = Math.round(sx + (sw-w)/2), ry = Math.round(y + rowH - h);
+      x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(rx+1.5, ry+2, w, h);
+      x.fillStyle = m.paint; x.fillRect(rx, ry, w, h);
+      if(c>=5){
+        x.strokeStyle = "rgba(23,21,17,.30)"; x.lineWidth = 1;
+        x.beginPath();
+        for(let i=1;i<f.b;i++){ x.moveTo(rx+i*c+.5, ry); x.lineTo(rx+i*c+.5, ry+h); }
+        for(let i=1;i<f.a;i++){ x.moveTo(rx, ry+i*c+.5); x.lineTo(rx+w, ry+i*c+.5); }
+        x.stroke();
+      }
+      if(f.echo){
+        x.strokeStyle = PAINT.yellow; x.lineWidth = 2.5;
+        x.setLineDash([5,3]); x.strokeRect(rx-2.5, ry-2.5, w+5, h+5); x.setLineDash([]);
+      }
+      const v = String(f.value);
+      const cap = Math.min(h*0.5, w/(textWidth(v,1)+0.35), 34);
+      if(cap>=7) paintText(x, v, rx+w/2, ry+h/2, cap, {color:m.ink, weight:.2});
+      if(f.star){
+        const sr = clamp(c*0.55, 5, 11);
+        paintStar(x, rx+w, ry, sr, f.star==="gold" ? PAINT.yellow : PAINT.cream, "rgba(23,21,17,.9)");
+      }
+      paintText(x, label(f), sx+sw/2, y+rowH+labH*0.55, lab,
+                {color: f.echo ? PAINT.yellow : PAINT.cream, weight:.18});
+      sx += sw + gap;
+    }
+    y += rowH + labH + 8;
+  });
 }
 
 function announce(msg){ $("live").textContent = msg; }
 
 /* ============================================================
-   9 · Rendering
+   9 · Rendering  (all motion is time-based, so 60 Hz and 120 Hz match)
    ============================================================ */
 function hatch(ctx, x,y,w,h, color, step, width){
   ctx.save();
@@ -1019,7 +1889,75 @@ function hatch(ctx, x,y,w,h, color, step, width){
   ctx.restore();
 }
 
-function drawTargets(now){
+function starPath(c, x, y, r, inner){
+  c.beginPath();
+  for(let i=0;i<10;i++){
+    const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*(inner||0.45) : r;
+    c.lineTo(x+Math.cos(a)*rr, y+Math.sin(a)*rr);
+  }
+  c.closePath();
+}
+function paintStar(c, x, y, r, fill, stroke){
+  c.save();
+  c.lineJoin = "round";
+  starPath(c, x, y, r);
+  if(stroke){ c.strokeStyle = stroke; c.lineWidth = Math.max(2, r*0.32); c.stroke(); }
+  if(fill){ c.fillStyle = fill; c.fill(); }
+  c.restore();
+}
+function paintLock(c, x, y, s, open){
+  c.save();
+  const bw = s*0.78, bh = s*0.56, top = y - bh*0.15;
+  const lift = (open||0)*s*0.32;
+  c.lineCap = "round";
+  for(const pass of [0,1]){
+    c.strokeStyle = pass ? PAINT.cream : "rgba(23,21,17,.9)";
+    c.lineWidth = pass ? s*0.14 : s*0.30;
+    c.beginPath();
+    c.arc(x, top - lift, bw*0.30, Math.PI, 0);
+    c.lineTo(x+bw*0.30, top - lift + (open ? -s*0.02 : s*0.05));
+    c.moveTo(x-bw*0.30, top - lift);
+    c.lineTo(x-bw*0.30, top - lift + s*0.05);
+    c.stroke();
+  }
+  c.fillStyle = "rgba(23,21,17,.9)";
+  c.fillRect(x-bw/2-s*0.08, top-s*0.08, bw+s*0.16, bh+s*0.16);
+  c.fillStyle = PAINT.cream;
+  c.fillRect(x-bw/2, top, bw, bh);
+  c.fillStyle = "rgba(23,21,17,.85)";
+  c.beginPath(); c.arc(x, top+bh*0.42, s*0.08, 0, 6.2832); c.fill();
+  c.restore();
+}
+function paintShrink(c,x,y,s,color){        // arrows pointing in — "too big, pull back"
+  c.save();
+  c.strokeStyle=color; c.lineWidth=s*0.17; c.lineCap="round"; c.lineJoin="round";
+  const a=s*.42, b=s*.10;
+  c.beginPath();
+  c.moveTo(x-a,y-a); c.lineTo(x-b,y-b); c.moveTo(x-b,y-b); c.lineTo(x-b-s*.22,y-b); c.moveTo(x-b,y-b); c.lineTo(x-b,y-b-s*.22);
+  c.moveTo(x+a,y+a); c.lineTo(x+b,y+b); c.moveTo(x+b,y+b); c.lineTo(x+b+s*.22,y+b); c.moveTo(x+b,y+b); c.lineTo(x+b,y+b+s*.22);
+  c.stroke(); c.restore();
+}
+function paintSame(c,x,y,s,color,shape){    // the shape already used, struck out
+  c.save();
+  const h = shape ? shape.h : 3, w = shape ? shape.w : 4;
+  const k = s*0.80/Math.max(h,w);
+  const rw = Math.max(w*k, s*0.16), rh = Math.max(h*k, s*0.16);
+  c.fillStyle = "rgba(239,234,217,.20)"; c.fillRect(x-rw/2, y-rh/2, rw, rh);
+  c.strokeStyle = "rgba(239,234,217,.75)"; c.lineWidth = Math.max(1.5, s*0.07);
+  c.strokeRect(x-rw/2, y-rh/2, rw, rh);
+  c.strokeStyle = color; c.lineWidth = s*0.15; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x-s*.48, y+s*.42); c.lineTo(x+s*.48, y-s*.42); c.stroke();
+  c.restore();
+}
+function paintRing(c,x,y,s,color){          // neutral: "you will see when you let go"
+  c.save();
+  c.strokeStyle=color; c.lineWidth=s*0.12;
+  c.setLineDash([s*.16, s*.12]);
+  c.beginPath(); c.arc(x,y,s*.36,0,6.2832); c.stroke();
+  c.restore();
+}
+
+function drawTargets(now, k){
   for(const t of G.targets){
     const m = MARKERS[t.marker];
     const x0=cellX(t.col), y0=cellY(t.row), cell=L.cell;
@@ -1034,8 +1972,11 @@ function drawTargets(now){
     }else{
       const age=(now-t.born)/460;
       if(age<0) continue;
-      if(age<1) scale = easeOutBack(clamp(age,0,1));
-      if(t.pop>0){ t.pop=Math.max(0,t.pop-0.05); scale *= 1 + Math.sin((1-t.pop)*Math.PI)*0.10; }
+      if(age<1) scale = calm() ? 1 : easeOutBack(clamp(age,0,1));
+      if(t.pop>0){
+        if(!G.paused) t.pop=Math.max(0,t.pop-0.05*k);
+        if(!calm()) scale *= 1 + Math.sin((1-t.pop)*Math.PI)*0.10;
+      }
       if(G.drag && G.drag.target.id===t.id) scale *= 1.04;
     }
 
@@ -1046,13 +1987,24 @@ function drawTargets(now){
     ctx.globalAlpha = alpha;
     ctx.translate(cx,cy); ctx.rotate(t.tilt); ctx.scale(scale,scale); ctx.translate(-cx,-cy);
 
-    // flat thermoplastic patch, no gloss, no gradient
+    // the last number on the board and the golden round glow a little
+    const finale = !t.cleared && (t.echo || (G.phase==="play" && activeTargets().length===1));
+    if(finale){
+      const p = calm() ? .6 : .5 + Math.sin(now/260)*.3;
+      ctx.save();
+      ctx.globalAlpha = alpha*p;
+      ctx.strokeStyle = t.echo ? PAINT.yellow : PAINT.cream;
+      ctx.lineWidth = Math.max(2.5, cell*0.08);
+      ctx.setLineDash(t.echo ? [cell*.16, cell*.10] : []);
+      ctx.strokeRect(x0-cell*.06, y0-cell*.06, cell*1.12, cell*1.12);
+      ctx.restore();
+    }
+
     ctx.fillStyle="rgba(0,0,0,.45)";
     ctx.fillRect(x0+inset, y0+inset+Math.max(1.5,cell*.035), s, s);
     ctx.fillStyle=m.paint;
     ctx.fillRect(x0+inset, y0+inset, s, s);
 
-    // paint wear: asphalt showing through
     ctx.save();
     ctx.beginPath(); ctx.rect(x0+inset,y0+inset,s,s); ctx.clip();
     const R = mulberry32(t.id*7919);
@@ -1066,32 +2018,48 @@ function drawTargets(now){
     const label = String(t.value);
     const capH = cell*(label.length>2 ? 0.44 : 0.52);
     paintText(ctx, label, cx, cy, capH, {color:m.ink, weight:0.20});
+
+    // corner stickers: a star for a secret number, a padlock for a trapped one
+    const badge = clamp(cell*0.2, 7, 24);
+    if(t.secret && !t.cleared){
+      paintStar(ctx, x0+inset+badge*0.5, y0+inset+badge*0.5, badge, PAINT.yellow, "rgba(23,21,17,.9)");
+    } else if(t.wasSecret && t.revealT && now-t.revealT<700){
+      const p=(now-t.revealT)/700;
+      ctx.save(); ctx.globalAlpha=alpha*(1-p);
+      paintStar(ctx, x0+inset+badge*0.5, y0+inset+badge*0.5+p*cell*0.9, badge, PAINT.yellow, "rgba(23,21,17,.9)");
+      ctx.restore();
+    }
+    if(t.echo && !t.cleared){
+      paintStar(ctx, x0+inset+badge*0.5, y0+inset+badge*0.5, badge, PAINT.yellow, "rgba(23,21,17,.9)");
+    }
+    const opening = t.unlockT>0 && now>=t.unlockT && now-t.unlockT<520;
+    if(!t.cleared && (t.locked || opening)){
+      const p = opening ? (now-t.unlockT)/520 : 0;
+      ctx.save(); ctx.globalAlpha = alpha*(1-p);
+      const lk = clamp(cell*0.30, 10, 34);
+      paintLock(ctx, x0+cell-inset-lk*0.30, y0+inset+lk*0.22, lk, opening ? Math.min(1,p*3) : 0);
+      ctx.restore();
+    }
     ctx.restore();
   }
 }
 
 function drawSelection(now){
   const d=G.drag; if(!d) return;
-  const rect=dragRect(d), area=rect.w*rect.h, target=d.target.value;
-  const blockers=blockedBy(rect,d.target.id);
-  const blocked=blockers.length>0;
-  const over = area>target;
-  const perfect = !blocked && area===target;
-
+  const s = dragState(d), rect = s.rect;
   const x=cellX(rect.c), y=cellY(rect.r), w=rect.w*L.cell, h=rect.h*L.cell;
   const lw = Math.max(2.5, L.cell*0.085);
 
   ctx.save();
-  if(perfect){
-    // solid fresh paint + double keyline: reads without relying on hue
-    const pulse = 0.86 + Math.sin(now/150)*0.05;
+  if(s.show==="perfect"){
+    const pulse = calm() ? 0.88 : 0.86 + Math.sin(now/150)*0.05;
     ctx.globalAlpha = pulse;
     ctx.fillStyle = PAINT.green; ctx.fillRect(x,y,w,h);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = PAINT.cream; ctx.lineWidth = lw;
     ctx.strokeRect(x+lw/2, y+lw/2, w-lw, h-lw);
     ctx.strokeRect(x+lw*2.1, y+lw*2.1, w-lw*4.2, h-lw*4.2);
-  } else if(blocked || over){
+  } else if(s.show==="blocked" || s.show==="over"){
     ctx.globalAlpha = .34;
     ctx.fillStyle = PAINT.red; ctx.fillRect(x,y,w,h);
     ctx.globalAlpha = .8;
@@ -1099,26 +2067,68 @@ function drawSelection(now){
     ctx.globalAlpha = 1;
     ctx.strokeStyle = PAINT.red; ctx.lineWidth = lw;
     ctx.strokeRect(x+lw/2, y+lw/2, w-lw, h-lw);
-  } else {
-    // still growing: a thin dashed chalk line, barely any fill
-    ctx.globalAlpha = .16;
-    ctx.fillStyle = PAINT.chalk; ctx.fillRect(x,y,w,h);
+  } else if(s.show==="same"){
+    // the right size, but the shape already used: cream, dashed, not green
+    ctx.globalAlpha = .22;
+    ctx.fillStyle = PAINT.cream; ctx.fillRect(x,y,w,h);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = PAINT.chalk; ctx.lineWidth = Math.max(2, L.cell*0.055);
+    ctx.strokeStyle = PAINT.cream; ctx.lineWidth = lw;
+    ctx.setLineDash([lw*2, lw*1.4]);
+    ctx.strokeRect(x+lw/2, y+lw/2, w-lw, h-lw);
+    ctx.strokeRect(x+lw*2.1, y+lw*2.1, w-lw*4.2, h-lw*4.2);
+    ctx.setLineDash([]);
+  } else {
+    // still growing, or secret: a thin dashed line, barely any fill
+    const col = s.show==="secret" ? PAINT.yellow : PAINT.chalk;
+    ctx.globalAlpha = .14;
+    ctx.fillStyle = col; ctx.fillRect(x,y,w,h);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, L.cell*0.055);
     ctx.setLineDash([Math.max(7,L.cell*0.26), Math.max(5,L.cell*0.18)]);
     ctx.strokeRect(x+1, y+1, w-2, h-2);
     ctx.setLineDash([]);
   }
 
   // setting-out dots — one per covered square, so they can be counted
-  if(L.cell>26 && !blocked){
-    ctx.fillStyle = perfect ? "rgba(23,21,17,.45)" : "rgba(239,234,217,.42)";
+  if(L.cell>22 && !s.blocked && !(s.secret && noDots())){
+    ctx.fillStyle = s.show==="perfect" ? "rgba(23,21,17,.45)" : "rgba(239,234,217,.42)";
     const rr = Math.max(1.4, L.cell*0.045);
     for(let r=0;r<rect.h;r++) for(let c=0;c<rect.w;c++){
       ctx.beginPath();
       ctx.arc(cellX(rect.c+c)+L.cell/2, cellY(rect.r+r)+L.cell/2, rr, 0, 6.2832);
       ctx.fill();
     }
+  }
+  ctx.restore();
+}
+
+/* the golden round shows the shape already used as a faded outline */
+function drawEchoGhost(now){
+  if(G.phase!=="echo" || !G.echo || G.echo.target.cleared) return;
+  const E = G.echo, g = E.ghost, m = MARKERS[E.target.marker];
+  const x=cellX(g.c), y=cellY(g.r), w=g.w*L.cell, h=g.h*L.cell;
+  const flash = E.flash>0 && now-E.flash<700 ? 1-(now-E.flash)/700 : 0;
+  ctx.save();
+  ctx.globalAlpha = .10 + flash*.25;
+  ctx.fillStyle = m.paint; ctx.fillRect(x,y,w,h);
+  ctx.globalAlpha = .55 + flash*.45;
+  ctx.strokeStyle = m.paint; ctx.lineWidth = Math.max(2, L.cell*0.06);
+  ctx.setLineDash([Math.max(5,L.cell*.16), Math.max(4,L.cell*.12)]);
+  ctx.strokeRect(x+2, y+2, w-4, h-4);
+  ctx.setLineDash([]);
+  const cap = clamp(L.cell*0.30, 10, 24);
+  const lab = `${g.h} \u00d7 ${g.w}`;
+  const ly = (g.r + g.h/2 >= E.target.row+0.5 && g.h>1) ? y+h-cap*0.95 : y+cap*0.95;
+  if(textWidth(lab,cap) < w-6 && (g.h>1)){
+    paintText(ctx, lab, x+w/2, ly, cap, {color:PAINT.cream, weight:.18, halo:"rgba(18,16,13,.8)"});
+  }
+  // after two tries with the old shape, a soft outline of one that works
+  if(E.misses>=2 && E.alt){
+    const a=E.alt, p = calm() ? .5 : .35+Math.sin(now/300)*.2;
+    ctx.globalAlpha = p;
+    ctx.strokeStyle = PAINT.cream; ctx.lineWidth = Math.max(2, L.cell*0.05);
+    ctx.setLineDash([Math.max(4,L.cell*.12), Math.max(4,L.cell*.12)]);
+    ctx.strokeRect(cellX(a.c)+3, cellY(a.r)+3, a.w*L.cell-6, a.h*L.cell-6);
   }
   ctx.restore();
 }
@@ -1140,33 +2150,49 @@ function drawBlockers(){
   }
 }
 
+function eqFor(s){
+  return `${s.rect.h} \u00d7 ${s.rect.w} = ${s.secret ? "?" : s.area}`;
+}
+
 /* the label that must never hide under a hand */
 function drawTether(){
   const d=G.drag; if(!d) return;
-  const rect=dragRect(d), area=rect.w*rect.h, target=d.target.value;
-  const blocked=blockedBy(rect,d.target.id).length>0;
-  const over=area>target, perfect=!blocked && area===target;
-
-  const eq = `${rect.h} \u00d7 ${rect.w} = ${area}`;
+  const s = dragState(d);
+  const eq = eqFor(s);
   const capH = clamp(L.cell*0.34, 15, 27);
   const bw = textWidth(eq, capH) + capH*1.44;
   const bh = capH + capH*1.24;
+  const px = G.pointer.x, py = G.pointer.y, touch = G.pointer.touch;
 
-  // a whole finger-width of clearance, and the clamp only ever pushes the
-  // label further from the hand — never back down under it
-  const lift = G.pointer.touch ? Math.max(L.cell*1.15, 92) : Math.max(L.cell*0.7, 46);
+  const lift = touch ? Math.max(L.cell*1.15, 92) : Math.max(L.cell*0.7, 46);
   const ceiling = L.hud + bh/2 + 8;
-  const ly = Math.max(ceiling, G.pointer.y - lift);
-  const lx = clamp(G.pointer.x, bw/2+10, VW-bw/2-10);
+  let lx = clamp(px, bw/2+10, VW-bw/2-10), ly = py - lift;
+  if(ly < ceiling){
+    // no room above the hand: step beside it rather than slide down under it
+    const gapX = touch ? 56 : 34;
+    ly = Math.max(ceiling, py - bh*0.9);
+    const rightX = px + gapX + bw/2, leftX = px - gapX - bw/2;
+    const roomR = VW-6 - (rightX + bw/2), roomL = (leftX - bw/2) - 6;
+    if(roomR>=0 && roomR>=roomL) lx = rightX;
+    else if(roomL>=0) lx = leftX;
+    else return;               // the HUD band above already shows the same numbers
+  }
+  if(L.side){
+    const B = L.hudBox;
+    if(lx-bw/2 < B.x+B.w+6 && ly-bh/2 < B.y+B.h+6) lx = B.x+B.w+6+bw/2;
+  }
 
   const bx = lx-bw/2, by = ly-bh/2;
-  const color = perfect ? PAINT.green : (blocked||over) ? PAINT.red : PAINT.chalk;
+  const color = s.show==="perfect" ? PAINT.green
+              : (s.show==="blocked"||s.show==="over") ? PAINT.red
+              : s.show==="secret" || s.show==="same" ? PAINT.yellow : PAINT.chalk;
 
   ctx.save();
-  // leader line back to the hand
   ctx.strokeStyle="rgba(239,234,217,.30)"; ctx.lineWidth=2;
   ctx.setLineDash([4,5]);
-  ctx.beginPath(); ctx.moveTo(lx, by+bh); ctx.lineTo(G.pointer.x, G.pointer.y-6); ctx.stroke();
+  ctx.beginPath();
+  const ax = clamp(px, bx, bx+bw), ay = py < by ? by : by+bh;
+  ctx.moveTo(ax, ay); ctx.lineTo(px, py-6); ctx.stroke();
   ctx.setLineDash([]);
 
   ctx.fillStyle="rgba(18,16,13,.94)";
@@ -1178,74 +2204,139 @@ function drawTether(){
 }
 
 function drawHud(now){
-  const h = L.hud;
   ctx.save();
-  ctx.fillStyle="rgba(15,14,11,.90)";
-  ctx.fillRect(0,0,VW,h);
-  ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,h-1); ctx.lineTo(VW,h-1); ctx.stroke();
-
-  const midY = L.safeTop + (h-L.safeTop)/2;
-  const right = VW - 82;                 // menu chip lives here
-  const left = 14;
+  let band, midY, left, right;
+  if(L.side){
+    // phone on its side: a readout panel in the free strip beside the court
+    const B = L.hudBox;
+    ctx.fillStyle="rgba(15,14,11,.90)";
+    ctx.fillRect(B.x,B.y,B.w,B.h);
+    ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
+    ctx.strokeRect(B.x+1,B.y+1,B.w-2,B.h-2);
+    band = B.h; midY = B.y + B.h/2; left = B.x+12; right = B.x+B.w-12;
+  } else {
+    const h = L.hud;
+    ctx.fillStyle="rgba(15,14,11,.90)";
+    ctx.fillRect(0,0,VW,h);
+    ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,h-1); ctx.lineTo(VW,h-1); ctx.stroke();
+    band = h-L.safeTop; midY = L.safeTop + band/2;
+    right = VW - L.menuW; left = 14;
+  }
   const avail = right-left;
 
-  if(G.drag){
-    const rect=dragRect(G.drag), area=rect.w*rect.h, target=G.drag.target.value;
-    const blockers=blockedBy(rect,G.drag.target.id);
-    const blocked=blockers.length>0, over=area>target;
-    const perfect=!blocked && area===target;
-    const m = MARKERS[G.drag.target.marker];
+  const chipBox = (t, cx)=>{
+    const m = MARKERS[t.marker];
+    const chip = clamp(band*0.62, 26, 50);
+    ctx.fillStyle=m.paint;
+    ctx.fillRect(cx, midY-chip/2, chip, chip);
+    paintText(ctx, String(t.value), cx+chip/2, midY, chip*(String(t.value).length>2?0.44:0.54), {color:m.ink, weight:0.21});
+    if(t.secret || t.echo) paintStar(ctx, cx+chip*0.06, midY-chip*0.44, chip*0.2, PAINT.yellow, "rgba(23,21,17,.9)");
+    return chip;
+  };
 
-    const chip = clamp((h-L.safeTop)*0.62, 26, 40);
-    const eq = `${rect.h} \u00d7 ${rect.w} = ${area}`;
-    let capH = clamp((h-L.safeTop)*0.42, 15, 26);
-    const glyph = clamp(capH*1.15, 17, 28);
+  if(G.drag){
+    const s = dragState(G.drag);
+    const eq = eqFor(s);
+    let capH = clamp(band*0.42, 15, 32);
+    const glyph = clamp(capH*1.15, 17, 34);
+    const chip = clamp(band*0.62, 26, 50);
     const gap = 12;
-    // shrink the equation before anything else is allowed to drop off
     let total = chip + gap + textWidth(eq,capH) + gap + glyph;
     if(total > avail){
       capH = Math.max(11, capH * (avail - chip - gap*2 - glyph) / textWidth(eq,capH));
       total = chip + gap + textWidth(eq,capH) + gap + glyph;
     }
     let cx = left + Math.max(0,(avail-total)/2);
-
-    // the target, repeated where a hand can never cover it
-    ctx.fillStyle=m.paint;
-    ctx.fillRect(cx, midY-chip/2, chip, chip);
-    paintText(ctx, String(target), cx+chip/2, midY, chip*0.54, {color:m.ink, weight:0.21});
-    cx += chip + gap;
-
+    cx += chipBox(G.drag.target, cx) + gap;
     paintText(ctx, eq, cx, midY, capH, {color:PAINT.cream, weight:0.19, align:"left"});
     cx += textWidth(eq,capH) + gap;
-
     const gx = cx + glyph/2;
-    if(perfect) paintTick(ctx,gx,midY,glyph,PAINT.green);
-    else if(blocked||over) paintCross(ctx,gx,midY,glyph,PAINT.red);
+    if(s.show==="perfect") paintTick(ctx,gx,midY,glyph,PAINT.green);
+    else if(s.show==="blocked"||s.show==="over") paintCross(ctx,gx,midY,glyph,PAINT.red);
+    else if(s.show==="same") paintSame(ctx,gx,midY,glyph,PAINT.yellow, G.echo && G.echo.used);
+    else if(s.show==="secret") paintStar(ctx,gx,midY,glyph*0.46,null,PAINT.yellow);
+    else if(s.show==="plain") paintRing(ctx,gx,midY,glyph,PAINT.chalk);
     else paintGrow(ctx,gx,midY,glyph,PAINT.chalk);
+  } else if(G.phase==="echo" && G.echo){
+    // golden round: the number, the shape already used (struck out), and "? × ?"
+    const E = G.echo;
+    let capH = clamp(band*0.40, 14, 30);
+    const used = pairText(E.used), ask = "? \u00d7 ?";
+    const chip = clamp(band*0.62, 26, 50), gap = 14;
+    let total = chip + gap + textWidth(used,capH) + gap*2 + textWidth(ask,capH);
+    if(total > avail){
+      capH = Math.max(10, capH*(avail-chip-gap*3)/(textWidth(used,capH)+textWidth(ask,capH)));
+      total = chip + gap + textWidth(used,capH) + gap*2 + textWidth(ask,capH);
+    }
+    let cx = left + Math.max(0,(avail-total)/2);
+    cx += chipBox(E.target, cx) + gap;
+    const uw = textWidth(used,capH);
+    paintText(ctx, used, cx, midY, capH, {color:"rgba(239,234,217,.45)", weight:0.17, align:"left"});
+    ctx.strokeStyle = PAINT.yellow; ctx.lineWidth = Math.max(2.5, capH*0.14); ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(cx-2, midY+capH*0.35); ctx.lineTo(cx+uw+2, midY-capH*0.35); ctx.stroke();
+    cx += uw + gap*2;
+    paintText(ctx, ask, cx, midY, capH, {color:PAINT.yellow, weight:0.19, align:"left"});
   } else {
-    // idle: five pips, no reading required
-    const done = 5 - activeTargets().length;
-    const s = clamp((h-L.safeTop)*0.30, 12, 19);
-    const gap = s*0.72;
-    const totalW = 5*s + 4*gap;
+    // idle: five pips, no reading required — stars for secret numbers
+    const sz = clamp(band*0.32, 12, 26);
+    const gap = sz*0.72;
+    const totalW = 5*sz + 4*gap;
     let px = left + Math.max(0,(avail-totalW)/2);
+    const done = G.cleared.filter(f=> !f.echo);
+    const left5 = G.targets.filter(t=> !t.echo && !t.cleared);
+    const pips = done.map(f=> ({done:true, star:f.star}))
+      .concat(left5.map(t=> ({done:false, secret:!!t.secret})));
     for(let i=0;i<5;i++){
-      if(i<done){
-        ctx.fillStyle=PAINT.yellow;
-        ctx.fillRect(px, midY-s/2, s, s);
-      }else{
+      const p = pips[i] || {done:false};
+      const cx = px+sz/2;
+      if(p.done && p.star) paintStar(ctx, cx, midY, sz*0.62, p.star==="gold" ? PAINT.yellow : PAINT.cream, "rgba(23,21,17,.6)");
+      else if(p.done){ ctx.fillStyle=PAINT.yellow; ctx.fillRect(px, midY-sz/2, sz, sz); }
+      else if(p.secret) paintStar(ctx, cx, midY, sz*0.6, null, "rgba(242,183,7,.75)");
+      else {
         ctx.strokeStyle="rgba(239,234,217,.55)"; ctx.lineWidth=2.5;
-        ctx.strokeRect(px+1.25, midY-s/2+1.25, s-2.5, s-2.5);
+        ctx.strokeRect(px+1.25, midY-sz/2+1.25, sz-2.5, sz-2.5);
       }
-      px += s+gap;
+      px += sz+gap;
     }
   }
   ctx.restore();
 }
 
-function drawEffects(now){
-  // rings
+function drawNotes(now){
+  G.notes = G.notes.filter(n=>{
+    const age = (now-n.t0)/1000, life = 1.8;
+    if(age>=life) return false;
+    const a = age<0.12 ? age/0.12 : age>life-0.45 ? (life-age)/0.45 : 1;
+    const rise = calm() || n.still ? 0 : Math.min(age,1)*L.cell*0.55;
+    const capH = clamp(L.cell*0.34, 14, 26);
+    const icon = capH*1.15, gap = capH*0.5;
+    const bw = textWidth(n.text, capH) + gap + icon + capH*1.2;
+    const bh = capH*2.2;
+    const x = clamp(n.x, bw/2+8, VW-bw/2-8);
+    const y = clamp(n.y - rise, L.hud+bh/2+6, VH-bh/2-6);
+    const col = n.kind==="tick" ? PAINT.green : n.kind==="star" ? PAINT.yellow
+              : n.kind==="same" ? PAINT.yellow : PAINT.chalk;
+    ctx.save();
+    ctx.globalAlpha = clamp(a,0,1);
+    ctx.fillStyle = "rgba(18,16,13,.92)";
+    ctx.fillRect(x-bw/2, y-bh/2, bw, bh);
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.strokeRect(x-bw/2+1.5, y-bh/2+1.5, bw-3, bh-3);
+    const tx = x-bw/2+capH*0.6;
+    paintText(ctx, n.text, tx, y, capH, {color:PAINT.cream, weight:0.19, align:"left"});
+    const ix = tx + textWidth(n.text,capH) + gap + icon/2;
+    if(n.kind==="tick") paintTick(ctx, ix, y, icon, PAINT.green);
+    else if(n.kind==="star") paintStar(ctx, ix, y, icon*0.5, PAINT.yellow, "rgba(23,21,17,.8)");
+    else if(n.kind==="grow") paintGrow(ctx, ix, y, icon, PAINT.chalk);
+    else if(n.kind==="shrink") paintShrink(ctx, ix, y, icon, PAINT.chalk);
+    else if(n.kind==="same") paintSame(ctx, ix, y, icon, PAINT.yellow, n.shape);
+    ctx.restore();
+    return true;
+  });
+}
+
+function drawEffects(now, k){
   G.rings = G.rings.filter(rp=>{
     const dur = rp.kind==="scuff" ? 340 : 620;
     const dt=(now-rp.t)/dur;
@@ -1260,14 +2351,15 @@ function drawEffects(now){
     return true;
   });
 
-  // chalk dust
+  const run = !G.paused;
   if(dustSprite){
     ctx.save();
     ctx.globalCompositeOperation="lighter";
+    const damp = Math.pow(.985,k), grow = Math.pow(1.014,k);
     G.dust = G.dust.filter(p=>{
-      if(!G.paused){
-        p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.985; p.vy*=.985;
-        p.size*=1.014; p.life-=p.decay;
+      if(run){
+        p.x+=p.vx*k; p.y+=p.vy*k; p.vy+=p.g*k; p.vx*=damp; p.vy*=damp;
+        p.size*=grow; p.life-=p.decay*k;
         if(p.life<=0) return false;
       }
       ctx.globalAlpha = clamp(p.life,0,1)*0.19;
@@ -1277,16 +2369,16 @@ function drawEffects(now){
     ctx.restore();
   }
 
-  // paint flecks
+  const fdamp = Math.pow(.99,k);
   G.flecks = G.flecks.filter(p=>{
-    if(!G.paused){
+    if(run){
       if(p.fall){
-        p.phase+=.055;
-        p.x += p.vx + Math.sin(p.phase)*p.sway;
-        p.y += p.vy; p.rot += p.vr;
+        p.phase+=.055*k;
+        p.x += (p.vx + Math.sin(p.phase)*p.sway)*k;
+        p.y += p.vy*k; p.rot += p.vr*k;
         if(p.y > VH+30){ p.y=-20; p.x=rnd(0,VW); }
       }else{
-        p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.99; p.rot+=p.vr; p.life-=p.decay;
+        p.x+=p.vx*k; p.y+=p.vy*k; p.vy+=p.g*k; p.vx*=fdamp; p.rot+=p.vr*k; p.life-=p.decay*k;
         if(p.life<=0) return false;
       }
     }
@@ -1300,43 +2392,275 @@ function drawEffects(now){
   });
 }
 
-function drawHint(now){
-  if(G.drag || G.won || !G.running || G.paused) return;
-  G.hintT += 1/60;
-  if(G.hintT < 3.4) return;
-  const a = clamp((G.hintT-3.4)/0.6,0,1) * (0.42 + Math.sin(now/520)*0.18);
-  const t = activeTargets()[0]; if(!t) return;
+/* the finished board fades back in as the picture the child painted */
+function drawMural(now){
+  if(G.muralT<0) return;
+  const a = clamp((now-G.muralT)/700, 0, 1);
+  ctx.save();
+  for(const f of G.cleared){
+    const m = MARKERS[f.marker], R = f.rect;
+    const x=cellX(R.c), y=cellY(R.r), w=R.w*L.cell, h=R.h*L.cell;
+    ctx.globalAlpha = a*(f.echo ? .35 : .45);
+    ctx.fillStyle = m.paint; ctx.fillRect(x,y,w,h);
+    ctx.globalAlpha = a*.85;
+    ctx.strokeStyle = f.echo ? PAINT.yellow : m.paint;
+    ctx.lineWidth = Math.max(2, L.cell*0.06);
+    ctx.strokeRect(x+1, y+1, w-2, h-2);
+  }
+  // each number back on its own square, so the labels never pile up
+  for(const f of G.cleared){
+    if(f.echo) continue;
+    const m = MARKERS[f.marker];
+    const cx=cellX(f.col)+L.cell/2, cy=cellY(f.row)+L.cell/2, ins=L.cell*0.075;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = m.paint; ctx.fillRect(cx-L.cell/2+ins, cy-L.cell/2+ins, L.cell-ins*2, L.cell-ins*2);
+    const label = String(f.value);
+    paintText(ctx, label, cx, cy, L.cell*(label.length>2?0.44:0.52), {color:m.ink, weight:.2});
+  }
+  ctx.restore();
+}
+
+function drawHint(now, dt){
+  if(G.drag || G.won || !G.running || G.paused || G.phase==="echo-wait") return;
+  G.hintT += dt;
+  if(G.hintT < 4) return;
+  const t = (G.phase==="echo" && G.echo) ? G.echo.target : hintTarget();
+  if(!t || t.cleared) return;
+  const a = clamp((G.hintT-4)/0.6,0,1) * (calm() ? 0.5 : 0.42 + Math.sin(now/520)*0.18);
   const x=cellX(t.col)+L.cell/2, y=cellY(t.row)+L.cell/2;
   ctx.save();
   ctx.globalAlpha=a;
   ctx.strokeStyle=PAINT.chalk; ctx.lineWidth=Math.max(2,L.cell*0.055);
   ctx.setLineDash([Math.max(5,L.cell*.18), Math.max(4,L.cell*.14)]);
-  const rad=L.cell*(0.60+Math.sin(now/500)*0.05);
+  const rad=L.cell*(0.60+(calm()?0:Math.sin(now/500)*0.05));
   ctx.beginPath(); ctx.arc(x,y,rad,0,6.2832); ctx.stroke();
+  ctx.setLineDash([]);
+  // later: a chalk arrow toward the side where there is room to grow
+  if(G.hintT >= 9 && G.phase==="play"){
+    const p = openPlacement(t);
+    if(p){
+      const fr = p.r===t.row ? p.r+p.h-1 : p.r, fc = p.c===t.col ? p.c+p.w-1 : p.c;
+      const dr = Math.sign(fr-t.row), dc = Math.sign(fc-t.col);
+      if(dr||dc){
+        const len = L.cell*1.6, n = Math.hypot(dr,dc);
+        const ux = dc/n, uy = dr/n;
+        const sx = x+ux*L.cell*0.7, sy = y+uy*L.cell*0.7;
+        const ex = sx+ux*len, ey = sy+uy*len;
+        ctx.globalAlpha = clamp((G.hintT-9)/0.6,0,1)*0.75;
+        ctx.lineWidth = Math.max(2.5, L.cell*0.07); ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey);
+        const hx = L.cell*0.3;
+        ctx.moveTo(ex,ey); ctx.lineTo(ex-ux*hx-uy*hx*0.7, ey-uy*hx+ux*hx*0.7);
+        ctx.moveTo(ex,ey); ctx.lineTo(ex-ux*hx+uy*hx*0.7, ey-uy*hx-ux*hx*0.7);
+        ctx.stroke();
+      }
+    }
+  }
   ctx.restore();
 }
 
+function drawKbCursor(now){
+  if(!G.kb.on || G.paused || G.won) return;
+  const r = G.drag ? G.drag.cr : G.kb.r, c = G.drag ? G.drag.cc : G.kb.c;
+  const x=cellX(c), y=cellY(r), s=L.cell;
+  ctx.save();
+  ctx.strokeStyle = PAINT.yellow; ctx.lineWidth = Math.max(3, s*0.08);
+  ctx.setLineDash([Math.max(5,s*.2), Math.max(4,s*.12)]);
+  ctx.lineDashOffset = calm() ? 0 : -now/60;
+  ctx.strokeRect(x-2, y-2, s+4, s+4);
+  ctx.restore();
+}
+
+/* ---- Creta, the chalk-stick mascot ------------------------------------ */
+function drawMascot(now, dt){
+  const M = G.mascot, s = MS.s;
+  if(!s) return;
+  if(!G.paused){ M.moodT += dt; M.bubbleT += dt; M.blinkT -= dt; }
+  if(M.mood!=="idle" && M.moodT>M.dur) M.mood = "idle";
+  if(M.blinkT<=0){ M.blink = 0.13; M.blinkT = 2.2 + Math.random()*3.2; }
+  if(M.blink>0) M.blink -= dt;
+  const still = calm();
+
+  const hintOn = !G.drag && G.hintT>=4 && G.running && !G.won && G.phase!=="echo-wait";
+  const ht = hintOn ? ((G.phase==="echo" && G.echo) ? G.echo.target : hintTarget()) : null;
+  let lx = MS.x + Math.sin(now/1900)*s*0.8, ly = MS.y - s*1.5;
+  if(G.drag){ lx = G.pointer.x; ly = G.pointer.y; }
+  else if(ht){ lx = cellX(ht.col)+L.cell/2; ly = cellY(ht.row)+L.cell/2; }
+  if(!M.lookX){ M.lookX = lx; M.lookY = ly; }
+  const follow = Math.min(1, dt*8);
+  M.lookX += (lx-M.lookX)*follow; M.lookY += (ly-M.lookY)*follow;
+
+  const t = M.moodT;
+  const bob = still ? 0 : Math.sin(now/420)*s*0.015;
+  let jump = 0, lean = 0, armL = 0.32, armR = 0.32, mouth = "smile";
+  const ds = G.drag ? dragState(G.drag) : null;
+  switch(M.mood){
+    case "happy": jump = Math.sin(clamp(t/0.55,0,1)*Math.PI)*s*0.26; armL = armR = 2.5; mouth = "open"; break;
+    case "star":
+      jump = Math.abs(Math.sin(t*Math.PI/0.62))*s*0.22*(t<1.24?1:0);
+      lean = Math.sin(t*10)*0.08; armL = armR = 2.75; mouth = "open"; break;
+    case "hmm": lean = -0.10; armR = 2.85; mouth = "flat"; break;
+    case "lock": lean = Math.sin(t*18)*0.07*Math.max(0,1-t/1.3); mouth = "o"; armL = armR = 0.6; break;
+    case "win":
+      jump = Math.abs(Math.sin(now/280))*s*0.18;
+      armL = 2.35 + Math.sin(now/140)*0.4; armR = 2.35 + Math.cos(now/140)*0.4; mouth = "open"; break;
+    default:
+      if(ds){
+        lean = clamp((M.lookX-MS.x)/Math.max(1,VW),-1,1)*0.18;
+        if(ds.show==="perfect"){ mouth = "open"; armL = armR = 1.9; }
+        else if(ds.show==="secret"){ mouth = "o"; }
+        else if(ds.show==="blocked"||ds.show==="over"){ mouth = "flat"; }
+      }
+  }
+  if(still) jump = 0;
+
+  const bodyW = s*0.40, bodyH = s*0.66, legH = s*0.16;
+  const gx = MS.x, gy = MS.y;
+
+  ctx.save();
+  const shrink = 1 - clamp(jump/(s*0.5), 0, 0.5);
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath(); ctx.ellipse(gx, gy+2, bodyW*0.85*shrink, s*0.05*shrink, 0, 0, 6.2832); ctx.fill();
+
+  ctx.translate(gx, gy - jump + bob);
+  ctx.rotate(lean);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  // legs and feet
+  const tuck = jump > s*0.04 ? 0.45 : 1;
+  ctx.strokeStyle = PAINT.cream; ctx.lineWidth = s*0.05;
+  for(const sx of [-1,1]){
+    ctx.beginPath(); ctx.moveTo(sx*bodyW*0.2, -legH); ctx.lineTo(sx*bodyW*0.26, -legH*(1-tuck)); ctx.stroke();
+    ctx.fillStyle = PAINT.cream;
+    ctx.beginPath(); ctx.ellipse(sx*bodyW*0.32, -legH*(1-tuck)-s*0.005, s*0.065, s*0.032, 0, 0, 6.2832); ctx.fill();
+  }
+
+  // the chalk stick
+  const top = -legH - bodyH, rad = bodyW*0.3;
+  const body = ()=>{ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-bodyW/2, top, bodyW, bodyH, rad) : ctx.rect(-bodyW/2, top, bodyW, bodyH); };
+  ctx.save(); ctx.translate(0, s*0.025); body(); ctx.fillStyle="rgba(0,0,0,.40)"; ctx.fill(); ctx.restore();
+  body(); ctx.fillStyle = PAINT.cream; ctx.fill();
+  ctx.save(); body(); ctx.clip();
+  if(M.tip){
+    ctx.fillStyle = M.tip;
+    ctx.beginPath(); ctx.moveTo(-bodyW, top);
+    ctx.lineTo(bodyW, top); ctx.lineTo(bodyW, top+bodyH*0.18);
+    ctx.quadraticCurveTo(0, top+bodyH*0.27, -bodyW, top+bodyH*0.2); ctx.closePath(); ctx.fill();
+  }
+  const R = mulberry32(77);
+  ctx.fillStyle = "rgba(120,110,92,.25)";
+  for(let i=0;i<14;i++){ ctx.beginPath(); ctx.arc(-bodyW/2+R()*bodyW, top+R()*bodyH, s*(0.006+R()*0.012), 0, 6.2832); ctx.fill(); }
+  ctx.fillStyle = "rgba(0,0,0,.07)";
+  ctx.fillRect(bodyW*0.18, top, bodyW*0.1, bodyH);
+  ctx.restore();
+  body(); ctx.strokeStyle = "rgba(23,21,17,.55)"; ctx.lineWidth = s*0.022; ctx.stroke();
+
+  // face
+  const ey = top + bodyH*0.40, ex = bodyW*0.21, er = s*0.043;
+  const dxL = M.lookX - (gx), dyL = M.lookY - (gy - jump + top + bodyH*0.4);
+  const dn = Math.hypot(dxL, dyL) || 1;
+  const pox = dxL/dn*s*0.014, poy = dyL/dn*s*0.014;
+  for(const sx of [-1,1]){
+    ctx.save();
+    ctx.translate(sx*ex, ey);
+    if(M.blink>0) ctx.scale(1, 0.15);
+    ctx.fillStyle = PAINT.ink;
+    ctx.beginPath(); ctx.ellipse(pox, poy, er, er*1.15, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(pox+er*0.35, poy-er*0.4, er*0.33, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = "rgba(224,81,138,.45)";
+  for(const sx of [-1,1]){ ctx.beginPath(); ctx.arc(sx*bodyW*0.33, ey+s*0.075, s*0.034, 0, 6.2832); ctx.fill(); }
+  const my = top + bodyH*0.60;
+  ctx.strokeStyle = PAINT.ink; ctx.fillStyle = PAINT.ink; ctx.lineWidth = s*0.022;
+  if(mouth==="open"){
+    ctx.beginPath(); ctx.moveTo(-s*0.07, my-s*0.01); ctx.quadraticCurveTo(0, my+s*0.11, s*0.07, my-s*0.01); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = PAINT.pink;
+    ctx.beginPath(); ctx.ellipse(0, my+s*0.045, s*0.03, s*0.015, 0, 0, 6.2832); ctx.fill();
+  } else if(mouth==="o"){
+    ctx.beginPath(); ctx.ellipse(0, my+s*0.02, s*0.025, s*0.032, 0, 0, 6.2832); ctx.stroke();
+  } else if(mouth==="flat"){
+    ctx.beginPath(); ctx.moveTo(-s*0.05, my+s*0.02); ctx.quadraticCurveTo(-s*0.015, my, s*0.015, my+s*0.025); ctx.quadraticCurveTo(s*0.035, my+s*0.035, s*0.05, my+s*0.015); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(0, my-s*0.025, s*0.06, 0.18*Math.PI, 0.82*Math.PI); ctx.stroke();
+  }
+
+  // arms — one of them points at the hint when the child is stuck
+  const shY = top + bodyH*0.62, armLen = s*0.30;
+  let pointL = null, pointR = null;
+  if(ht && M.mood==="idle"){
+    const tx = cellX(ht.col)+L.cell/2 - gx, ty = cellY(ht.row)+L.cell/2 - (gy - jump + shY);
+    const a = Math.atan2(Math.abs(tx), ty);
+    if(tx>=0) pointR = a; else pointL = a;
+  }
+  const arm = (sx, ang)=>{
+    const ox = sx*bodyW*0.5, oy = shY;
+    const hx = ox + sx*Math.sin(ang)*armLen, hy = oy + Math.cos(ang)*armLen;
+    ctx.strokeStyle = PAINT.cream; ctx.lineWidth = s*0.05;
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    ctx.quadraticCurveTo(ox + sx*Math.sin(ang)*armLen*0.5 + sx*s*0.03, oy + Math.cos(ang)*armLen*0.5, hx, hy);
+    ctx.stroke();
+    ctx.fillStyle = PAINT.cream;
+    ctx.beginPath(); ctx.arc(hx, hy, s*0.042, 0, 6.2832); ctx.fill();
+  };
+  arm(-1, pointL!==null ? pointL : armL);
+  arm( 1, pointR!==null ? pointR : armR);
+  ctx.restore();
+
+  // thought bubble
+  if(M.bubble && M.bubbleT < 1.6){
+    const a = M.bubbleT<0.15 ? M.bubbleT/0.15 : M.bubbleT>1.2 ? (1.6-M.bubbleT)/0.4 : 1;
+    const br = s*0.19;
+    let bx = gx + bodyW*0.85 + br*0.4, by = gy - jump - legH - bodyH - br*0.7;
+    bx = clamp(bx, br+4, VW-br-4); by = Math.max(by, L.hud + br + 4);
+    ctx.save();
+    ctx.globalAlpha = clamp(a,0,1);
+    ctx.fillStyle = "rgba(18,16,13,.92)"; ctx.strokeStyle = PAINT.cream; ctx.lineWidth = Math.max(2, s*0.018);
+    ctx.beginPath(); ctx.arc(gx+bodyW*0.45, gy-jump-legH-bodyH-s*0.02, br*0.16, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.2832); ctx.fill(); ctx.stroke();
+    if(M.bubble==="?") paintText(ctx, "?", bx, by, br*1.0, {color:PAINT.yellow, weight:.2});
+    else if(M.bubble==="star") paintStar(ctx, bx, by, br*0.62, PAINT.yellow, null);
+    else if(M.bubble==="lock") paintLock(ctx, bx, by+br*0.08, br*1.0, 0);
+    else if(M.bubble==="eye"){
+      ctx.strokeStyle = PAINT.cream; ctx.lineWidth = Math.max(2, br*0.12);
+      ctx.beginPath(); ctx.ellipse(bx, by, br*0.62, br*0.36, 0, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = PAINT.cream; ctx.beginPath(); ctx.arc(bx, by, br*0.18, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+let lastT = performance.now();
 function frame(){
   const now = performance.now();
+  const dt = clamp((now-lastT)/1000, 0, 0.05);
+  lastT = now;
+  const k = dt*60;
   ctx.clearRect(0,0,VW,VH);
   if(groundCv) ctx.drawImage(groundCv, 0,0, VW, VH);
 
   ctx.save();
-  if(G.shake>0.2){ ctx.translate(rnd(-G.shake,G.shake), rnd(-G.shake,G.shake)); G.shake*=.85; }
-  else G.shake=0;
+  if(G.shake>0.2 && !calm()){
+    ctx.translate(rnd(-G.shake,G.shake), rnd(-G.shake,G.shake));
+    G.shake *= Math.pow(.85, k);
+  } else G.shake = 0;
 
   if(G.running && courtCv){
     ctx.drawImage(courtCv, L.ox-courtPad, L.oy-courtPad,
                   courtCv.width/DPR, courtCv.height/DPR);
+    drawMural(now);
+    drawEchoGhost(now);
     drawSelection(now);
-    drawTargets(now);
+    drawTargets(now, k);
     drawBlockers();
-    drawHint(now);
+    drawHint(now, dt);
+    drawKbCursor(now);
   }
-  drawEffects(now);
+  drawEffects(now, k);
   ctx.restore();
 
-  if(G.running){ drawHud(now); drawTether(); }
+  if(G.running){ drawMascot(now, dt); drawNotes(now); drawHud(now); drawTether(); }
   requestAnimationFrame(frame);
 }
 
@@ -1347,7 +2671,7 @@ const pv = $("previewCanvas");
 const pvx = pv.getContext("2d");
 function drawPreview(cols){
   const w = pv.clientWidth||300, h = pv.clientHeight||190;
-  const d = clamp(window.devicePixelRatio||1,1,2.5);
+  const d = clamp(window.devicePixelRatio||1,1,3);
   pv.width=Math.round(w*d); pv.height=Math.round(h*d);
   pvx.setTransform(d,0,0,d,0,0);
   pvx.clearRect(0,0,w,h);
@@ -1364,8 +2688,7 @@ function drawPreview(cols){
   pvx.strokeStyle="rgba(239,234,217,.85)"; pvx.lineWidth=lw*2;
   pvx.strokeRect(ox-lw, oy-lw, bw+lw*2, bh+lw*2);
 
-  // the biggest rectangle this width can demand, drawn to scale — the width
-  // choice is really a difficulty choice, so show the stakes
+  // the biggest rectangle this width can demand, drawn to scale
   const total = ROWS*cols;
   const sample = areaChoices(cols).filter(v=> v*2>total).pop() || total;
   const fit = factorPairs(sample, cols).filter(p=>p.h<=ROWS&&p.w<=cols).sort((a,b)=>b.h-a.h)[0];
@@ -1389,12 +2712,27 @@ function drawPreview(cols){
 /* ============================================================
    11 · UI wiring
    ============================================================ */
-const show = el => { el.classList.remove("hidden"); syncChrome(); };
+const show = el => { el.classList.remove("hidden"); el._openedAt = performance.now(); syncChrome(); };
 const hide = el => { el.classList.add("hidden"); syncChrome(); };
 function syncChrome(){
-  const open = !!document.querySelector(".overlay:not(.hidden)");
+  const open = overlayOpen();
   $("menuBtn").style.display = open ? "none" : "";
+  // while a sign is up the court is out of the tab order, so Tab starts on the sign
+  canvas.tabIndex = open ? -1 : 0;
+  if(!open) measureMenu();
 }
+function focusCourt(){ try{ canvas.focus({preventScroll:true}); }catch(_){} }
+
+/* a tap that was meant for the court must not press a button on a sign that
+   has only just appeared: buttons wake up a moment after the sign does */
+const GATE_MS = 450;
+document.querySelectorAll(".overlay").forEach(el=>{
+  el.addEventListener("click", e=>{
+    if(el._openedAt && performance.now() - el._openedAt < GATE_MS){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+});
 
 let chosen = 6;
 function buildWidths(){
@@ -1407,6 +2745,31 @@ function buildWidths(){
     b.addEventListener("click", ()=>{
       chosen=n; Sound.unlock(); Sound.grow(n-3);
       buildWidths(); refreshPreview();
+      const again = wrap.children[n-3]; if(again) again.focus({preventScroll:true});
+    });
+    wrap.appendChild(b);
+  }
+}
+/* how many secret numbers: remembered from last time, and always the child's
+   (or a parent's) to change — 0 is the all-green board for a younger sibling */
+function buildLevels(){
+  const wrap = $("levels"); wrap.innerHTML="";
+  wrap.classList.toggle("off", !G.secretsOn);
+  for(let n=0;n<=MAX_LEVEL;n++){
+    const b=document.createElement("button");
+    b.className="w"; b.type="button";
+    b.innerHTML = n===MAX_LEVEL ? `M<span class="st" aria-hidden="true">★</span>`
+                : n ? `${n}<span class="st" aria-hidden="true">★</span>` : "0";
+    b.setAttribute("aria-pressed", String(n===G.skill));
+    b.setAttribute("aria-label", n===0 ? "Fără numere secrete, totul verde"
+                               : n===MAX_LEVEL ? "Meșter: toate numerele secrete, fără puncte de numărat"
+                               : `${n} ${n===1?"număr secret":"numere secrete"}`);
+    b.addEventListener("click", ()=>{
+      // stepping down means starting over: the green preview comes back everywhere
+      if(n < G.skill) G.proven = 0;
+      G.skill = n; Sound.unlock(); Sound.grow(n*2);
+      buildLevels();
+      const again = wrap.children[n]; if(again) again.focus({preventScroll:true});
     });
     wrap.appendChild(b);
   }
@@ -1419,33 +2782,63 @@ function refreshPreview(){
 }
 
 function newGame(cols){
-  G.cols = cols;
+  cancelTimers();
+  G.cols = cols; chosen = cols;
   G.targets = makeLevel(cols);
   const now = performance.now();
   G.targets.forEach((t,i)=> t.born = now + i*95);
+  const n = secretCount();
+  assignSecrets(G.targets, n);
   G.cleared = [];
-  G.dust.length=0; G.flecks.length=0; G.rings.length=0;
-  G.won=false; G.paused=false; G.running=true; G.drag=null; G.hintT=0;
+  G.dust.length=0; G.flecks.length=0; G.rings.length=0; G.notes.length=0;
+  G.won=false; G.paused=false; G.running=true; G.drag=null; G.hintT=0; G.hint=undefined;
+  G.phase="play"; G.echo=null; G.muralT=-1;
+  G.stats = { secrets:n, gold:0, silver:0, wrong:0, secretMisses:0, level: G.secretsOn ? G.skill : 0, provenUp:false };
+  saveProgress();
+  G.mascot.mood="idle"; G.mascot.tip=null; G.mascot.bubble = n ? "star" : null; G.mascot.bubbleT = n ? -0.4 : 9;
   pointerId=null;
+  canvas.style.cursor = "";
   layout();
-  announce(`Teren nou, ${cols} pătrate lățime. Cinci numere de curățat.`);
+  refreshLocks(false);
+  if(G.kb.on){
+    const h = hintTarget() || G.targets[0];
+    G.kb.r = h.row; G.kb.c = h.col; syncKbPointer();
+  }
+  announce(`Teren nou, ${cols} pătrate lățime. Cinci numere de curățat` +
+           (n ? `, ${n===1 ? "unul secret, cu stea" : `${n} secrete, cu stea`}${noDots() ? ", fără puncte de numărat" : ""}.` : "."));
+}
+
+function openMenu(){
+  if(G.drag) cancelDrag();
+  G.paused = true;
+  show($("menuOverlay"));
+  try{ $("resumeBtn").focus({preventScroll:true}); }catch(_){}
+}
+function closeMenu(){
+  hide($("menuOverlay"));
+  G.paused = false;
+  focusCourt();
+}
+function toSetup(){
+  cancelTimers();
+  G.running=false; G.won=false; G.drag=null; pointerId=null;
+  buildWidths(); buildLevels(); refreshPreview(); show($("setupOverlay"));
+  try{ $("startBtn").focus({preventScroll:true}); }catch(_){}
 }
 
 $("startBtn").addEventListener("click", ()=>{
-  Sound.unlock(); hide($("setupOverlay")); newGame(chosen);
+  Sound.unlock(); hide($("setupOverlay")); newGame(chosen); focusCourt();
 });
-$("menuBtn").addEventListener("click", ()=>{
-  G.paused=true; G.drag=null; pointerId=null; show($("menuOverlay"));
+$("menuBtn").addEventListener("click", openMenu);
+$("resumeBtn").addEventListener("click", closeMenu);
+$("newBoardBtn").addEventListener("click", ()=>{ hide($("menuOverlay")); newGame(G.cols); focusCourt(); });
+$("changeSizeBtn").addEventListener("click", ()=>{ hide($("menuOverlay")); toSetup(); });
+$("playAgainBtn").addEventListener("click", e=>{
+  const nc = clamp(parseInt(e.currentTarget.dataset.cols,10) || G.cols, 3, 10);
+  hide($("winOverlay")); newGame(nc); focusCourt();
 });
-$("resumeBtn").addEventListener("click", ()=>{ hide($("menuOverlay")); G.paused=false; });
-$("newBoardBtn").addEventListener("click", ()=>{ hide($("menuOverlay")); newGame(G.cols); });
-$("changeSizeBtn").addEventListener("click", ()=>{
-  hide($("menuOverlay")); G.running=false; G.won=false; buildWidths(); refreshPreview(); show($("setupOverlay"));
-});
-$("playAgainBtn").addEventListener("click", ()=>{ hide($("winOverlay")); newGame(G.cols); });
-$("winChangeBtn").addEventListener("click", ()=>{
-  hide($("winOverlay")); G.running=false; G.won=false; buildWidths(); refreshPreview(); show($("setupOverlay"));
-});
+$("sameWidthBtn").addEventListener("click", ()=>{ hide($("winOverlay")); newGame(G.cols); focusCourt(); });
+$("winChangeBtn").addEventListener("click", ()=>{ hide($("winOverlay")); toSetup(); });
 $("soundToggle").addEventListener("click", e=>{
   const on = e.currentTarget.getAttribute("aria-checked")!=="true";
   e.currentTarget.setAttribute("aria-checked", String(on));
@@ -1453,24 +2846,45 @@ $("soundToggle").addEventListener("click", e=>{
   if(on) Sound.pickup();
 });
 $("soundToggle").setAttribute("aria-checked","true");
-
-document.addEventListener("keydown", e=>{
-  if(e.key!=="Escape") return;
-  if(!$("menuOverlay").classList.contains("hidden")){ hide($("menuOverlay")); G.paused=false; }
-  else if(G.running && !G.won){ G.paused=true; show($("menuOverlay")); }
+$("secretToggle").addEventListener("click", e=>{
+  const on = e.currentTarget.getAttribute("aria-checked")!=="true";
+  e.currentTarget.setAttribute("aria-checked", String(on));
+  G.secretsOn = on;
+  // turning the challenge off shows every area, and the green, again straight away
+  if(!on){
+    for(const t of activeTargets()){ t.secret = false; t.plain = false; }
+    if(G.stats) G.stats.secrets = G.stats.gold + G.stats.silver;
+  }
+  buildLevels();
 });
+$("secretToggle").setAttribute("aria-checked","true");
 
 /* boot */
+const saved = loadProgress();
+if(saved){
+  const n = v => Number.isFinite(+v) ? +v : 0;
+  chosen = clamp(Math.round(n(saved.cols)) || 6, 3, 10);
+  G.skill = clamp(Math.round(n(saved.level)), 0, MAX_LEVEL);
+  G.proven = clamp(Math.round(n(saved.proven)), 0, 100);
+}
+G.cols = chosen;
 dustSprite = makeDustSprite();
 buildWidths();
+buildLevels();
 syncChrome();
 resize();
 refreshPreview();
-window.addEventListener("resize", refreshPreview);
+try{ $("startBtn").focus({preventScroll:true}); }catch(_){}
 requestAnimationFrame(frame);
 
-// small hook for automated sanity checks
-window.__game = { G, makeLevel, dragRect, blockedBy, ROWS, chooseValues, isSolvable, L, GLYPHS };
+// hook for automated checks and the balance bots
+window.__game = {
+  G, L, MS, ROWS, GLYPHS, MAX_LEVEL, makeLevel, dragRect, blockedBy, chooseValues, isSolvable, countLocked,
+  factorPairs, placementsFor, canClear, shapeCount, otherPairs, pairKey,
+  api: { newGame, beginDrag, moveDragTo, commitDrag, cancelDrag, activeTargets, isClearable,
+         dragState: ()=> G.drag ? dragState(G.drag) : null, hintTarget, openPlacement, startEcho,
+         triggerWin, layout, saveProgress }
+};
 })();
 </script>
 </body>
