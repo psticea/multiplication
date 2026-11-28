@@ -130,6 +130,16 @@
   .w:hover{ border-color:var(--cream) }
   .w:focus-visible{ outline:3px solid var(--yellow); outline-offset:2px }
   .w[aria-pressed="true"]{ background:var(--yellow); border-color:var(--yellow); color:#171511 }
+  .pickLabel{
+    margin:0 0 6px; font-size:12px; font-weight:900; text-transform:uppercase;
+    letter-spacing:.13em; color:var(--cream-dim);
+  }
+  .pickLabel .st{ color:var(--yellow) }
+  .levels{ grid-template-columns:repeat(7,1fr); margin-bottom:14px }
+  .levels .w{ font-size:17px; padding:9px 0 8px }
+  .levels .w .st{ color:var(--yellow); font-size:.8em; margin-left:1px }
+  .levels .w[aria-pressed="true"] .st{ color:#171511 }
+  .levels.off{ opacity:.4 }
   #previewWrap{
     display:flex; justify-content:center; align-items:center;
     background:#171511; border:2px solid rgba(239,234,217,.2); padding:12px 8px;
@@ -215,8 +225,11 @@
       grid-template-areas:"widths preview" "go preview"; align-items:center;
     }
     .gWidths{ grid-area:widths } .gPreview{ grid-area:preview } .gGo{ grid-area:go }
-    .setupGrid .widths{ margin:0; grid-template-columns:repeat(4,1fr); gap:7px }
+    .setupGrid .widths{ margin:0; grid-template-columns:repeat(8,1fr); gap:6px }
     .setupGrid .w{ padding:8px 0 7px; font-size:17px }
+    .setupGrid .levels{ grid-template-columns:repeat(7,1fr); gap:5px }
+    .setupGrid .levels .w{ padding:6px 0 5px; font-size:15px }
+    .setupGrid .pickLabel{ margin:8px 0 4px; font-size:11px }
     #previewCanvas{ height:122px }
     #previewWrap{ padding:9px 8px }
     .sign p{ margin-bottom:9px; font-size:14px }
@@ -271,6 +284,8 @@
       <div class="setupGrid">
         <div class="gWidths">
           <div class="widths" id="widths" role="group" aria-label="Lățimea terenului"></div>
+          <p class="pickLabel" id="levelLabel" aria-hidden="true">Numere secrete <span class="st">★</span></p>
+          <div class="widths levels" id="levels" role="group" aria-label="Câte numere secrete să aibă terenul"></div>
         </div>
         <div class="gPreview">
           <div id="previewWrap"><canvas id="previewCanvas"></canvas></div>
@@ -304,16 +319,18 @@
         <li><b>Ridică degetul</b> pe vopseaua plină ca să iei numărul de pe teren. Curăță toate cele cinci ca să termini.</li>
         <li>Un număr cu <b>lacăt</b> e prins de alte numere: nu are loc pentru niciun dreptunghi până nu curăță copilul altceva. Lacătul se deschide singur, cu un clic.</li>
         <li>Un număr cu <b>stea</b> este <b>secret</b>: în timp ce trage, copilul vede rândurile și coloanele (<b>4 × 6 = ?</b>) și pătrățelele de numărat, dar nu și aria. Află dacă a nimerit abia când ridică degetul. O încercare greșită arată cât a construit și încotro să meargă; după două, steaua cade și numărul devine obișnuit. Nimic nu se pierde.</li>
-        <li>După cele cinci numere vine <b>runda de aur</b>: unul dintre ele revine, iar copilul îl construiește <b>cu altă formă</b> decât prima dată.</li>
+        <li>Verdele dinainte e o schelă care se retrage singură: după ce copilul a ghicit un număr secret din prima, numerele <b>până la acea mărime</b> nu se mai fac verzi în timpul tragerii. Aria se vede în continuare, iar bifa vine când lasă. După două încercări greșite pe un astfel de număr, verdele revine.</li>
+        <li>După cele cinci numere vine <b>runda de aur</b>: unul dintre ele revine, iar copilul îl construiește cu <b>altă pereche de factori</b> (12 = 3 × 4 → 2 × 6). Aceeași formă întoarsă (4 × 3) nu se pune. După primul teren, și runda de aur e secretă.</li>
         <li>Tastatură: <b>săgețile</b> mută cursorul, <b>Enter</b> sau <b>Spațiu</b> apucă și lasă, <b>Esc</b> renunță, <b>Tab</b> sare la următorul număr.</li>
       </ul>
 
       <h3>Ce se învață</h3>
       <ul>
         <li>Înmulțirea ca <b>arie</b>: rânduri × coloane = pătrate acoperite. Răspunsul se vede și se numără, nu trebuie ținut minte.</li>
-        <li><b>Perechile de factori și comutativitatea</b>, descoperite, nu explicate — 12 se poate construi ca 2×6, 3×4, 4×3 sau 6×2. Runda de aur cere exact asta, iar la final apar toate formele care mai încăpeau.</li>
+        <li><b>Perechile de factori</b>, descoperite, nu explicate — 12 se poate construi ca 2×6 sau 3×4. Runda de aur cere exact asta, iar la final apar toate formele care mai încăpeau (și, pentru numerele care încap într-un singur fel, forma de pe un teren mai lat).</li>
         <li>Pe fiecare teren se ascund două produse mai mari decât jumătate din suprafață, așa că numerele mari apar la fel de des ca cele ușoare.</li>
-        <li><b>Numerele secrete se adaptează</b>: primul teren nu are niciunul; fiecare teren ghicit fără greșeală mai adaugă unul (până la trei), iar un teren greu scade unul. Când merge bine, jocul propune un teren mai lat, cu numere mai mari. Copilul alege mereu.</li>
+        <li><b>Numerele secrete se adaptează</b>: primul teren nu are niciunul; fiecare teren ghicit fără greșeală mai adaugă unul (până la toate cinci; apoi <b>nivelul de meșter</b>, „M★”, în care dispar și punctele de numărat, așa că doar înmulțirea mai ajută), iar un teren fără niciun secret ghicit scade unul. Primele secrete sunt numerele mici; de la trei în sus sunt cele cu mai multe forme posibile. Când merge bine, jocul propune un teren mai lat, cu numere mai mari. Copilul alege mereu.</li>
+        <li>Jocul ține minte <b>doar pe acest dispozitiv</b> lățimea și câte numere secrete erau. Pe ecranul de start se poate alege oricând alt număr (0 = tot verde, pentru un frate mai mic).</li>
         <li>Un dreptunghi curățat dispare și eliberează pătratele, deci <b>ordinea contează</b> pentru numerele cu lacăt: întâi cele libere, apoi cele prinse.</li>
       </ul>
 
@@ -606,6 +623,17 @@ function factorPairs(v, cols){
   }
   return out;
 }
+/* a flip (3 × 4 → 4 × 3) is the same factor pair, so it never counts as a new shape */
+const pairKey = (h,w)=> Math.min(h,w)*100 + Math.max(h,w);
+function shapeCount(v, cols){
+  const seen = new Set();
+  for(const p of factorPairs(v, cols)) if(p.h>1 && p.w>1) seen.add(pairKey(p.h,p.w));
+  return seen.size;
+}
+function otherPairs(v, used, cols){
+  const u = pairKey(used.h, used.w);
+  return factorPairs(v, cols).filter(p=> pairKey(p.h,p.w)!==u);
+}
 function placementsFor(v, row, col, cols){
   const out = [];
   for(const {h,w} of factorPairs(v, cols)){
@@ -685,7 +713,9 @@ function boardScore(board, cols){
   // one or two numbers that start locked give the board an order to discover;
   // more than that turns into a wall of padlocks for a seven-year-old
   const locked = countLocked(board, cols);
-  return s + (locked===0 ? 0 : locked<=2 ? 1000 : 400);
+  // at least one number that fits two genuinely different ways, for the golden round
+  const rich = board.some(b=> shapeCount(b.value, cols)>=2);
+  return s + (locked===0 ? 0 : locked<=2 ? 1000 : 400) + (rich ? 3000 : 0);
 }
 function countLocked(board, cols){
   let n = 0;
@@ -699,7 +729,7 @@ let TID = 0;
 function makeTarget(value, row, col, marker){
   return { id:++TID, row, col, value, marker:marker%MARKERS.length,
            cleared:false, born:performance.now(), pop:0, clearT:-1,
-           tilt:rnd(-0.012,0.012), secret:false, misses:0, locked:false, unlockT:-1 };
+           tilt:rnd(-0.012,0.012), secret:false, plain:false, misses:0, locked:false, unlockT:-1 };
 }
 function makeLevel(cols){
   const first = arr => arr[0];
@@ -730,12 +760,30 @@ const G = {
   drag:null, dust:[], flecks:[], rings:[], notes:[], shake:0, hintT:0, hint:undefined,
   pointer:{x:0,y:0,touch:false},
   kb:{on:false, r:0, c:0},
-  skill:0, secretsOn:true, boards:0,
+  skill:0, secretsOn:true, boards:0, proven:0,
   stats:null, echo:null, muralT:-1,
   mascot:{mood:"idle", moodT:0, dur:0, blinkT:2.4, blink:0, bubble:null, bubbleT:9,
           tip:null, lookX:0, lookY:0}
 };
 const MS = { x:0, y:0, s:0 };      // where the chalk mascot stands
+const MAX_LEVEL = 6;               // 0 … 5 secret numbers on a board, then 5 with no dots to count
+const ALL_SECRET = 5;
+
+/* the only thing remembered between visits, and only on this device:
+   the width and how many secret numbers the child had reached */
+const STORE_KEY = "terenDeCreta.v2";
+function loadProgress(){
+  try{
+    const o = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(o && typeof o==="object") return o;
+  }catch(_){}
+  return null;
+}
+function saveProgress(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({ level:G.skill, proven:G.proven, cols:G.cols }));
+  }catch(_){}
+}
 
 /* every delayed step belongs to one board; a new board cancels the old ones */
 function later(ms, fn){
@@ -758,7 +806,7 @@ function cancelTimers(){
 const canvas = $("board");
 const ctx = canvas.getContext("2d");
 let DPR=1, VW=0, VH=0;
-const L = { cell:0, ox:0, oy:0, hud:0, safeTop:0, boardTop:0, menuW:84 };
+const L = { cell:0, ox:0, oy:0, hud:0, safeTop:0, boardTop:0, menuW:84, side:false, hudBox:{x:0,y:0,w:0,h:0} };
 
 let groundCv=null, courtCv=null, courtPad=0, dustSprite=null, grainTile=null, grainDPR=0;
 
@@ -869,6 +917,8 @@ function chalkDoodles(x, w, h, R){
     const px = r+R()*(w-2*r), py = L.hud+r+R()*Math.max(1,h-L.hud-2*r);
     if(px+r>court.x0 && px-r<court.x1 && py+r>court.y0 && py-r<court.y1) continue;
     if(MS.s && Math.abs(px-MS.x) < MS.s*0.7+r && py+r > MS.y-MS.s*1.3 && py-r < MS.y+12) continue;
+    const B = L.hudBox;
+    if(L.side && px-r < B.x+B.w+8 && py-r < B.y+B.h+8) continue;
     if(placed.some(p=> Math.hypot(p.x-px,p.y-py) < p.r+r+14)) continue;
     placed.push({x:px,y:py,r});
     drawDoodle(x, kinds[k++ % kinds.length], px, py, r, colors[Math.floor(R()*colors.length)], R);
@@ -1031,16 +1081,29 @@ function layout(){
   const cs = getComputedStyle(document.documentElement);
   const safe = v => { const n = parseFloat(v); return isNaN(n)?0:n; };
   L.safeTop = safe(cs.getPropertyValue("--sat")) || 0;
-  L.hud = L.safeTop + clamp(VH*0.085, 54, 84);
-  L.boardTop = L.hud;
   measureMenu();
 
   const PADF = 0.42;
   const padX = 10, padTop = 10, padBottom = 12;
   const availW = VW - padX*2;
-  const availH = VH - L.boardTop - padTop - padBottom;
+  const fitFor = side => {
+    const top = side ? L.safeTop + 4 : L.safeTop + clamp(VH*0.085, 54, 84);
+    const availH = VH - top - padTop - padBottom;
+    return { top, availH, fit: Math.floor(Math.min(availW/(G.cols+PADF*2), availH/(ROWS+PADF*2))) };
+  };
+  // a phone on its side: the readout moves into the free strip beside the
+  // court, so the court gets the whole height of the screen
+  let F = fitFor(false), side = false;
+  if(VW > VH*1.3 && VH < 560){
+    const S = fitFor(true);
+    const strip = (VW - S.fit*(G.cols + PADF*2))/2;
+    if(strip >= 230 && S.fit > F.fit){ F = S; side = true; }
+  }
+  L.side = side;
+  L.hud = F.top;
+  L.boardTop = F.top;
+  const availH = F.availH, fit = F.fit;
 
-  const fit = Math.floor(Math.min(availW/(G.cols+PADF*2), availH/(ROWS+PADF*2)));
   let cell = Math.max(12, fit);
   const place = ()=>{
     L.cell = cell;
@@ -1055,6 +1118,9 @@ function layout(){
   place();
   // the mascot is worth a slightly smaller court: give up to a tenth of a cell
   while(!MS.s && cell > Math.max(12, fit*0.9)){ cell--; place(); }
+  L.hudBox = side
+    ? { x:8, y:L.safeTop+8, w:Math.max(0, L.ox - courtPad - 20), h:clamp(VH*0.17, 56, 76) }
+    : { x:0, y:0, w:VW, h:L.hud };
   buildCourt();
   placeMascot();
   buildGround();
@@ -1078,6 +1144,7 @@ function queueResize(){
     resizeQueued = false;
     resize();
     if(!$("setupOverlay").classList.contains("hidden")) drawPreview(chosen);
+    if(!$("winOverlay").classList.contains("hidden")) drawMuralCanvas();
   });
 }
 window.addEventListener("resize", queueResize);
@@ -1132,16 +1199,20 @@ function dragState(d){
   const rect = dragRect(d), area = rect.w*rect.h, t = d.target, target = t.value;
   const blockers = blockedBy(rect, t.id), blocked = blockers.length>0;
   const fits = !blocked && area===target;
-  const same = !!(t.echo && G.echo && fits && rect.h===G.echo.used.h && rect.w===G.echo.used.w);
+  const u = t.echo && G.echo ? G.echo.used : null;
+  // in the golden round the old shape turned on its side is still the old shape
+  const same = !!(u && fits && pairKey(rect.h, rect.w)===pairKey(u.h, u.w));
   const secret = !!t.secret;
+  const plain = !secret && !!t.plain;
   let show;
   if(blocked) show = "blocked";
   else if(secret) show = "secret";
+  else if(plain) show = "plain";
   else if(same) show = "same";
   else if(fits) show = "perfect";
   else if(area>target) show = "over";
   else show = "grow";
-  return { rect, area, target, blockers, blocked, exact: fits && !same, same, secret, show };
+  return { rect, area, target, blockers, blocked, exact: fits && !same, same, secret, plain, show };
 }
 
 /* the hint points at a number that can be cleared right now — preferring the
@@ -1168,14 +1239,27 @@ function openPlacement(t){
     .find(rect => !others.some(b => rectHolds(rect, b.row, b.col))) || null;
 }
 
-function secretCount(){ return G.secretsOn ? clamp(G.skill, 0, 3) : 0; }
+function secretCount(){ return G.secretsOn ? clamp(G.skill, 0, ALL_SECRET) : 0; }
+/* the top level: every number is secret and the dots are gone, so counting
+   stops working and only multiplying does */
+const noDots = () => !!(G.stats && G.secretsOn && G.stats.level >= MAX_LEVEL);
 function assignSecrets(targets, n){
+  // numbers no bigger than one the child already guessed blind lose the green
+  // preview: the area still shows, the tick comes on release
+  for(const t of targets) t.plain = !!(G.secretsOn && G.proven && t.value <= G.proven);
   if(!n) return;
-  // the easiest products go secret first; at the top level the biggest joins them
-  const byVal = targets.slice().sort((a,b)=> a.value-b.value);
-  const chosen = byVal.slice(0, Math.min(n,2));
-  if(n>=3) chosen.push(byVal[byVal.length-1]);
-  for(const t of chosen){ t.secret = true; t.wasSecret = true; t.misses = 0; }
+  const total = ROWS*G.cols;
+  const fresh = t => t.value > G.proven ? 1 : 0;
+  const rich = t => shapeCount(t.value, G.cols)>=2 ? 1 : 0;
+  const order = targets.slice().sort(n<=2
+    // the first secrets are the smallest numbers not yet proven
+    ? (a,b)=> fresh(b)-fresh(a) || a.value-b.value
+    // from three up: numbers with more than one shape, around the middle of the board's sizes
+    : (a,b)=> rich(b)-rich(a) || fresh(b)-fresh(a) ||
+              Math.abs(a.value-total*0.45) - Math.abs(b.value-total*0.45));
+  for(const t of order.slice(0, Math.min(n, targets.length))){
+    t.secret = true; t.wasSecret = true; t.misses = 0; t.plain = false;
+  }
 }
 
 /* ============================================================
@@ -1191,6 +1275,21 @@ let pointerId = null;
 function localPoint(e){
   const r = canvas.getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+/* the number under the finger, or one just beside it: a finger that lands a
+   little off a 30-pixel square still picks the number up */
+function nearTarget(p, touch){
+  const reach = touch ? Math.max(L.cell*0.6, 20) : Math.max(L.cell*0.3, 8);
+  let best = reach, found = null;
+  for(const o of activeTargets()){
+    const x0 = cellX(o.col), y0 = cellY(o.row);
+    const dx = Math.max(x0 - p.x, 0, p.x - (x0+L.cell));
+    const dy = Math.max(y0 - p.y, 0, p.y - (y0+L.cell));
+    const dist = Math.hypot(dx, dy);
+    if(dist < best){ best = dist; found = o; }
+  }
+  return found;
 }
 
 function mood(m, dur){ const M=G.mascot; M.mood=m; M.moodT=0; M.dur=dur||1; }
@@ -1209,7 +1308,8 @@ function beginDrag(t, r, c, src){
   else if(t.echo) bubble("star");
   let msg = `Ai apucat ${t.value}.`;
   if(t.secret) msg += " Număr secret: vezi rândurile și coloanele, aria o afli când lași.";
-  if(t.echo && G.echo) msg += ` Construiește-l altfel decât ${G.echo.used.h} ori ${G.echo.used.w}.`;
+  else if(t.plain) msg += " Pe acesta îl știi: nu se mai face verde, uită-te la arie și lasă când e exact.";
+  if(t.echo && G.echo) msg += ` Construiește-l cu altă pereche decât ${G.echo.used.h} ori ${G.echo.used.w}; întoarsă nu se pune.`;
   if(t.locked) msg += " Are lacăt: alte numere îi țin locul. Curăță-le întâi pe ele.";
   announce(msg);
 }
@@ -1219,8 +1319,9 @@ function describeDrag(s){
   if(s.blocked) return `${m}: prinde alt număr.`;
   if(s.secret) return `${m}, egal cu semnul întrebării. Lasă ca să afli.`;
   const e = `${m} egal ${s.area}`;
+  if(s.show==="plain") return `${e}.`;
   if(s.show==="perfect") return `${e}. Exact! Apasă Enter.`;
-  if(s.show==="same") return `${e}. Asta e forma de dinainte, caută alta.`;
+  if(s.show==="same") return `${e}. E aceeași pereche ca înainte, caută alta.`;
   if(s.show==="over") return `${e}. Prea mult.`;
   return `${e}. Mai întinde.`;
 }
@@ -1232,8 +1333,8 @@ function moveDragTo(r,c){
   const s = dragState(d);
   if(s.area !== d.lastArea){
     if(s.show==="perfect") Sound.perfect();
-    // a secret number's pitch follows the area alone, so the ear cannot find the target
-    else if(s.secret) Sound.grow(clamp(Math.round(Math.sqrt(s.area)),0,10));
+    // a secret or known number's pitch follows the area alone, so the ear cannot find the target
+    else if(s.secret || s.plain) Sound.grow(clamp(Math.round(Math.sqrt(s.area)),0,10));
     else Sound.grow(Math.round((s.area/Math.max(1,s.target))*7));
     d.lastArea = s.area;
     if(d.src==="key") announce(describeDrag(s));
@@ -1258,31 +1359,36 @@ function commitDrag(){
     return;
   }
   G.stats.wrong++;
-  if(s.same){
-    G.echo.misses++; G.echo.flash = performance.now();
-    addNote(cx, cy, eq, "same", s.rect);
-    mood("hmm", 0.9);
-    announce(`${s.rect.h} ori ${s.rect.w} e forma de dinainte. Găsește altă formă pentru ${t.value}.`);
-    return;
-  }
-  const dir = s.area < s.target ? "grow" : "shrink";
-  const how = dir==="grow" ? "prea puțin" : "prea mult";
-  addNote(cx, cy, eq, dir, s.rect);
   mood("hmm", 0.9);
-  if(t.echo && G.echo) G.echo.misses++;
-  if(t.secret){
-    t.misses++; G.stats.secretMisses++;
+  let msg;
+  if(s.same){
+    const u = G.echo.used;
+    G.echo.misses++; G.echo.flash = performance.now();
+    addNote(cx, cy, eq, "same", s.rect, u);
+    msg = (s.rect.h===u.h && s.rect.w===u.w)
+      ? `${s.rect.h} ori ${s.rect.w} e forma de dinainte.`
+      : `${s.rect.h} ori ${s.rect.w} e tot ${u.h} ori ${u.w}, doar întoarsă.`;
+    msg += ` Găsește altă pereche pentru ${t.value}.`;
+  } else {
+    const dir = s.area < s.target ? "grow" : "shrink";
+    const how = dir==="grow" ? "prea puțin" : "prea mult";
+    addNote(cx, cy, eq, dir, s.rect);
+    if(t.echo && G.echo) G.echo.misses++;
+    msg = `${s.rect.h} ori ${s.rect.w} egal ${s.area}, ${how} pentru ${t.value}.`;
+  }
+  if(t.secret || t.plain){
+    t.misses++;
+    if(t.secret) G.stats.secretMisses++;
     if(t.misses>=2){
-      t.secret = false; t.revealT = performance.now();
+      // two tries is enough: the green preview comes back, nobody gets stuck
+      if(t.secret){ t.secret = false; t.revealT = performance.now(); }
+      t.plain = false;
       later(350, ()=> Sound.reveal());
       bubble("eye");
-      announce(`${s.rect.h} ori ${s.rect.w} egal ${s.area}, ${how} pentru ${t.value}. Acum îi vezi aria în timp ce tragi.`);
-    } else {
-      announce(`${s.rect.h} ori ${s.rect.w} egal ${s.area}, ${how} pentru ${t.value}. Mai încearcă.`);
-    }
-    return;
+      msg += " Acum se face verde când e exact.";
+    } else if(t.secret) msg += " Mai încearcă.";
   }
-  announce(`${s.rect.h} ori ${s.rect.w} egal ${s.area}, ${how} pentru ${t.value}.`);
+  announce(msg);
 }
 
 function cancelDrag(){
@@ -1302,24 +1408,23 @@ canvas.addEventListener("pointerdown", e=>{
   G.pointer.x=p.x; G.pointer.y=p.y; G.pointer.touch = e.pointerType!=="mouse";
   G.kb.on = false;
   const {r,c,inside} = pointToCell(p.x,p.y);
-  if(!inside) return;
-  G.kb.r = r; G.kb.c = c;
-  const t = targetAt(r,c);
+  const t = nearTarget(p, G.pointer.touch);
   if(!t){
-    G.rings.push({x:p.x,y:p.y,t:performance.now(),kind:"scuff"});
+    if(inside) G.rings.push({x:p.x,y:p.y,t:performance.now(),kind:"scuff"});
     return;
   }
+  G.kb.r = t.row; G.kb.c = t.col;
   pointerId = e.pointerId;
   try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
-  beginDrag(t, r, c, "pointer");
+  beginDrag(t, t.row, t.col, "pointer");
   e.preventDefault();
 }, {passive:false});
 
 canvas.addEventListener("pointermove", e=>{
   if(!G.drag || G.drag.src!=="pointer" || e.pointerId!==pointerId){
     if(e.pointerType==="mouse" && G.running && !G.drag && !G.paused){
-      const p = localPoint(e), q = pointToCell(p.x,p.y);
-      canvas.style.cursor = q.inside && targetAt(q.r,q.c) ? "grab" : "";
+      const p = localPoint(e);
+      canvas.style.cursor = nearTarget(p, false) ? "grab" : "";
     }
     return;
   }
@@ -1350,7 +1455,7 @@ function syncKbPointer(){
 }
 function kbAnnounceCell(){
   const t = targetAt(G.kb.r, G.kb.c);
-  if(t) announce(`Numărul ${t.value}${t.secret?", secret":""}${t.locked?", cu lacăt":""}${t.echo?", runda de aur":""}. Enter ca să-l apuci.`);
+  if(t) announce(`Numărul ${t.value}${t.secret?", secret":t.plain?", fără verde, îl știi":""}${t.locked?", cu lacăt":""}${t.echo?", runda de aur":""}. Enter ca să-l apuci.`);
   else announce(`Rândul ${G.kb.r+1}, coloana ${G.kb.c+1}.`);
 }
 function kbStart(){
@@ -1433,7 +1538,7 @@ document.addEventListener("keydown", e=>{
    8 · Clearing, the golden round, and the end of a board
    ============================================================ */
 /* a miss note sits just above (or below) the rectangle, never on the number */
-function addNote(x,y,text,kind,rect){
+function addNote(x,y,text,kind,rect,shape){
   let still = false;
   if(rect){
     const bh = clamp(L.cell*0.34, 14, 26)*2.2;
@@ -1441,7 +1546,7 @@ function addNote(x,y,text,kind,rect){
     if(above - bh/2 >= L.hud + 6) y = above;
     else { y = cellY(rect.r+rect.h) + bh*0.6 + 4; still = true; }
   }
-  G.notes.push({x,y,text,kind,still,t0:performance.now()});
+  G.notes.push({x,y,text,kind,still,shape,t0:performance.now()});
   if(G.notes.length>4) G.notes.shift();
 }
 
@@ -1455,6 +1560,8 @@ function clearTarget(t, rect){
                    star, wasSecret:!!t.wasSecret, misses:t.misses||0, echo:!!t.echo });
   if(star==="gold") G.stats.gold++;
   if(star==="silver") G.stats.silver++;
+  // a number built blind on the first try is proven: its size stops turning green
+  if(star==="gold" && !t.echo && G.secretsOn && t.value > G.proven){ G.proven = t.value; G.stats.provenUp = true; }
   G.shake = calm() ? 0 : 4;
   Sound.clear();
   if(star) later(140, ()=> Sound.star());
@@ -1506,28 +1613,30 @@ function clearTarget(t, rect){
   }
 }
 
-/* the golden round: one cleared number comes back and has to be built
-   with a different shape than the child used for it */
+/* the golden round: one cleared number comes back and has to be built with
+   a different factor pair than the child used for it (a flip does not count).
+   After the very first board it is a secret too: no green, verdict on release */
 function startEcho(){
   if(!G.running || G.phase!=="echo-wait") return;
   const cols = G.cols;
   const cand = [];
   for(const f of G.cleared){
-    const alts = factorPairs(f.value, cols).filter(p=> !(p.h===f.a && p.w===f.b));
+    const alts = otherPairs(f.value, {h:f.a, w:f.b}, cols);
     if(!alts.length) continue;
-    const genuine = alts.some(p=> !(p.h===f.b && p.w===f.a));
-    cand.push({ f, alts, genuine: genuine?1:0 });
+    cand.push({ f, rich: alts.some(p=> p.h>1 && p.w>1) ? 1 : 0 });
   }
   if(!cand.length){ triggerWin(); return; }
-  cand.sort((x,y)=> (y.genuine-x.genuine) || (y.alts.length-x.alts.length) || (y.f.value-x.f.value));
-  const pool = cand.filter(c=> c.genuine===cand[0].genuine).slice(0,3);
+  cand.sort((x,y)=> (y.rich-x.rich) || (y.f.value-x.f.value));
+  const pool = cand.filter(c=> c.rich===cand[0].rich).slice(0,2);
   const { f } = pick(pool);
+  const used = { h:f.a, w:f.b }, uk = pairKey(f.a, f.b);
 
   const spots = [];
   for(let r=0;r<ROWS;r++) for(let c=0;c<cols;c++){
     const pl = placementsFor(f.value, r, c, cols);
     const ghost = pl.find(p=> p.h===f.a && p.w===f.b);
-    const alt = pl.find(p=> !(p.h===f.a && p.w===f.b));
+    const alts = pl.filter(p=> pairKey(p.h,p.w)!==uk);
+    const alt = alts.find(p=> p.h>1 && p.w>1) || alts[0];
     if(ghost && alt) spots.push({ r, c, ghost, alt, d: Math.abs(r-4.5)+Math.abs(c-(cols-1)/2) });
   }
   if(!spots.length){ triggerWin(); return; }
@@ -1536,13 +1645,16 @@ function startEcho(){
 
   const t = makeTarget(f.value, s.r, s.c, f.marker);
   t.echo = true; t.born = performance.now()+120;
+  const secret = G.secretsOn && G.stats.level>=1;
+  if(secret){ t.secret = true; t.wasSecret = true; G.stats.secrets++; }
   G.targets.push(t);
   G.phase = "echo";
-  G.echo = { target:t, used:{h:f.a, w:f.b}, ghost:s.ghost, alt:s.alt, misses:0, found:null, flash:-1, startT:performance.now() };
+  G.echo = { target:t, used, ghost:s.ghost, alt:s.alt, misses:0, found:null, flash:-1, startT:performance.now() };
   G.hint = undefined; G.hintT = 0;
-  Sound.echo(); mood("happy", 0.9); bubble("star");
+  Sound.echo(); mood("happy", 0.9); bubble(secret ? "?" : "star");
   if(G.kb.on){ G.kb.r = t.row; G.kb.c = t.col; syncKbPointer(); }
-  announce(`Runda de aur! ${f.value} revine. Construiește-l altfel decât ${f.a} ori ${f.b}.`);
+  announce(`Runda de aur! ${f.value} revine. Construiește-l cu altă pereche decât ${f.a} ori ${f.b}; întoarsă nu se pune.` +
+           (secret ? " E secret: aria o afli când lași." : ""));
 }
 
 /* the game reads how the board went and quietly sets up the next one */
@@ -1550,11 +1662,16 @@ function adapt(){
   const s = G.stats, before = G.skill;
   if(G.secretsOn){
     if(s.secrets===0) G.skill = Math.max(G.skill, 1);
-    else if(s.gold===s.secrets) G.skill = Math.min(3, G.skill+1);
-    else if(s.gold+s.silver===0) G.skill = Math.max(0, G.skill-1);
+    else if(s.gold===s.secrets) G.skill = Math.min(MAX_LEVEL, G.skill+1);
+    else if(s.gold+s.silver===0){
+      G.skill = Math.max(0, G.skill-1);
+      // the green comes back for the sizes that were hard today
+      G.proven = Math.floor(G.proven/2);
+    }
   }
   const clean = s.wrong<=1 && s.gold===s.secrets;
   const wider = G.cols<10 && clean && (!G.secretsOn || before>=2);
+  saveProgress();
   return { before, after:G.skill, wider, clean };
 }
 
@@ -1587,6 +1704,24 @@ function triggerWin(){
 
 function pairText(p){ return `${p.h} \u00d7 ${p.w}`; }
 
+/* every other factor pair for a number (a flip is the same pair): on this
+   board, or else on a wider one */
+function altShapes(f, cols){
+  const uniq = list => {
+    const seen = new Set(), out = [];
+    list.slice().sort((p,q)=> (q.h>1&&q.w>1) - (p.h>1&&p.w>1))
+      .forEach(p=>{ const k = pairKey(p.h,p.w); if(!seen.has(k)){ seen.add(k); out.push(p); } });
+    return out;
+  };
+  const here = otherPairs(f.value, {h:f.a, w:f.b}, cols);
+  if(here.length) return { here:true, list:uniq(here) };
+  for(let c=cols+1; c<=10; c++){
+    const more = otherPairs(f.value, {h:f.a, w:f.b}, c);
+    if(more.length) return { here:false, cols:c, list:uniq(more) };
+  }
+  return null;
+}
+
 function buildWinScreen(plan){
   const s = G.stats, cols = G.cols;
   const guessed = s.gold + s.silver;
@@ -1605,22 +1740,31 @@ function buildWinScreen(plan){
     const tough = G.cleared.find(f=> f.wasSecret && f.misses>0);
     if(tough) lines.push(`La <b>${tough.value}</b> a mai trebuit o încercare: <b>${tough.a} × ${tough.b} = ${tough.value}</b>.`);
   }
+  // every board ends on one number written as two different factor pairs
   if(G.echo && G.echo.found){
     const u = G.echo.used, f = G.echo.found, v = G.echo.target.value;
-    if(f.h===u.w && f.w===u.h)
-      lines.push(`<b>Runda de aur:</b> ${pairText(u)} și ${pairText(f)} — aceleași ${v} pătrate, doar întoarse.`);
-    else
-      lines.push(`<b>Runda de aur:</b> ${v} = ${pairText(u)} = ${pairText(f)}. Același număr, altă formă.`);
+    const gold = G.cleared.find(c=> c.echo);
+    lines.push(`<b>Runda de aur${gold && gold.star==="gold" ? " ★" : ""}:</b> ${v} = ${pairText(u)} = ${pairText(f)}. Același număr, altă pereche de factori.`);
+  } else {
+    const f = G.cleared.filter(c=> !c.echo).sort((a,b)=> shapeCount(b.value,cols)-shapeCount(a.value,cols))[0];
+    const alt = f && altShapes(f, cols);
+    if(alt) lines.push(`<b>Știai?</b> ${f.value} = ${f.a} × ${f.b} = ${pairText(alt.list.find(p=> p.h>1&&p.w>1) || alt.list[0])}.`);
   }
+  if(s.provenUp)
+    lines.push(`Numerele până la <b>${G.proven}</b> nu se mai fac verzi dinainte: pe acelea le știi. Uită-te la arie și lasă când e exact.`);
   if(G.secretsOn && plan.after>plan.before)
-    lines.push(`Terenul următor are <b>${plan.after} ${plan.after===1?"număr secret":"numere secrete"}&nbsp;★</b>.`);
+    lines.push(plan.after>=MAX_LEVEL
+      ? `Nivel de meșter: terenul următor e <b>tot secret și fără puncte de numărat</b> — doar înmulțire&nbsp;★`
+      : plan.after>=ALL_SECRET
+      ? `Terenul următor e <b>tot secret: ${ALL_SECRET} din ${ALL_SECRET}&nbsp;★</b>.`
+      : `Terenul următor are <b>${plan.after} ${plan.after===1?"număr secret":"numere secrete"}&nbsp;★</b>.`);
   else if(G.secretsOn && plan.after<plan.before)
     lines.push(`Terenul următor are mai puține numere secrete.`);
   if(plan.wider){
     const nc = cols+1, big = areaChoices(nc).filter(v=> v*2>ROWS*nc).pop();
     lines.push(`Ești gata pentru un teren mai lat: pe ${nc} pătrate pot apărea numere până la <b>${big}</b>.`);
-  } else if(cols===10 && plan.clean && (!G.secretsOn || plan.before>=3)){
-    lines.push(`Cel mai lat teren, curățat fără greșeală. <b>Meșter de teren!</b>`);
+  } else if(cols===10 && plan.clean && (!G.secretsOn || plan.before>=MAX_LEVEL)){
+    lines.push(`Cel mai lat teren, tot secret, fără puncte, fără greșeală. <b>Meșter de teren!</b>`);
   }
   $("winNote").innerHTML = lines.map(l=> `<p>${l}</p>`).join("");
   $("winNote").hidden = !lines.length;
@@ -1632,9 +1776,11 @@ function buildWinScreen(plan){
     const main = document.createElement("span");
     main.textContent = `${f.a} × ${f.b} = ${f.value}` + (f.star==="gold" ? " ★" : f.star==="silver" ? " ☆" : "");
     d.appendChild(main);
-    const alts = factorPairs(f.value, cols).filter(p=> !(p.h===f.a && p.w===f.b));
+    const alt = altShapes(f, cols);
     const sm = document.createElement("small");
-    sm.textContent = alts.length ? "sau " + alts.slice(0,4).map(pairText).join(" · ") : "doar așa încape aici";
+    if(!alt) sm.textContent = f.a===f.b ? `un pătrat: doar ${f.a} × ${f.b}` : `o singură pereche`;
+    else if(alt.here) sm.textContent = "sau " + alt.list.slice(0,3).map(pairText).join(" · ");
+    else sm.textContent = `pe un teren de ${alt.cols}: ` + alt.list.slice(0,2).map(pairText).join(" · ");
     d.appendChild(sm);
     fl.appendChild(d);
   });
@@ -1653,44 +1799,74 @@ function buildWinScreen(plan){
   $("winFoot").textContent = plan.wider ? "Lățimea o alegi tu, mereu" : "Încearcă un teren mai lat pentru numere mai mari";
 }
 
-/* the five rectangles, kept as the picture the child painted */
+/* the shapes the child painted, side by side at one scale: each one a grid of
+   squares that can be counted, its number inside and its sides underneath */
 function drawMuralCanvas(){
   const cv = $("muralCanvas"), x = cv.getContext("2d");
-  const w = cv.clientWidth||300, h = cv.clientHeight||150;
+  const W = cv.clientWidth || 300;
+  const maxH = VW<=480 ? 188 : (VH<=620 && VW>=660) ? 100 : (VW>=1100 && VH>=760) ? 210 : 168;
+  const board = G.cleared.filter(f=> !f.echo).sort((a,b)=> a.value-b.value);
+  const items = board.concat(G.cleared.filter(f=> f.echo));
+  if(!items.length){ cv.style.height = "0px"; return; }
+  const lab = W<360 ? 12 : clamp(maxH*0.085, 10, 15), labH = lab*1.9, gap = W<360 ? 10 : 14;
+  const label = f => `${f.a} \u00d7 ${f.b}`;
+  const slotW = (f,c)=> Math.max(f.b*c, textWidth(label(f), lab) + 6);
+  let best = null;
+  for(const nr of (items.length>3 ? [1,2] : [1])){
+    const cut = Math.ceil(items.length/nr);
+    const rows = nr===1 ? [items] : [items.slice(0,cut), items.slice(cut)];
+    const hRows = rows.map(r=> Math.max(...r.map(f=> f.a)));
+    let c = 18;
+    for(; c>3; c-=0.25){
+      const fitsW = rows.every(r=> r.reduce((s,f)=> s+slotW(f,c), 0) + gap*(r.length-1) <= W-8);
+      const totalH = hRows.reduce((s,h)=> s + h*c + labH, 0) + 8*(rows.length-1);
+      if(fitsW && totalH <= maxH) break;
+    }
+    if(!best || c > best.c+0.5) best = { c, rows, hRows };
+  }
+  const { c, rows, hRows } = best;
+  const H = Math.ceil(hRows.reduce((s,h)=> s + h*c + labH, 0) + 8*(rows.length-1) + 14);
   const d = clamp(window.devicePixelRatio||1, 1, 3);
-  cv.width = Math.round(w*d); cv.height = Math.round(h*d);
+  cv.style.height = H + "px";
+  cv.width = Math.round(W*d); cv.height = Math.round(H*d);
   x.setTransform(d,0,0,d,0,0);
-  x.clearRect(0,0,w,h);
-  const cols = G.cols;
-  const cell = Math.floor(Math.min((w-12)/cols, (h-10)/ROWS));
-  const bw = cell*cols, bh = cell*ROWS;
-  const ox = Math.round((w-bw)/2), oy = Math.round((h-bh)/2);
-  x.fillStyle = "rgba(0,0,0,.32)"; x.fillRect(ox,oy,bw,bh);
-  x.strokeStyle = "rgba(239,234,217,.22)"; x.lineWidth = 1;
-  for(let r=1;r<ROWS;r++){ x.beginPath(); x.moveTo(ox,oy+r*cell); x.lineTo(ox+bw,oy+r*cell); x.stroke(); }
-  for(let c=1;c<cols;c++){ x.beginPath(); x.moveTo(ox+c*cell,oy); x.lineTo(ox+c*cell,oy+bh); x.stroke(); }
-  for(const f of G.cleared){
-    const m = MARKERS[f.marker], R = f.rect;
-    const rx = ox+R.c*cell, ry = oy+R.r*cell, rw = R.w*cell, rh = R.h*cell;
-    x.globalAlpha = f.echo ? .35 : .55;
-    x.fillStyle = m.paint; x.fillRect(rx,ry,rw,rh);
-    x.globalAlpha = 1;
-    x.strokeStyle = f.echo ? PAINT.yellow : m.paint; x.lineWidth = 2;
-    if(f.echo) x.setLineDash([4,3]);
-    x.strokeRect(rx+1, ry+1, rw-2, rh-2);
-    x.setLineDash([]);
-  }
-  // each number sits on its own square, so the labels never pile up
-  for(const f of G.cleared){
-    if(f.echo) continue;
-    const m = MARKERS[f.marker];
-    const cx = ox+(f.col+.5)*cell, cy = oy+(f.row+.5)*cell;
-    x.fillStyle = m.paint; x.fillRect(cx-cell/2+1, cy-cell/2+1, cell-2, cell-2);
-    const label = String(f.value);
-    paintText(x, label, cx, cy, cell*(label.length>2?0.40:0.5), {color:m.ink, weight:.2});
-  }
-  x.strokeStyle = "rgba(239,234,217,.85)"; x.lineWidth = 2;
-  x.strokeRect(ox-1, oy-1, bw+2, bh+2);
+  x.clearRect(0,0,W,H);
+
+  let y = 11;
+  rows.forEach((row, ri)=>{
+    const rowH = hRows[ri]*c;
+    const rowW = row.reduce((s,f)=> s+slotW(f,c), 0) + gap*(row.length-1);
+    let sx = (W-rowW)/2;
+    for(const f of row){
+      const m = MARKERS[f.marker], sw = slotW(f,c);
+      const w = f.b*c, h = f.a*c;
+      const rx = Math.round(sx + (sw-w)/2), ry = Math.round(y + rowH - h);
+      x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(rx+1.5, ry+2, w, h);
+      x.fillStyle = m.paint; x.fillRect(rx, ry, w, h);
+      if(c>=5){
+        x.strokeStyle = "rgba(23,21,17,.30)"; x.lineWidth = 1;
+        x.beginPath();
+        for(let i=1;i<f.b;i++){ x.moveTo(rx+i*c+.5, ry); x.lineTo(rx+i*c+.5, ry+h); }
+        for(let i=1;i<f.a;i++){ x.moveTo(rx, ry+i*c+.5); x.lineTo(rx+w, ry+i*c+.5); }
+        x.stroke();
+      }
+      if(f.echo){
+        x.strokeStyle = PAINT.yellow; x.lineWidth = 2.5;
+        x.setLineDash([5,3]); x.strokeRect(rx-2.5, ry-2.5, w+5, h+5); x.setLineDash([]);
+      }
+      const v = String(f.value);
+      const cap = Math.min(h*0.5, w/(textWidth(v,1)+0.35), 34);
+      if(cap>=7) paintText(x, v, rx+w/2, ry+h/2, cap, {color:m.ink, weight:.2});
+      if(f.star){
+        const sr = clamp(c*0.55, 5, 11);
+        paintStar(x, rx+w, ry, sr, f.star==="gold" ? PAINT.yellow : PAINT.cream, "rgba(23,21,17,.9)");
+      }
+      paintText(x, label(f), sx+sw/2, y+rowH+labH*0.55, lab,
+                {color: f.echo ? PAINT.yellow : PAINT.cream, weight:.18});
+      sx += sw + gap;
+    }
+    y += rowH + labH + 8;
+  });
 }
 
 function announce(msg){ $("live").textContent = msg; }
@@ -1756,12 +1932,23 @@ function paintShrink(c,x,y,s,color){        // arrows pointing in — "too big, 
   c.moveTo(x+a,y+a); c.lineTo(x+b,y+b); c.moveTo(x+b,y+b); c.lineTo(x+b+s*.22,y+b); c.moveTo(x+b,y+b); c.lineTo(x+b,y+b+s*.22);
   c.stroke(); c.restore();
 }
-function paintSame(c,x,y,s,color){          // two shapes: "turn it, change it"
+function paintSame(c,x,y,s,color,shape){    // the shape already used, struck out
   c.save();
-  c.strokeStyle=color; c.lineWidth=s*0.13; c.lineJoin="round";
-  c.strokeRect(x-s*.46, y-s*.22, s*.58, s*.40);
-  c.setLineDash([s*.12, s*.09]);
-  c.strokeRect(x-s*.02, y-s*.44, s*.42, s*.80);
+  const h = shape ? shape.h : 3, w = shape ? shape.w : 4;
+  const k = s*0.80/Math.max(h,w);
+  const rw = Math.max(w*k, s*0.16), rh = Math.max(h*k, s*0.16);
+  c.fillStyle = "rgba(239,234,217,.20)"; c.fillRect(x-rw/2, y-rh/2, rw, rh);
+  c.strokeStyle = "rgba(239,234,217,.75)"; c.lineWidth = Math.max(1.5, s*0.07);
+  c.strokeRect(x-rw/2, y-rh/2, rw, rh);
+  c.strokeStyle = color; c.lineWidth = s*0.15; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x-s*.48, y+s*.42); c.lineTo(x+s*.48, y-s*.42); c.stroke();
+  c.restore();
+}
+function paintRing(c,x,y,s,color){          // neutral: "you will see when you let go"
+  c.save();
+  c.strokeStyle=color; c.lineWidth=s*0.12;
+  c.setLineDash([s*.16, s*.12]);
+  c.beginPath(); c.arc(x,y,s*.36,0,6.2832); c.stroke();
   c.restore();
 }
 
@@ -1898,7 +2085,7 @@ function drawSelection(now){
   }
 
   // setting-out dots — one per covered square, so they can be counted
-  if(L.cell>22 && !s.blocked){
+  if(L.cell>22 && !s.blocked && !(s.secret && noDots())){
     ctx.fillStyle = s.show==="perfect" ? "rgba(23,21,17,.45)" : "rgba(239,234,217,.42)";
     const rr = Math.max(1.4, L.cell*0.045);
     for(let r=0;r<rect.h;r++) for(let c=0;c<rect.w;c++){
@@ -1985,6 +2172,10 @@ function drawTether(){
     else if(roomL>=0) lx = leftX;
     else return;               // the HUD band above already shows the same numbers
   }
+  if(L.side){
+    const B = L.hudBox;
+    if(lx-bw/2 < B.x+B.w+6 && ly-bh/2 < B.y+B.h+6) lx = B.x+B.w+6+bw/2;
+  }
 
   const bx = lx-bw/2, by = ly-bh/2;
   const color = s.show==="perfect" ? PAINT.green
@@ -2008,17 +2199,25 @@ function drawTether(){
 }
 
 function drawHud(now){
-  const h = L.hud;
   ctx.save();
-  ctx.fillStyle="rgba(15,14,11,.90)";
-  ctx.fillRect(0,0,VW,h);
-  ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,h-1); ctx.lineTo(VW,h-1); ctx.stroke();
-
-  const band = h-L.safeTop;
-  const midY = L.safeTop + band/2;
-  const right = VW - L.menuW;
-  const left = 14;
+  let band, midY, left, right;
+  if(L.side){
+    // phone on its side: a readout panel in the free strip beside the court
+    const B = L.hudBox;
+    ctx.fillStyle="rgba(15,14,11,.90)";
+    ctx.fillRect(B.x,B.y,B.w,B.h);
+    ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
+    ctx.strokeRect(B.x+1,B.y+1,B.w-2,B.h-2);
+    band = B.h; midY = B.y + B.h/2; left = B.x+12; right = B.x+B.w-12;
+  } else {
+    const h = L.hud;
+    ctx.fillStyle="rgba(15,14,11,.90)";
+    ctx.fillRect(0,0,VW,h);
+    ctx.strokeStyle="rgba(239,234,217,.5)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,h-1); ctx.lineTo(VW,h-1); ctx.stroke();
+    band = h-L.safeTop; midY = L.safeTop + band/2;
+    right = VW - L.menuW; left = 14;
+  }
   const avail = right-left;
 
   const chipBox = (t, cx)=>{
@@ -2050,8 +2249,9 @@ function drawHud(now){
     const gx = cx + glyph/2;
     if(s.show==="perfect") paintTick(ctx,gx,midY,glyph,PAINT.green);
     else if(s.show==="blocked"||s.show==="over") paintCross(ctx,gx,midY,glyph,PAINT.red);
-    else if(s.show==="same") paintSame(ctx,gx,midY,glyph,PAINT.yellow);
+    else if(s.show==="same") paintSame(ctx,gx,midY,glyph,PAINT.yellow, G.echo && G.echo.used);
     else if(s.show==="secret") paintStar(ctx,gx,midY,glyph*0.46,null,PAINT.yellow);
+    else if(s.show==="plain") paintRing(ctx,gx,midY,glyph,PAINT.chalk);
     else paintGrow(ctx,gx,midY,glyph,PAINT.chalk);
   } else if(G.phase==="echo" && G.echo){
     // golden round: the number, the shape already used (struck out), and "? × ?"
@@ -2125,7 +2325,7 @@ function drawNotes(now){
     else if(n.kind==="star") paintStar(ctx, ix, y, icon*0.5, PAINT.yellow, "rgba(23,21,17,.8)");
     else if(n.kind==="grow") paintGrow(ctx, ix, y, icon, PAINT.chalk);
     else if(n.kind==="shrink") paintShrink(ctx, ix, y, icon, PAINT.chalk);
-    else if(n.kind==="same") paintSame(ctx, ix, y, icon, PAINT.yellow);
+    else if(n.kind==="same") paintSame(ctx, ix, y, icon, PAINT.yellow, n.shape);
     ctx.restore();
     return true;
   });
@@ -2507,14 +2707,27 @@ function drawPreview(cols){
 /* ============================================================
    11 · UI wiring
    ============================================================ */
-const show = el => { el.classList.remove("hidden"); syncChrome(); };
+const show = el => { el.classList.remove("hidden"); el._openedAt = performance.now(); syncChrome(); };
 const hide = el => { el.classList.add("hidden"); syncChrome(); };
 function syncChrome(){
   const open = overlayOpen();
   $("menuBtn").style.display = open ? "none" : "";
+  // while a sign is up the court is out of the tab order, so Tab starts on the sign
+  canvas.tabIndex = open ? -1 : 0;
   if(!open) measureMenu();
 }
 function focusCourt(){ try{ canvas.focus({preventScroll:true}); }catch(_){} }
+
+/* a tap that was meant for the court must not press a button on a sign that
+   has only just appeared: buttons wake up a moment after the sign does */
+const GATE_MS = 450;
+document.querySelectorAll(".overlay").forEach(el=>{
+  el.addEventListener("click", e=>{
+    if(el._openedAt && performance.now() - el._openedAt < GATE_MS){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+});
 
 let chosen = 6;
 function buildWidths(){
@@ -2528,6 +2741,30 @@ function buildWidths(){
       chosen=n; Sound.unlock(); Sound.grow(n-3);
       buildWidths(); refreshPreview();
       const again = wrap.children[n-3]; if(again) again.focus({preventScroll:true});
+    });
+    wrap.appendChild(b);
+  }
+}
+/* how many secret numbers: remembered from last time, and always the child's
+   (or a parent's) to change — 0 is the all-green board for a younger sibling */
+function buildLevels(){
+  const wrap = $("levels"); wrap.innerHTML="";
+  wrap.classList.toggle("off", !G.secretsOn);
+  for(let n=0;n<=MAX_LEVEL;n++){
+    const b=document.createElement("button");
+    b.className="w"; b.type="button";
+    b.innerHTML = n===MAX_LEVEL ? `M<span class="st" aria-hidden="true">★</span>`
+                : n ? `${n}<span class="st" aria-hidden="true">★</span>` : "0";
+    b.setAttribute("aria-pressed", String(n===G.skill));
+    b.setAttribute("aria-label", n===0 ? "Fără numere secrete, totul verde"
+                               : n===MAX_LEVEL ? "Meșter: toate numerele secrete, fără puncte de numărat"
+                               : `${n} ${n===1?"număr secret":"numere secrete"}`);
+    b.addEventListener("click", ()=>{
+      // stepping down means starting over: the green preview comes back everywhere
+      if(n < G.skill) G.proven = 0;
+      G.skill = n; Sound.unlock(); Sound.grow(n*2);
+      buildLevels();
+      const again = wrap.children[n]; if(again) again.focus({preventScroll:true});
     });
     wrap.appendChild(b);
   }
@@ -2551,7 +2788,8 @@ function newGame(cols){
   G.dust.length=0; G.flecks.length=0; G.rings.length=0; G.notes.length=0;
   G.won=false; G.paused=false; G.running=true; G.drag=null; G.hintT=0; G.hint=undefined;
   G.phase="play"; G.echo=null; G.muralT=-1;
-  G.stats = { secrets:n, gold:0, silver:0, wrong:0, secretMisses:0 };
+  G.stats = { secrets:n, gold:0, silver:0, wrong:0, secretMisses:0, level: G.secretsOn ? G.skill : 0, provenUp:false };
+  saveProgress();
   G.mascot.mood="idle"; G.mascot.tip=null; G.mascot.bubble = n ? "star" : null; G.mascot.bubbleT = n ? -0.4 : 9;
   pointerId=null;
   canvas.style.cursor = "";
@@ -2562,7 +2800,7 @@ function newGame(cols){
     G.kb.r = h.row; G.kb.c = h.col; syncKbPointer();
   }
   announce(`Teren nou, ${cols} pătrate lățime. Cinci numere de curățat` +
-           (n ? `, ${n===1 ? "unul secret, cu stea" : `${n} secrete, cu stea`}.` : "."));
+           (n ? `, ${n===1 ? "unul secret, cu stea" : `${n} secrete, cu stea`}${noDots() ? ", fără puncte de numărat" : ""}.` : "."));
 }
 
 function openMenu(){
@@ -2579,7 +2817,7 @@ function closeMenu(){
 function toSetup(){
   cancelTimers();
   G.running=false; G.won=false; G.drag=null; pointerId=null;
-  buildWidths(); refreshPreview(); show($("setupOverlay"));
+  buildWidths(); buildLevels(); refreshPreview(); show($("setupOverlay"));
   try{ $("startBtn").focus({preventScroll:true}); }catch(_){}
 }
 
@@ -2607,28 +2845,40 @@ $("secretToggle").addEventListener("click", e=>{
   const on = e.currentTarget.getAttribute("aria-checked")!=="true";
   e.currentTarget.setAttribute("aria-checked", String(on));
   G.secretsOn = on;
-  // turning the challenge off shows every area again straight away
+  // turning the challenge off shows every area, and the green, again straight away
   if(!on){
-    for(const t of activeTargets()) t.secret = false;
+    for(const t of activeTargets()){ t.secret = false; t.plain = false; }
     if(G.stats) G.stats.secrets = G.stats.gold + G.stats.silver;
   }
+  buildLevels();
 });
 $("secretToggle").setAttribute("aria-checked","true");
 
 /* boot */
+const saved = loadProgress();
+if(saved){
+  const n = v => Number.isFinite(+v) ? +v : 0;
+  chosen = clamp(Math.round(n(saved.cols)) || 6, 3, 10);
+  G.skill = clamp(Math.round(n(saved.level)), 0, MAX_LEVEL);
+  G.proven = clamp(Math.round(n(saved.proven)), 0, 100);
+}
+G.cols = chosen;
 dustSprite = makeDustSprite();
 buildWidths();
+buildLevels();
 syncChrome();
 resize();
 refreshPreview();
+try{ $("startBtn").focus({preventScroll:true}); }catch(_){}
 requestAnimationFrame(frame);
 
 // hook for automated checks and the balance bots
 window.__game = {
-  G, L, MS, ROWS, GLYPHS, makeLevel, dragRect, blockedBy, chooseValues, isSolvable, countLocked,
-  factorPairs, placementsFor, canClear,
+  G, L, MS, ROWS, GLYPHS, MAX_LEVEL, makeLevel, dragRect, blockedBy, chooseValues, isSolvable, countLocked,
+  factorPairs, placementsFor, canClear, shapeCount, otherPairs, pairKey,
   api: { newGame, beginDrag, moveDragTo, commitDrag, cancelDrag, activeTargets, isClearable,
-         dragState: ()=> G.drag ? dragState(G.drag) : null, hintTarget, openPlacement, startEcho, layout }
+         dragState: ()=> G.drag ? dragState(G.drag) : null, hintTarget, openPlacement, startEcho,
+         triggerWin, layout, saveProgress }
 };
 })();
 </script>

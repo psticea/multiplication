@@ -38,9 +38,13 @@ so the free numbers have to go first to open room for the trapped ones.
 
 - Played in short sessions, one board at a time, most often on a phone in
   portrait with a thumb or index finger covering part of the screen.
-- No login, no network, no persistence expectations. Opening the file is the
-  whole install.
-- Touch is the primary input; mouse and trackpad must work identically.
+- No login, no network. Opening the file is the whole install. The only thing
+  remembered between visits is the last width and challenge level, in the
+  browser's own storage on that device; nothing leaves it, and the start screen
+  always lets the child (or a parent, for a younger sibling) pick another level.
+- Touch is the primary input; mouse and trackpad must work identically. A
+  finger that lands just beside a number (within about half a square) still
+  picks it up.
 - Frequently played in noisy or public settings, so sound is a bonus and never
   load-bearing.
 
@@ -57,12 +61,15 @@ so the free numbers have to go first to open room for the trapped ones.
   child still chooses.
 - Exactly **5 numbered targets** per board. After the fifth clear comes one
   bonus **golden round** (*runda de aur*): one of the five numbers returns on
-  the empty court and must be built with a different shape than before. It is
-  not a sixth target of the generated board and never blocks finishing it.
+  the empty court and must be built with a **different factor pair** than
+  before — the same rectangle turned on its side (3×4 → 4×3) does not count.
+  From the second board on it is also a secret number. It is not a sixth
+  target of the generated board and never blocks finishing it.
 - Level generation must guarantee solvability, and must guarantee large products
   appear: two targets larger than half the board, one at least a third of it,
   and no multiples of ten (×10 is too easy to be worth a turn). Among solvable
-  candidates it prefers boards where one or two numbers start padlocked.
+  candidates it prefers boards where one number fits two genuinely different
+  ways (for the golden round) and where one or two numbers start padlocked.
 - A rectangle is anchored on its numbered square, may not contain any other
   *remaining* number, and clears only on an exact area match.
 - Cleared rectangles vanish completely, freeing their squares. They come back
@@ -72,13 +79,24 @@ so the free numbers have to go first to open room for the trapped ones.
   not the green fill and not a pitch that climbs toward the target; the result
   is revealed on release. A wrong release shows what was built and which way to
   go; after two, the star falls off and the number behaves normally. The first
-  board has none; each board with every secret guessed first time adds one (to
-  a maximum of three), a board with none guessed removes one. A parent can turn
-  them off in the menu.
+  board ever has none; each board with every secret guessed first time adds one
+  (up to all five, then a *meșter* level where the dots go too, so only
+  multiplying helps), a board with none guessed removes one. Levels 1–2 make
+  the smallest unproven numbers secret; from 3 up, the numbers with more than
+  one shape, around the middle of the board's sizes. A parent can turn secrets
+  off in the menu.
+- **The green preview fades with mastery.** Once the child has built a secret
+  number right first time, ordinary numbers up to that size stop turning green
+  during the drag: the area still shows, the tick comes on release. Two misses
+  on such a number bring the green back for it; a hard board halves the
+  threshold. Brand-new players (and level 0) always get full green.
 - Touch, mouse and keyboard all play the full game (arrows move, Enter/Space
   grabs and releases, Escape cancels, Tab jumps between numbers).
 - Must run correctly in portrait and landscape, and must not zoom, scroll, or
-  pan the mobile viewport during a drag.
+  pan the mobile viewport during a drag. On a phone turned sideways the readout
+  moves into the free strip beside the court so the court gets the full height.
+- Buttons on a sign that has just appeared ignore taps for a moment, so taps
+  meant for the court never skip the end screen.
 
 ## Brand Commitments
 
