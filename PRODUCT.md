@@ -81,15 +81,16 @@ so the free numbers have to go first to open room for the trapped ones.
   go; after two, the star falls off and the number behaves normally. The first
   board ever has none; each board with every secret guessed first time adds one
   (up to all five, then a *meșter* level where the dots go too, so only
-  multiplying helps), a board with none guessed removes one. Levels 1–2 make
+  multiplying helps). A board with none guessed never takes a star away: the
+  level stays and the next board's secrets are its smallest numbers. Levels 1–2 make
   the smallest unproven numbers secret; from 3 up, the numbers with more than
   one shape, around the middle of the board's sizes. A parent can turn secrets
   off in the menu.
 - **The green preview fades with mastery.** Once the child has built a secret
   number right first time, ordinary numbers up to that size stop turning green
   during the drag: the area still shows, the tick comes on release. Two misses
-  on such a number bring the green back for it; a hard board halves the
-  threshold. Brand-new players (and level 0) always get full green.
+  on such a number bring the green back for it. Brand-new players (and level 0)
+  always get full green.
 - Touch, mouse and keyboard all play the full game (arrows move, Enter/Space
   grabs and releases, Escape cancels, Tab jumps between numbers).
 - Must run correctly in portrait and landscape, and must not zoom, scroll, or
@@ -124,9 +125,9 @@ classroom data, or endorsements exist; none may be invented.
 4. **No reading required to play.** A child who cannot yet read the menu must
    still be able to start, understand feedback, and win.
 5. **Wrong is cheap.** Failure costs nothing but a moment — no lives, no timer,
-   nothing earned is ever taken away. Stars are only added; a missed star just
-   means the next board has one secret number fewer. Exploration is the
-   learning.
+   nothing earned is ever taken away. Stars and levels are only added; after a
+   board with no secret guessed, the level stays and the next secrets are
+   simply smaller numbers. Exploration is the learning.
 
 ## Accessibility & Inclusion
 
