@@ -24,31 +24,50 @@ machine parameter rather than a quiz answer, and the only one that drills both
 directions of a fact. The train skin was dropped for dinosaurs; the reveal-by-
 skip-counting scaffold is borrowed from **#4, Echo Grove**.
 
-**The change that made it work.** Gearling's track is a straight line, which cannot
-show a distance of 100 on a phone. Here the trail is a **hundred-square** — ten rows
-of ten stones, boustrophedon, so consecutive stones are always exactly one cell apart
-and a step of 8 is always the same visible length. Multiples of one number then fall
-into the same standing pattern every round: 9s make a staircase, 5s make two columns.
+**What real children said, and what changed.** The owner's 7- and 9-year-olds found
+the first version confusing and dull: one tap meant three different things depending
+on the round, the plaque read like a worksheet (`pași de 8`, `7 pași → 56`), the
+hundred-square snaked back and forth, fog hid the numbers, and after the tap they
+only watched. The redesign keeps the multiplication as the mechanic and fixes the feel:
 
-**One input, three questions.** The child always does the same thing — touch a stone.
-The number under the finger floats in a bubble well above it, so the hand never covers
-the answer, and the choice commits on release.
+- **One rule, always on screen:** an egg hatches only if Rex lands *exactly* on it.
+- **The child does the jumping.** She chooses a stone, then *taps to make every jump*
+  (or holds a finger down). Fast taps are buffered; if she does nothing Rex jumps on his
+  own after a moment, so a round never stalls. Each jump arcs over the stones it
+  passes, lights them in order, stamps the running total in gold, adds a filled arc to
+  the plaque and climbs a pentatonic note — 8 · 16 · 24 is seen, heard and tapped.
+- **The plaque is always `N × S = P` with one blank,** and the blank moves:
+  `7 × 8 = ?`, `? × 8 = 🥚`, `7 × ? = 56`. While Rex jumps the plaque fills in live.
+- **Introduced one at a time, without words.** A run opens with four "where does he
+  land?" rounds, then two "which egg?" and two "how long is a jump?" rounds, then a mix
+  and a **golden egg** finale. The very first round ever is a wordless demo (a ghost Rex
+  hops 2, 4, 6 and a hand taps the stone); each new question kind is shown once by the
+  ghost hand; and after seven idle seconds the ghost shows one jump of the current
+  stride, never the answer.
+- **The hundred-square reads like a book** (1–10, then 11–20 from the left), the chart
+  children know from school, so 10s are a column, 5s two columns and 9s a diagonal.
+  No fog.
+- **A run has a shape:** ten egg places along the bottom fill with babies in surprise
+  colours as they hatch (each baby hops down from its stone), the tenth egg is gold,
+  and the run ends with the herd hopping in a wave before the summary.
 
-| Question | Plaque reads | Touch | Practises |
+| Question | Plaque reads | Child chooses | Practises |
 | --- | --- | --- | --- |
-| `produs` | `7 × 8 = ?` | where Rex lands | recall of the product |
-| `multipli` | `pași de 8` + three eggs | the egg he reaches exactly | multiples / divisibility |
-| `factor` | `7 pași → 56` | where his first step falls | the missing factor |
+| `produs` | `7 × 8 = ?` | puts the egg on the stone where Rex will land | recall of the product |
+| `multipli` | `? × 8 = 🥚`, `8, 16, 24, …` | one of three eggs | multiples / divisibility |
+| `factor` | `7 × ? = 56` | a stone on the first row: how long one jump is | the missing factor |
 
-Rex then walks it. Each stomp lights its stone, pops the running total in gold and
-climbs a pentatonic scale, so 8 · 16 · 24 · 32 is heard as well as seen. A wrong
-answer is never punished: he still walks the true path, the chosen stone gets a
-dashed `?`, the real multiples light up in sequence, and the fact is re-asked once,
-three rounds later. Ten eggs per expedition, one baby dinosaur per egg.
+A wrong answer is never punished. Rex still jumps what the child chose, so the result
+is diagnosable (`7 × 6 = 42 · săritura bună e 8`); the chosen stone gets a dashed `?`,
+the true path replays in pale green, and the fact comes back **two questions later**
+with its first two jumps shown as footprints. A fact still wrong at the end is asked
+once more near the start of the next expedition. The end screen marks every fact as
+✓ first try, ↺✓ missed then fixed, or ↺ still to practise, with a legend that matches.
 
-Three correct in a row rolls fog over the valley: every stone number fades except the
-every-ten ruler, so the second half of a run has to be done from memory. A miss
-lifts it again.
+**Adaptation the child does not see.** Facts are chosen by difficulty (×2, ×10, ×5
+easiest; ×7, ×8 hardest). Each correct answer raises the level, each miss lowers it
+more, and the next expedition starts a little below where the last one ended. ×10
+facts are capped at two per run.
 
 ### Tuning constants
 
@@ -56,32 +75,45 @@ All named in `FEEL` and the generator, so the game can be re-tuned without readi
 
 | Constant | Value | Controls |
 | --- | --- | --- |
-| `ROUNDS` | 10 | eggs per expedition (≈3–4 min) |
-| `TYPES` | 5 / 3 / 2 | produs / multipli / factor per run, `produs` always first |
-| `runBudgetS` | 1.55 s | a whole walk aims to land inside this, whatever the step count |
-| `stepMinS` – `stepMaxS` | 0.17 – 0.40 s | per-step animation floor and ceiling |
-| `markPopS` | 1.10 s | how long a landing number stays popped in gold |
-| `resultS` | 1.85 s | hatch beat before the next question |
-| `revealStepS` / `revealTailS` | 0.13 / 1.15 s | pace of the "here is the real path" replay |
-| `shakePx` / `shakeS` | 2 px / 0.12 s | screenshake, correct answers only, never on a miss |
-| `hitstopS` | 0.045 s | frame hold on a hatch |
-| `fogAtStreak` | 3 | streak at which the numbers fade |
-| `DT` | 1/120 s | fixed simulation step; accumulator clamped at 0.25 s |
+| `ROUNDS` | 10 | eggs per expedition (≈2 min); the tenth is the golden egg |
+| `hopMinS` – `hopMaxS` | 0.24 – 0.36 s | one jump; short strides are quicker |
+| `autoFirstS` / `autoNextS` | 1.5 / 0.8 s | Rex jumps on his own if nobody taps |
+| `resultS` / `resultSkipS` | 1.75 / 0.45 s | hatch beat, and when a tap may skip it |
+| `revealStepS` / `revealTailS` | 0.17 / 1.6 s | pace of the "here is the real path" replay |
+| `idleHintS` | 7 s | silence before the ghost shows one jump |
+| `gateS` | 0.40 s | input ignored after a screen closes, so a double tap cannot answer |
+| `levelUp` / `levelDown` | 0.14 / 0.20 | how fast difficulty follows the child |
+| `shakePx` / `shakeS` / `hitstopS` | 2 px / 0.12 s / 0.045 s | hatch juice; all off under reduced motion |
 | touch target | 1.00 cell | stones are *drawn* at 0.86 cell, so the hitbox is deliberately larger than the sprite |
-| `devicePixelRatio` | capped at 2 | a 3× phone costs frames for no visible gain |
+| `devicePixelRatio` | up to 3 | sharp numerals on modern phones; the static valley is one cached layer |
 
 ### Level generation guarantees
 
-- Factors 2–10 on both sides; every product ≤ 100.
-- At least **three products above half the chosen group's maximum**, so a run is never
-  all easy ones. Slots are reserved for them rather than hoped for.
-- No `(steps, size)` pair repeats inside one expedition.
-- A `multipli` round is only generated when two decoy eggs exist that are within ±5 of
-  the answer, are *not* multiples of the step, are at least 2 apart from each other,
-  and are still reachable inside 100 stones.
-- A re-queued miss that lands in a slot it cannot support falls back to `produs`.
+- Factors 2–10 on both sides; every product ≤ 100; no fact or its twin (7 × 8 / 8 × 7)
+  twice in one expedition except as a deliberate retry.
+- A `multipli` round always has the answer plus two decoys within ±6 that are not
+  multiples of the stride, at least 2 apart, still reachable inside 100. The answer is
+  equally likely to be the lowest, middle or highest egg, and for even strides above 2
+  the decoys are even too, so neither position nor parity gives it away.
+- A retried fact that lands on a `multipli` slot it cannot support becomes `produs`.
 - Everything draws from a seeded `mulberry32`; there is no bare `Math.random()` in the
   simulation, so a run is reproducible from its seed.
+
+### Bot check (40 expeditions per row, simulated through the real game code)
+
+| Group | Skilled | 70 % right | Lazy (middle egg, stride 5, 5 × S) | Random |
+| --- | --- | --- | --- | --- |
+| Toată valea | 10.0 | 7.2 | 1.9 | 1.3 |
+| Pași mici | 10.0 | 7.1 | 1.5 | 1.3 |
+| Pași medii | 10.0 | 7.1 | 1.3 | 1.2 |
+| Pași mari | 10.0 | 7.4 | 1.7 | 0.9 |
+
+Answer position in `multipli` rounds (low / middle / high) came out roughly even,
+e.g. 29 / 43 / 31 for skilled play in "Toată valea".
+
+Skilled play climbs to the hardest facts (mean difficulty 1.27 of a possible 1.5 in
+"Toată valea"); random play stays on the easiest (0.29), and its many misses come back
+as retries.
 
 ---
 
@@ -142,23 +174,28 @@ Expected to be non-empty, per the brief.
    below), which is weaker evidence.
 2. **Not a one-input arcade loop with a decision several times a second.** The brief's
    template targets ages 5–8 and a twitch mechanic. A product has to be *thought*, not
-   reacted to, so the decision here is roughly one per ten seconds and there are ten of
-   them. The input is still a single gesture that never changes.
+   reacted to, so the real decision in Pașii lui Rex is one per round and there are ten
+   of them. Between decisions the child taps to make every jump, so the hands are busy
+   several times a second even though the thinking is not rushed.
 3. **No timer and no session countdown.** A clock would punish exactly the slow,
    careful arithmetic the game exists to build, and `PRODUCT.md` principle 5 ("wrong is
-   cheap") rules it out. The run is bounded by ten eggs instead, with progress pips
-   always visible.
+   cheap") rules it out. The run is bounded by ten eggs instead, with ten egg places
+   always visible along the bottom.
 4. **Deployed to GitHub Pages, not Vercel**, following the workflow already in the repo.
-5. **`og.png` is a real frame**, generated by screenshotting an actual 7 × 4 run at
-   1200 × 630 rather than authored as a logo.
+5. **`og.png` is a real frame**, a screenshot of an actual Pașii lui Rex round (a
+   `? × 7` egg question, mid-jump) at 1200 × 630 rather than an authored logo.
 
 ## What was verified, and what was not
 
-Verified in Chromium against the served files: a full ten-round playthrough covering
-all three question types and the end screen; a deliberate wrong answer and its reveal;
-keyboard-only start, arrow-key selection, `Enter` commit, `M` menu and `Escape` close;
-portrait 390 × 844 and landscape 844 × 390 and 1200 × 630 with nothing clipped; zero
-console errors and zero third-party requests.
+Pașii lui Rex, verified in Chromium (Playwright) against the served files: full
+ten-egg runs with three deliberate misses (reveal, retry, end-screen states) at
+360 × 780, 393 × 852, 430 × 932 and 852 × 393 at 3× with touch, and 1920 × 1080 and
+1280 × 800 at 1× with the mouse and with the keyboard only (table chosen by Tab +
+Enter, arrows, Enter to choose, Space to jump, Enter on *Schimbă săriturile* opens the
+picker); a double tap on *Pornim!* does not answer the first question; stray taps
+through the finale do not restart; 350 random taps with a resize and a menu
+open/close under reduced motion; zero console errors and zero third-party requests;
+the bot table above.
 
 Not verified, and not claimed: Lighthouse scores, frame rate under 4× CPU throttling,
 behaviour on real touch hardware, audio output, and — the one that matters most — an
