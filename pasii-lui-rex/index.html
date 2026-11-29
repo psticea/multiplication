@@ -140,6 +140,34 @@
   .plate li b, .plate p b{ color:var(--bone) }
   .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:20px }
   .row.mid{ justify-content:center }
+
+  /* ---- rules: three picture steps, three kinds of egg, a note for adults ---- */
+  .plate .steps{ list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px }
+  .plate .steps li{
+    display:flex; align-items:center; gap:16px; margin:0;
+    font-size:clamp(20px,5.6vw,25px); font-weight:700; line-height:1.18; color:var(--bone);
+  }
+  .plate .steps li b{ color:var(--gold); font-weight:800 }
+  .tile{
+    flex:none; width:60px; height:60px; display:grid; place-items:center;
+    background:rgba(9,17,14,.55); border:1.5px solid rgba(246,236,214,.22); border-radius:16px;
+  }
+  .tile svg{ width:44px; height:44px }
+  .plate .hint{ margin:12px 0 0; font-size:15.5px; color:var(--bone-dim) }
+  .plate .kinds{ list-style:none; margin:0; padding:0; display:grid; gap:10px }
+  .plate .kinds li{
+    display:grid; grid-template-columns:7.2em 1fr; align-items:baseline; gap:12px; margin:0;
+    font-size:17.5px; line-height:1.35; color:#e1d8c3;
+  }
+  .eq{
+    justify-self:start; white-space:nowrap;
+    font-family:var(--display); font-size:19px; font-weight:700; color:var(--bone);
+    padding:4px 10px; border-radius:10px; background:rgba(246,236,214,.09); border:1.5px solid rgba(246,236,214,.24);
+  }
+  .plate ul.parents{ font-size:15px; line-height:1.5 }
+  @media (max-width:400px){
+    .plate .kinds li{ grid-template-columns:1fr; gap:4px }
+  }
   .foot{
     margin-top:20px; padding:13px 22px 0; border-top:1px solid rgba(246,236,214,.16);
     font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:#8d8471;
@@ -285,7 +313,7 @@
     <div class="pad">
       <h2>Pașii lui Rex</h2>
       <p class="sub">Ouăle ascunse din valea pietrelor</p>
-      <p><b>Trage-l pe Rex</b> din piatră în piatră și <b>ridică degetul</b> unde crezi că e oul. Dacă sapă fix acolo, iese un pui! Alege săriturile:</p>
+      <p><b>Trage-l pe Rex</b> pe pietre și <b>ridică degetul</b> unde e oul. Alege săriturile:</p>
       <div class="tables" id="tables" role="group" aria-label="Ce tablă exersezi"></div>
       <div class="lenRow" id="lenRow" role="group" aria-label="Câte ouă are expediția">
         <button class="len" type="button" data-n="5"><b>5 ouă</b><span>scurtă</span></button>
@@ -308,40 +336,44 @@
       <button class="chip x" id="closeMenuBtn" aria-label="Închide meniul și continuă jocul">✕</button>
     </div>
     <div class="pad">
-      <h2>Carnetul expediției</h2>
-      <p class="sub">Joc oprit · ghid pentru adulți</p>
+      <h2>Cum se joacă</h2>
+      <p class="sub">Joc oprit</p>
+
+      <ol class="steps">
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="3" y="28" width="12" height="12" rx="3" fill="#c3b092"/><rect x="18" y="28" width="12" height="12" rx="3" fill="#ffd24a"/><rect x="33" y="28" width="12" height="12" rx="3" fill="#c3b092"/><path d="M9 24c2-10 16-10 18 0" fill="none" stroke="#9ed24f" stroke-width="3" stroke-linecap="round"/><path d="M22 20l5 4 2-6" fill="none" stroke="#9ed24f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><b>Trage-l pe Rex</b> din piatră în piatră.</span>
+        </li>
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="14" y="30" width="20" height="13" rx="4" fill="#ffd24a"/><path d="M24 25V6M16 13l8-8 8 8" fill="none" stroke="#f6ecd6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><b>Ridică degetul</b> unde e oul.</span>
+        </li>
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6c8 0 14 13 14 22a14 14 0 0 1-28 0C10 19 16 6 24 6z" fill="#f6ecd6"/><path d="M10.5 26l6 4 5-5 5 5 5-5 6 4" fill="none" stroke="#12211c" stroke-width="2.6" stroke-linejoin="round"/><circle cx="19" cy="17" r="2.2" fill="#d4562f"/><circle cx="28" cy="14" r="1.6" fill="#d4562f"/></svg></span>
+          <span>Fix acolo? <b>Iese un pui!</b></span>
+        </li>
+      </ol>
+      <p class="hint">Altundeva găsești o fosilă și un indiciu. Mai încerci o dată.</p>
+
+      <h3>Trei feluri de ou</h3>
+      <ul class="kinds">
+        <li><span class="eq">7 × 8 = 🥚</span><span>Numără săriturile până la ou.</span></li>
+        <li><span class="eq">7 × ? = 56</span><span>Oul se vede. Trage pe primul rând ca să lungești săritura.</span></li>
+        <li><span class="eq">⚡ Salt</span><span>Fără pietre luminate. Atinge direct piatra oului.</span></li>
+      </ul>
+
+      <h3>Pentru părinți</h3>
+      <ul class="parents">
+        <li><b>Tabla până la 10 × 10</b>, în ambele sensuri: produsul și factorul lipsă.</li>
+        <li>Se potrivește singur: mai greu după reușite, mai ușor după greșeli. Faptele ratate revin.</li>
+        <li>Fără conturi, reclame sau clasamente. Nimic nu pleacă din browser.</li>
+        <li>Tastatură: săgeți, <b>Enter</b> sau <b>Space</b>, <b>M</b> meniu, <b>Esc</b> închide.</li>
+      </ul>
 
       <div class="switchRow">
         <span>Sunet</span>
         <button class="switch" id="soundToggle" role="switch" aria-checked="true" aria-label="Sunet"></button>
       </div>
-
-      <h3>Cum se joacă</h3>
-      <ul>
-        <li>O singură regulă: <b>Rex sapă unde ridici degetul, iar oul iese doar dacă e fix acolo.</b> Rex pornește de la <b>0</b> și sare numai pe pietrele luminate: <b>multiplii</b> săriturii (8, 16, 24…).</li>
-        <li>Copilul <b>îl trage pe Rex cu degetul</b>. Rex o ia după deget din piatră în piatră, cu o notă și un număr auriu la fiecare săritură, și se poate întoarce. Când degetul se ridică, Rex adulmecă o clipă (o atingere nouă îl mișcă mai departe), apoi sapă.</li>
-        <li><b>7 × 8 = 🥚</b>: oul e îngropat la a șaptea săritură de câte 8. Dacă Rex sapă în altă parte găsește o fosilă, iar plăcuța spune unde e: „Aici e 48 = 6 × 8. Oul e mai departe!” A doua încercare e gratuită.</li>
-        <li><b>7 × ? = 56</b>: oul se vede. Copilul trage pe primul rând ca să lungească săritura; plăcuța arată „7 × 6 = ?”, deci trebuie să calculeze. La ridicarea degetului Rex face toate cele 7 sărituri.</li>
-        <li><b>Salt de uriaș</b>: un fapt găsit din prima de două ori revine fără pietre luminate. Copilul atinge direct piatra oului, Rex sare acolo dintr-o dată, iar săriturile ocolite se desenează apoi cu aur.</li>
-        <li>Expediția are <b>5 sau 10 ouă</b>, la alegere; ultimul e <b>oul de aur</b>, un fapt nou și mai greu, găsit la apus.</li>
-        <li>Cu tastatura: săgețile îl mută pe Rex (sau aleg piatra), <b>Enter</b> sau <b>Space</b> îl oprește, <b>M</b> deschide meniul, <b>Esc</b> îl închide.</li>
-      </ul>
-
-      <h3>Ce se exersează</h3>
-      <ul>
-        <li><b>Tabla înmulțirii până la 10 × 10</b>, în ambele sensuri: produsul și factorul lipsă.</li>
-        <li><b>Numărarea din n în n</b>, apoi <b>amintirea directă</b>: un copil care știe că 7 × 8 = 56 atinge direct 56; unul care nu știe numără săriturile. Salturile de uriaș cer amintirea.</li>
-        <li>Pe tabloul de o sută multiplii aceluiași număr fac mereu același desen: 10 e o coloană, 5 două coloane, 9 o diagonală.</li>
-        <li>Jocul se potrivește discret: după răspunsuri bune vin fapte mai grele, după o greșeală unul mai ușor. Un fapt negăsit revine peste două întrebări, cu primele două sărituri arătate ca urme, și încă o dată la începutul expediției următoare.</li>
-        <li>O ploaie de atingeri scurte îl mișcă pe Rex, dar nu îl face să sape: un răspuns vine doar dintr-o atingere sau o tragere liniștită.</li>
-      </ul>
-
-      <h3>Ce nu face</h3>
-      <ul>
-        <li>Nu e software educațional acreditat și <b>nu măsoară nimic despre copil</b>.</li>
-        <li>Nu are conturi, reclame, clasamente, serii zilnice sau urmărire. Nu trimite nimic nicăieri; recordul și faptele de reluat rămân doar în browserul acesta.</li>
-        <li>Nu are „ai pierdut”. O încercare greșită arată o fosilă și unde e oul; după a doua, drumul corect. Atât.</li>
-      </ul>
 
       <div class="row">
         <button class="chip" id="restartBtn">Expediție nouă</button>

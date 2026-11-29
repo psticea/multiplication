@@ -120,6 +120,32 @@
   .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:20px }
   .row.mid{ justify-content:center }
 
+  /* ---- rules: three painted steps, then signs, then a note for adults ---- */
+  .steps{ list-style:none; margin:6px 0 0; padding:0; display:grid; gap:10px }
+  .sign .steps li{
+    display:flex; align-items:center; gap:16px;
+    font-size:clamp(20px,5.6vw,25px); font-weight:800; line-height:1.15; color:var(--cream);
+  }
+  .steps li b{ color:var(--yellow); font-weight:900 }
+  .tile{
+    flex:none; width:60px; height:60px; display:grid; place-items:center;
+    background:#171511; border:2.5px solid rgba(239,234,217,.35);
+  }
+  .tile svg{ width:46px; height:46px }
+  .sign .hint{ margin:12px 0 0; font-size:15px; font-weight:700; color:var(--cream-dim) }
+  .sign .signs{ list-style:none; margin:0; padding:0; display:grid; gap:12px }
+  .sign .signs li{
+    display:flex; align-items:flex-start; gap:12px; margin:0;
+    font-size:17.5px; line-height:1.35; color:#e4dece;
+  }
+  .mark{ flex:none; width:30px; height:30px; margin-top:-2px; display:grid; place-items:center }
+  .mark svg{ width:26px; height:26px }
+  .sign ul.parents{ font-size:15px; line-height:1.5; padding-left:18px }
+  @media (max-width:480px){
+    #menuOverlay .row{ display:grid; grid-template-columns:1fr 1fr }
+    #menuOverlay .row .chip{ width:100%; padding-left:8px; padding-right:8px; text-align:center }
+  }
+
   /* ---- width picker -------------------------------------------------- */
   .widths{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin:2px 0 16px }
   .w{
@@ -284,7 +310,7 @@
     <div class="pad">
       <h2>Terenul de Cretă</h2>
       <p class="sub">Vopsește numărul</p>
-      <p>Orice teren are <b>10 pătrate înălțime</b>. Alege câte pătrate <b>lățime</b> să aibă al tău.</p>
+      <p>Alege cât de <b>lat</b> e terenul.</p>
       <div class="setupGrid">
         <div class="gWidths">
           <div class="widths" id="widths" role="group" aria-label="Lățimea terenului"></div>
@@ -312,30 +338,38 @@
   <div class="sign">
     <div class="hazard"></div>
     <div class="pad">
-      <h2>Regulile terenului</h2>
-      <p class="sub">Joc oprit · ghid pentru adulți</p>
+      <h2>Cum se joacă</h2>
+      <p class="sub">Joc oprit</p>
 
-      <h3>Cum se joacă</h3>
-      <ul>
-        <li><b>Ține apăsat</b> pe un număr vopsit. Pătratul acela devine un colț al dreptunghiului.</li>
-        <li><b>Trage</b> degetul pe teren. Pătratul de sub deget este colțul opus.</li>
-        <li>Prea puține pătrate și conturul rămâne o <b>linie subțire de cretă</b>, punctată. Prea multe — sau alt număr prins înăuntru — și se umple cu <b>dungi roșii de avertizare</b>. Exact cât trebuie și devine <b>vopsea verde plină, cu margine dublă</b>.</li>
-        <li><b>Ridică degetul</b> pe vopseaua plină ca să iei numărul de pe teren. Curăță toate cele cinci ca să termini.</li>
-        <li>Un număr cu <b>lacăt</b> e prins de alte numere: nu are loc pentru niciun dreptunghi până nu curăță copilul altceva. Lacătul se deschide singur, cu un clic.</li>
-        <li>Un număr cu <b>stea</b> este <b>secret</b>: în timp ce trage, copilul vede rândurile și coloanele (<b>4 × 6 = ?</b>) și pătrățelele de numărat, dar nu și aria. Află dacă a nimerit abia când ridică degetul. O încercare greșită arată cât a construit și încotro să meargă; după două, steaua cade și numărul devine obișnuit. Nimic nu se pierde.</li>
-        <li>Verdele dinainte e o schelă care se retrage singură: după ce copilul a ghicit un număr secret din prima, numerele <b>până la acea mărime</b> nu se mai fac verzi în timpul tragerii. Aria se vede în continuare, iar bifa vine când lasă. După două încercări greșite pe un astfel de număr, verdele revine.</li>
-        <li>După cele cinci numere vine <b>runda de aur</b>: unul dintre ele revine, iar copilul îl construiește cu <b>altă pereche de factori</b> (12 = 3 × 4 → 2 × 6). Aceeași formă întoarsă (4 × 3) nu se pune. După primul teren, și runda de aur e secretă.</li>
-        <li>Tastatură: <b>săgețile</b> mută cursorul, <b>Enter</b> sau <b>Spațiu</b> apucă și lasă, <b>Esc</b> renunță, <b>Tab</b> sare la următorul număr.</li>
+      <ol class="steps">
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" fill="none" stroke="#efead9" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="900" fill="#f2b707" font-family="system-ui,sans-serif">12</text><circle cx="35" cy="37" r="7" fill="#efead9" opacity=".9"/></svg></span>
+          <span><b>Ține apăsat</b> un număr.</span>
+        </li>
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="30" height="24" fill="none" stroke="#efead9" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M22 22l17 17M39 29v10H29" fill="none" stroke="#f2b707" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><b>Trage</b> un dreptunghi.</span>
+        </li>
+        <li>
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" fill="#3dbb6a"/><rect x="9" y="12" width="30" height="24" fill="none" stroke="#efead9" stroke-width="2.4"/><path d="M16 24l6 6 11-12" fill="none" stroke="#171511" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><b>Verde?</b> Ridică degetul.</span>
+        </li>
+      </ol>
+      <p class="hint">Dungi roșii = prea mare, sau alt număr e prins înăuntru.</p>
+
+      <h3>Semne</h3>
+      <ul class="signs">
+        <li><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" fill="#efead9"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#efead9" stroke-width="2.6"/></svg></span><span><b>Lacăt:</b> nu are loc încă. Curăță întâi alt număr.</span></li>
+        <li><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="#f2b707"/></svg></span><span><b>Stea:</b> număr secret. Vezi <b>4 × 6 = ?</b>, aria apare abia la final.</span></li>
+        <li><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#f2b707" stroke-width="3.4"/><circle cx="12" cy="12" r="3" fill="#f2b707"/></svg></span><span><b>Runda de aur:</b> un număr revine. Fă-l altfel: <b>3 × 4 → 2 × 6</b>.</span></li>
       </ul>
 
-      <h3>Ce se învață</h3>
-      <ul>
-        <li>Înmulțirea ca <b>arie</b>: rânduri × coloane = pătrate acoperite. Răspunsul se vede și se numără, nu trebuie ținut minte.</li>
-        <li><b>Perechile de factori</b>, descoperite, nu explicate — 12 se poate construi ca 2×6 sau 3×4. Runda de aur cere exact asta, iar la final apar toate formele care mai încăpeau (și, pentru numerele care încap într-un singur fel, forma de pe un teren mai lat).</li>
-        <li>Pe fiecare teren se ascund două produse mai mari decât jumătate din suprafață, așa că numerele mari apar la fel de des ca cele ușoare.</li>
-        <li><b>Numerele secrete se adaptează</b>: primul teren nu are niciunul; fiecare teren ghicit fără greșeală mai adaugă unul (până la toate cinci; apoi <b>nivelul de meșter</b>, „M★”, în care dispar și punctele de numărat, așa că doar înmulțirea mai ajută), iar după un teren fără niciun secret ghicit nivelul rămâne același, doar că secretele sunt numerele cele mai mici — nimic câștigat nu se pierde. Primele secrete sunt numerele mici; de la trei în sus sunt cele cu mai multe forme posibile. Când merge bine, jocul propune un teren mai lat, cu numere mai mari. Copilul alege mereu.</li>
-        <li>Jocul ține minte <b>doar pe acest dispozitiv</b> lățimea și câte numere secrete erau. Pe ecranul de start se poate alege oricând alt număr (0 = tot verde, pentru un frate mai mic).</li>
-        <li>Un dreptunghi curățat dispare și eliberează pătratele, deci <b>ordinea contează</b> pentru numerele cu lacăt: întâi cele libere, apoi cele prinse.</li>
+      <h3>Pentru părinți</h3>
+      <ul class="parents">
+        <li>Înmulțirea ca <b>arie</b>: rânduri × coloane = pătrate.</li>
+        <li>Fiecare teren ghicit din prima adaugă un <b>număr secret</b>. Nimic câștigat nu se pierde. Pe nivelul <b>0</b> totul e verde.</li>
+        <li>Verdele dispare treptat la numerele pe care copilul le stăpânește deja.</li>
+        <li>Tastatură: săgeți, <b>Enter</b>, <b>Esc</b>, <b>Tab</b>. Doar lățimea și nivelul rămân salvate, pe acest dispozitiv.</li>
       </ul>
 
       <div class="switchRow">

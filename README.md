@@ -5,7 +5,8 @@ homepage. Romanian interface throughout. No build step, no dependencies, no netw
 at runtime.
 
 ```
-index.html                 game picker (homepage)
+index.html                 game picker (homepage): two cut-paper plates, one screen, no scroll
+art/                       picker key art (rex.jpg, teren.jpg) and the Grandstander display font
 pasii-lui-rex/index.html   Pașii lui Rex — times tables to 10 × 10
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
 ```

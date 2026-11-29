@@ -3,338 +3,215 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#14120f" />
-<meta name="description" content="Două jocuri de browser în care înmulțirea e chiar mecanica jocului, nu un test îmbrăcat în desene." />
+<meta name="theme-color" content="#ece2cc" />
+<meta name="description" content="Două jocuri de înmulțire pentru copii: mergi cu Rex din n în n, sau vopsește numărul ca dreptunghi." />
 <meta property="og:title" content="Înmulțiri — două jocuri" />
-<meta property="og:description" content="Vopsește numărul ca dreptunghi, sau mergi cu Rex pe poteca de o sută de pietre." />
+<meta property="og:description" content="Mergi cu Rex din n în n, sau vopsește numărul ca dreptunghi." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314120f'/%3E%3Crect x='6' y='9' width='12' height='9' fill='%233dbb6a'/%3E%3Crect x='6' y='9' width='12' height='9' fill='none' stroke='%23f4ecd9' stroke-width='1.6'/%3E%3Crect x='20' y='9' width='6' height='14' fill='none' stroke='%23f2b707' stroke-width='1.6' stroke-dasharray='2.5 2'/%3E%3C/svg%3E" />
+<meta property="og:image" content="art/rex.jpg" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241d15'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23f2b707' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preload" href="art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
 <title>Înmulțiri — alege jocul</title>
 
+<!--
+  WORLD: Picture-book collage. Each game is a plate cut and torn from painted
+  paper, glued a little crooked onto a warm sheet; titles are torn paper strips
+  stuck over the art. Hard paper edges, real paper shadows, no gloss, no glow.
+  PHONE: the whole page is one screen — header plus two plates sharing the
+  height. No scroll at any size.
+-->
+
 <style>
+  @font-face{
+    font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
+    src:url(art/grandstander-latin.woff2) format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face{
+    font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
+    src:url(art/grandstander-latin-ext.woff2) format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+
   :root{
-    --ink:#14120f;
-    --ink-2:#1d1a15;
-    --paper:#f4ecd9;
-    --paper-dim:#a99f8a;
-    --line:rgba(244,236,217,.16);
-    --yellow:#f2b707;
+    --sheet:#ece2cc;
+    --strip:#f8f1e0;
+    --ink:#241d15;
+    --ink-soft:#5d5140;
     --lime:#9ed24f;
-    --display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
-    --ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --yellow:#f2b707;
+    --display:"Grandstander", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+    --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .26  0 0 0 0 .18  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --torn:polygon(0% 9%,5% 2%,12% 7%,20% 0%,29% 6%,38% 1%,49% 7%,58% 0%,69% 5%,79% 0%,88% 6%,95% 1%,100% 8%,99% 52%,100% 93%,93% 100%,84% 94%,74% 100%,63% 95%,52% 100%,41% 94%,31% 99%,21% 94%,11% 100%,4% 95%,0% 99%,1% 50%);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
-  html{ -webkit-text-size-adjust:100% }
+  html,body{ margin:0; height:100% }
   body{
-    margin:0; min-height:100dvh;
-    background:
-      radial-gradient(120% 80% at 50% -10%, #262119 0%, rgba(38,33,25,0) 60%),
-      var(--ink);
-    color:var(--paper); font-family:var(--ui);
-    padding:
-      calc(env(safe-area-inset-top,0px) + 30px)
-      max(env(safe-area-inset-right,0px), 18px)
-      calc(env(safe-area-inset-bottom,0px) + 36px)
-      max(env(safe-area-inset-left,0px), 18px);
-  }
-  .wrap{ max-width:900px; margin:0 auto }
-
-  header{ margin-bottom:26px }
-  .eyebrow{
-    margin:0 0 10px; font-size:11px; font-weight:800; letter-spacing:.2em;
-    text-transform:uppercase; color:var(--paper-dim);
-    display:flex; align-items:center; gap:10px;
-  }
-  .eyebrow::after{ content:""; flex:1; height:1px; background:var(--line) }
-  h1{
-    margin:0 0 10px; font-family:var(--display); font-weight:700;
-    font-size:clamp(38px,11vw,62px); line-height:.98; letter-spacing:-.02em;
-  }
-  .lede{ margin:0; max-width:44ch; font-size:16px; line-height:1.55; color:#c9c0aa }
-
-  .grid{ display:grid; gap:18px; margin:30px 0 0 }
-  @media (min-width:760px){ .grid{ grid-template-columns:1fr 1fr; gap:20px } }
-
-  .card{
+    height:100dvh; overflow:hidden;
     display:flex; flex-direction:column;
-    background:var(--ink-2); color:inherit; text-decoration:none;
-    border:1px solid var(--line); border-radius:20px; overflow:hidden;
-    transition:transform .16s cubic-bezier(.2,.7,.3,1), border-color .16s ease, box-shadow .16s ease;
-    box-shadow:0 12px 30px rgba(0,0,0,.35);
+    background:var(--sheet); color:var(--ink); font-family:var(--ui);
+    padding:
+      calc(env(safe-area-inset-top,0px) + 10px)
+      max(env(safe-area-inset-right,0px), 14px)
+      calc(env(safe-area-inset-bottom,0px) + 14px)
+      max(env(safe-area-inset-left,0px), 14px);
+    position:relative; isolation:isolate;
   }
-  .card:hover{ transform:translateY(-3px); border-color:rgba(244,236,217,.4); box-shadow:0 20px 44px rgba(0,0,0,.5) }
-  .card:active{ transform:translateY(0) }
-  .card:focus-visible{ outline:3px solid var(--yellow); outline-offset:3px }
-  .card canvas{ display:block; width:100%; height:auto; aspect-ratio:16/9; background:#000 }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:5; pointer-events:none;
+    background-image:var(--grain); mix-blend-mode:multiply; opacity:.45;
+  }
 
-  .body{ padding:20px 20px 22px; display:flex; flex-direction:column; flex:1; gap:11px }
-  .card h2{
-    margin:0; font-family:var(--display); font-weight:700;
-    font-size:clamp(24px,6vw,30px); line-height:1.05; letter-spacing:-.01em;
+  /* ---- masthead ---------------------------------------------------- */
+  header{
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:2px 4px 10px;
   }
-  .card .kicker{
-    margin:0; font-size:11px; font-weight:800; letter-spacing:.15em; text-transform:uppercase;
+  h1{
+    margin:0; font-family:var(--display); font-weight:900;
+    font-size:clamp(34px, 9vw, 64px); line-height:1; letter-spacing:-.01em;
   }
-  .card p{ margin:0; font-size:14.5px; line-height:1.55; color:#c1b8a3 }
-  .tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px }
-  .tag{
-    font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-    padding:6px 9px; border-radius:999px;
-    border:1px solid var(--line); color:#a49a85;
+  h1{ display:flex; align-items:center; gap:.14em }
+  h1 svg{ width:.62em; height:.62em; flex:none; transform:rotate(-7deg) translateY(.04em); overflow:visible }
+  .about{
+    margin:0; text-align:right;
+    font-size:clamp(13px, 1.3vw, 17px); line-height:1.35; font-weight:700; color:var(--ink-soft);
   }
+  .about span{ display:block }
+
+  /* ---- the two plates ---------------------------------------------- */
+  main{
+    flex:1; min-height:0;
+    display:grid; grid-template-rows:1fr 1fr; gap:14px;
+  }
+  @media (min-aspect-ratio:1/1){ main{ grid-template-rows:none; grid-template-columns:1fr 1fr; gap:clamp(16px,2.4vw,36px) } }
+
+  .plate{
+    --tilt:-.7deg;
+    position:relative; display:block; min-height:0; overflow:hidden;
+    container-type:size;
+    color:inherit; text-decoration:none;
+    background:#1b1610;
+    border-radius:3px;
+    transform:rotate(var(--tilt));
+    box-shadow:2px 5px 0 rgba(36,29,21,.16), 4px 14px 28px rgba(36,29,21,.28);
+    transition:transform .5s var(--ease), box-shadow .5s var(--ease);
+    animation:lay-down .9s var(--ease) both;
+  }
+  .plate.teren{ --tilt:.8deg; animation-delay:.09s }
+  @keyframes lay-down{
+    from{ opacity:0; transform:translateY(-14px) rotate(calc(var(--tilt) * -3)) scale(1.03) }
+    to{ opacity:1; transform:rotate(var(--tilt)) }
+  }
+  .plate:hover{
+    transform:rotate(0deg) translateY(-3px);
+    box-shadow:3px 8px 0 rgba(36,29,21,.14), 6px 22px 40px rgba(36,29,21,.32);
+  }
+  .plate:active{ transform:rotate(0deg) translateY(1px) scale(.995) }
+  .plate:focus-visible{ outline:4px solid var(--ink); outline-offset:5px }
+
+  .plate img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; display:block;
+    transition:transform 1.4s var(--ease);
+  }
+  .plate.rex img{ object-position:50% 47% }
+  .plate.teren img{ object-position:50% 46% }
+  .plate:hover img{ transform:scale(1.035) }
+
+  /* calm ground under the type */
+  .plate::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(to top, rgba(20,15,9,.78) 0%, rgba(20,15,9,.35) 34%, rgba(20,15,9,0) 58%);
+  }
+
+  .billing{
+    position:absolute; z-index:1; left:0; right:0; bottom:0;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+    padding:clamp(14px,2.6vw,34px);
+  }
+  .words{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:9px }
+
+  /* torn paper strip glued over the art */
+  .strip{ filter:drop-shadow(3px 4px 0 rgba(10,8,5,.45)); transform:rotate(-1.6deg); transform-origin:left bottom }
+  .teren .strip{ transform:rotate(1.2deg) }
+  .strip span{
+    display:block; clip-path:var(--torn);
+    background:var(--strip); color:var(--ink);
+    padding:.26em .5em .22em .42em;
+    font-family:var(--display); font-weight:900;
+    font-size:clamp(24px, min(8.2cqi, 15cqb), 72px); line-height:.98; letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .hook{
+    margin:0; padding-left:4px; max-width:28ch;
+    font-size:clamp(15px, min(4.4cqi, 6.5cqb), 23px); line-height:1.3; font-weight:700;
+    color:#fbf4e4; text-shadow:0 1px 2px rgba(0,0,0,.6);
+    text-wrap:balance;
+  }
+
+  /* cut-paper go disc */
   .go{
-    display:inline-flex; align-items:center; gap:8px; margin-top:6px;
-    font-size:15px; font-weight:800; letter-spacing:.02em;
+    flex:none; display:grid; place-items:center;
+    width:clamp(54px, min(15cqi, 24cqb), 100px); aspect-ratio:1; border-radius:50%;
+    background:var(--accent); color:var(--ink);
+    box-shadow:3px 4px 0 var(--strip), 5px 8px 14px rgba(0,0,0,.35);
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease);
   }
-  .go::after{ content:"→"; transition:transform .16s ease }
-  .card:hover .go::after{ transform:translateX(4px) }
+  .go svg{ width:42%; height:42%; margin-left:9%; fill:currentColor }
+  .plate:hover .go{ transform:scale(1.07) rotate(-6deg) }
+  .rex{ --accent:var(--lime) }
+  .teren{ --accent:var(--yellow) }
 
-  .c1 .kicker, .c1 .go{ color:var(--yellow) }
-  .c2 .kicker, .c2 .go{ color:var(--lime) }
-
-  footer{
-    margin-top:34px; padding-top:18px; border-top:1px solid var(--line);
-    font-size:12.5px; line-height:1.6; color:#8b8271;
+  /* ---- short or cramped screens ------------------------------------ */
+  @media (max-aspect-ratio:1/1) and (max-height:700px){
+    .hook{ display:none }
+    main{ gap:12px }
   }
-  footer b{ color:var(--paper-dim); font-weight:700 }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){
+    body{ padding-top:calc(env(safe-area-inset-top,0px) + 6px); padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px) }
+    header{ padding-bottom:6px }
+    h1{ font-size:30px }
+  }
+  @media (max-width:340px){ .about{ display:none } }
 
   @media (prefers-reduced-motion:reduce){
-    *{ transition-duration:.01ms !important }
+    *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <p class="eyebrow">Două jocuri de browser</p>
-    <h1>Înmulțiri</h1>
-    <p class="lede">Nu sunt teste îmbrăcate în desene. În amândouă, înmulțirea <em>este</em> mecanica: numărul devine o formă pe care o desenezi sau un drum pe care îl mergi.</p>
-  </header>
+<header>
+  <h1>Înmulțiri<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke-linecap="round" stroke-width="5"><path d="M5 5l11 11M16 5L5 16" stroke="#241d15" transform="translate(1.3 1.5)"/><path d="M5 5l11 11M16 5L5 16" stroke="#f2b707"/></g></svg></h1>
+  <p class="about"><span>Pentru 6–11 ani</span><span>Fără reclame</span></p>
+</header>
 
-  <div class="grid">
-
-    <a class="card c2" href="pasii-lui-rex/">
-      <canvas id="pvRex" width="640" height="360" aria-hidden="true"></canvas>
-      <div class="body">
-        <p class="kicker">Tabla până la 10 × 10</p>
-        <h2>Pașii lui Rex</h2>
-        <p>Trage-l pe Rex din 8 în 8 pe o sută de pietre: 8, 16, 24… Ridică degetul unde crezi că e oul ascuns. Dacă sapă fix acolo, iese un pui.</p>
-        <div class="tags">
-          <span class="tag">produs</span>
-          <span class="tag">factor lipsă</span>
-          <span class="tag">din n în n</span>
-          <span class="tag">5 sau 10 ouă</span>
-        </div>
-        <span class="go">Pornește expediția</span>
+<main>
+  <a class="plate rex" href="pasii-lui-rex/" aria-label="Pașii lui Rex: tabla înmulțirii până la 10 × 10. Joacă.">
+    <img src="art/rex.jpg" alt="" width="864" height="1296" decoding="async" fetchpriority="high" />
+    <div class="billing">
+      <div class="words">
+        <div class="strip"><span>Pașii lui Rex</span></div>
+        <p class="hook">Sari din 8 în 8 și găsește oul ascuns.</p>
       </div>
-    </a>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
+    </div>
+  </a>
 
-    <a class="card c1" href="teren-de-creta/">
-      <canvas id="pvTeren" width="640" height="360" aria-hidden="true"></canvas>
-      <div class="body">
-        <p class="kicker">Înmulțirea ca arie</p>
-        <h2>Terenul de Cretă</h2>
-        <p>Un număr vopsit pe asfalt. Ții degetul pe el, tragi un dreptunghi și potrivești pătratele: 12 nu mai e un rezultat de ținut minte, ci o formă care poate fi 2×6 sau 3×4.</p>
-        <div class="tags">
-          <span class="tag">arie</span>
-          <span class="tag">perechi de factori</span>
-          <span class="tag">planificare</span>
-          <span class="tag">5 numere</span>
-        </div>
-        <span class="go">Trasează terenul</span>
+  <a class="plate teren" href="teren-de-creta/" aria-label="Terenul de Cretă: înmulțirea ca arie. Joacă.">
+    <img src="art/teren.jpg" alt="" width="864" height="1296" decoding="async" />
+    <div class="billing">
+      <div class="words">
+        <div class="strip"><span>Terenul de Cretă</span></div>
+        <p class="hook">Trage un dreptunghi: 12 e 3 × 4.</p>
       </div>
-    </a>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
+    </div>
+  </a>
+</main>
 
-  </div>
-
-  <footer>
-    <b>Fără conturi, fără reclame, fără urmărire.</b> Tot ce se vede e desenat de cod și tot ce se aude e sintetizat în browser — nu se descarcă nimic de nicăieri, așa că amândouă merg și fără internet după prima deschidere. Potrivite cam de la 6 la 11 ani, pe telefon sau pe laptop.
-  </footer>
-
-</div>
-
-<script>
-(() => {
-"use strict";
-const TAU = Math.PI*2;
-function mulberry32(a){
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a>>>15, 1 | a);
-    t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t;
-    return ((t ^ t>>>14) >>> 0) / 4294967296;
-  };
-}
-function rr(g,x,y,w,h,r){
-  r = Math.min(r, w/2, h/2);
-  g.beginPath();
-  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
-  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
-  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
-}
-function speckle(g,w,h,seed,n,light){
-  const r = mulberry32(seed);
-  for(let i=0;i<n;i++){
-    g.fillStyle = r()<0.5 ? 'rgba(255,232,196,'+(light||0.05)+')' : 'rgba(0,0,0,.12)';
-    g.beginPath(); g.arc(r()*w, r()*h, 0.5+r()*1.8, 0, TAU); g.fill();
-  }
-}
-
-/* ---- a small Rex, same anatomy as the game ------------------------- */
-function dino(g,x,y,s){
-  g.save(); g.translate(x,y);
-  g.fillStyle='rgba(0,0,0,.4)';
-  g.beginPath(); g.ellipse(0,0,s*0.46,s*0.11,0,0,TAU); g.fill();
-  g.fillStyle='#3f7a2d';
-  g.beginPath();
-  g.moveTo(-s*0.20,-s*0.44); g.quadraticCurveTo(-s*0.72,-s*0.52,-s*0.86,-s*0.18);
-  g.quadraticCurveTo(-s*0.62,-s*0.30,-s*0.18,-s*0.26); g.closePath(); g.fill();
-  rr(g,-s*0.30,-s*0.30,s*0.24,s*0.30,s*0.07); g.fill();
-  const bg = g.createLinearGradient(-s*0.4,-s*0.95,s*0.4,-s*0.1);
-  bg.addColorStop(0,'#98da6a'); bg.addColorStop(0.55,'#7cc356'); bg.addColorStop(1,'#3f7a2d');
-  g.fillStyle=bg;
-  g.beginPath(); g.ellipse(0,-s*0.46,s*0.40,s*0.40,0,0,TAU); g.fill();
-  g.fillStyle='#e6e0a4';
-  g.beginPath(); g.ellipse(s*0.07,-s*0.34,s*0.26,s*0.24,0,0,TAU); g.fill();
-  g.fillStyle='#f0a83e';
-  for(let i=0;i<3;i++){
-    const px=-s*(0.30-i*0.17), py=-s*(0.72+(i===1?0.07:0));
-    g.beginPath(); g.moveTo(px-s*0.055,py+s*0.05); g.lineTo(px,py-s*0.09); g.lineTo(px+s*0.055,py+s*0.05); g.closePath(); g.fill();
-  }
-  g.fillStyle='#7cc356'; rr(g,s*0.06,-s*0.30,s*0.24,s*0.30,s*0.07); g.fill();
-  const hx=s*0.30, hy=-s*0.90;
-  g.fillStyle=bg;
-  g.beginPath(); g.ellipse(hx,hy,s*0.34,s*0.30,-0.12,0,TAU); g.fill();
-  g.beginPath(); g.ellipse(hx+s*0.24,hy+s*0.06,s*0.19,s*0.16,0.05,0,TAU); g.fill();
-  g.fillStyle='#fffaf0';
-  g.beginPath(); g.ellipse(hx+s*0.10,hy-s*0.04,s*0.10,s*0.10,0,0,TAU); g.fill();
-  g.fillStyle='#1e2a16';
-  g.beginPath(); g.arc(hx+s*0.13,hy-s*0.03,s*0.055,0,TAU); g.fill();
-  g.fillStyle='rgba(255,255,255,.95)';
-  g.beginPath(); g.arc(hx+s*0.15,hy-s*0.07,s*0.022,0,TAU); g.fill();
-  g.strokeStyle='rgba(255,238,190,.5)'; g.lineWidth=s*0.028;
-  g.beginPath(); g.ellipse(0,-s*0.46,s*0.40,s*0.40,0,Math.PI*1.08,Math.PI*1.72); g.stroke();
-  g.restore();
-}
-
-/* ---- preview 1: the stone path ------------------------------------- */
-(() => {
-  const c = document.getElementById('pvRex'), g = c.getContext('2d');
-  const W = c.width, H = c.height, hz = H*0.40;
-  const sky = g.createLinearGradient(0,0,0,hz);
-  sky.addColorStop(0,'#1d3b46'); sky.addColorStop(0.45,'#4d7274');
-  sky.addColorStop(0.8,'#c98a55'); sky.addColorStop(1,'#f4bd76');
-  g.fillStyle=sky; g.fillRect(0,0,W,hz);
-  const halo = g.createRadialGradient(W*0.76,hz*0.82,0,W*0.76,hz*0.82,W*0.5);
-  halo.addColorStop(0,'rgba(255,214,150,.6)'); halo.addColorStop(1,'rgba(255,180,110,0)');
-  g.fillStyle=halo; g.fillRect(0,0,W,hz);
-  g.fillStyle='rgba(255,236,197,.92)';
-  g.beginPath(); g.arc(W*0.76,hz*0.82,26,0,TAU); g.fill();
-
-  g.fillStyle='#2b4b50';
-  g.beginPath(); g.moveTo(W*0.02,hz); g.lineTo(W*0.20,hz-92); g.lineTo(W*0.30,hz-90); g.lineTo(W*0.46,hz); g.closePath(); g.fill();
-  const pr = mulberry32(9);
-  for(let i=0;i<7;i++){ const t=i/7;
-    g.fillStyle='rgba(226,214,198,'+(0.16*(1-t)+0.03).toFixed(3)+')';
-    g.beginPath(); g.arc(W*0.26+Math.sin(i*1.4)*26*t*2, hz-92-t*70, 12+t*24, 0, TAU); g.fill();
-  }
-  g.fillStyle='#163334';
-  g.beginPath(); g.moveTo(0,hz); g.lineTo(0,hz-16);
-  for(let x=0;x<=W;x+=40) g.lineTo(x, hz-16+Math.sin(x*0.02)*9);
-  g.lineTo(W,hz); g.closePath(); g.fill();
-
-  const soil = g.createLinearGradient(0,hz,0,H);
-  soil.addColorStop(0,'#4a3423'); soil.addColorStop(0.3,'#3d2b1d'); soil.addColorStop(1,'#241a11');
-  g.fillStyle=soil; g.fillRect(0,hz,W,H-hz);
-  g.fillStyle='rgba(255,196,128,.10)'; g.fillRect(0,hz,W,5);
-  speckle(g,W,H,777,220,0.055);
-
-  const cell = 62, y0 = hz + 56;
-  const litMap = {1:8, 3:16, 5:24};
-  for(let i=0;i<8;i++){
-    const x = 42 + i*cell*1.02, s = cell*0.84;
-    const n = litMap[i], lit = n !== undefined;
-    g.fillStyle='rgba(0,0,0,.42)';
-    g.beginPath(); g.ellipse(x, y0+s*0.40, s*0.47, s*0.17,0,0,TAU); g.fill();
-    const sg = g.createLinearGradient(x-s/2,y0-s/2,x+s/2,y0+s/2);
-    sg.addColorStop(0,'#e7dabc'); sg.addColorStop(0.52,'#c3b092'); sg.addColorStop(1,'#7d6c52');
-    g.fillStyle=sg; rr(g,x-s/2,y0-s/2,s,s,s*0.26); g.fill();
-    g.strokeStyle='rgba(255,248,228,.5)'; g.lineWidth=s*0.05;
-    g.beginPath(); g.moveTo(x-s*0.4,y0-s*0.46); g.lineTo(x+s*0.44,y0-s*0.46); g.stroke();
-    if(lit){
-      g.fillStyle='rgba(255,210,74,.42)'; rr(g,x-s/2,y0-s/2,s,s,s*0.26); g.fill();
-      g.strokeStyle='rgba(255,214,80,.95)'; g.lineWidth=s*0.07;
-      rr(g,x-s/2,y0-s/2,s,s,s*0.26); g.stroke();
-      g.font='900 '+Math.round(s*0.44)+'px ui-sans-serif, system-ui, sans-serif';
-      g.textAlign='center'; g.textBaseline='middle';
-      g.fillStyle='rgba(52,36,18,.55)'; g.fillText(String(n),x,y0-2);
-      g.fillStyle='#4a3418'; g.fillText(String(n),x,y0+1);
-    }
-  }
-  g.save();
-  g.font='800 24px ui-sans-serif, system-ui, sans-serif';
-  g.textAlign='left'; g.textBaseline='middle';
-  g.fillStyle='rgba(242,163,60,.96)';
-  rr(g, 30, 30, 150, 44, 22); g.fill();
-  g.fillStyle='#3a2408'; g.textAlign='center';
-  g.fillText('4 × 8 = ?', 105, 53);
-  g.restore();
-  dino(g, 42+7*cell*1.02, y0+cell*0.30, cell*1.15);
-})();
-
-/* ---- preview 2: the chalk court ------------------------------------ */
-(() => {
-  const c = document.getElementById('pvTeren'), g = c.getContext('2d');
-  const W = c.width, H = c.height;
-  g.fillStyle='#1e1c18'; g.fillRect(0,0,W,H);
-  speckle(g,W,H,4242,900,0.045);
-
-  g.strokeStyle='rgba(239,234,217,.10)'; g.lineWidth=6;
-  g.beginPath(); g.arc(W*0.86,H*0.18,120,0,TAU); g.stroke();
-  g.beginPath(); g.moveTo(0,H*0.9); g.lineTo(W,H*0.86); g.stroke();
-
-  const cw = 58, ch = 58, cols = 7, rows = 5;
-  const gx = (W - cols*cw)/2, gy = (H - rows*ch)/2 + 4;
-  g.strokeStyle='rgba(239,234,217,.72)'; g.lineWidth=3;
-  g.strokeRect(gx,gy,cols*cw,rows*ch);
-  g.lineWidth=1.2; g.strokeStyle='rgba(239,234,217,.30)';
-  for(let i=1;i<cols;i++){ g.beginPath(); g.moveTo(gx+i*cw,gy); g.lineTo(gx+i*cw,gy+rows*ch); g.stroke(); }
-  for(let j=1;j<rows;j++){ g.beginPath(); g.moveTo(gx,gy+j*ch); g.lineTo(gx+cols*cw,gy+j*ch); g.stroke(); }
-
-  /* the solved rectangle: 3 x 4 = 12 */
-  g.fillStyle='rgba(61,187,106,.80)';
-  g.fillRect(gx+cw*1, gy+ch*1, cw*4, ch*3);
-  g.strokeStyle='#efead9'; g.lineWidth=4;
-  g.strokeRect(gx+cw*1+3, gy+ch*1+3, cw*4-6, ch*3-6);
-  g.strokeStyle='rgba(239,234,217,.5)'; g.lineWidth=1.6;
-  g.strokeRect(gx+cw*1+10, gy+ch*1+10, cw*4-20, ch*3-20);
-
-  g.font='900 42px ui-sans-serif, system-ui, sans-serif';
-  g.textAlign='center'; g.textBaseline='middle';
-  g.fillStyle='#171511'; g.fillText('12', gx+cw*3+2, gy+ch*2.5+3);
-  g.fillStyle='#efead9'; g.fillText('12', gx+cw*3, gy+ch*2.5);
-
-  g.font='900 34px ui-sans-serif, system-ui, sans-serif';
-  g.fillStyle='#f2b707'; g.fillText('35', gx+cw*5.5, gy+ch*0.5);
-  g.fillStyle='#e0518a'; g.fillText('8',  gx+cw*0.5, gy+ch*4.5);
-  g.fillStyle='#2e86c8'; g.fillText('20', gx+cw*6.5, gy+ch*3.5);
-
-  /* dashed drag outline in progress */
-  g.save();
-  g.setLineDash([9,7]); g.strokeStyle='rgba(239,234,217,.55)'; g.lineWidth=2.4;
-  g.strokeRect(gx+cw*5+4, gy+ch*2+4, cw*2-8, ch*2-8);
-  g.restore();
-
-  g.fillStyle='rgba(30,28,24,.72)';
-  rr(g, 24, 20, 214, 46, 4); g.fill();
-  g.strokeStyle='#efead9'; g.lineWidth=2.5; rr(g,24,20,214,46,4); g.stroke();
-  g.font='800 20px ui-sans-serif, system-ui, sans-serif';
-  g.textAlign='left'; g.fillStyle='#efead9';
-  g.fillText('3 × 4  ·  12 pătrate', 40, 44);
-})();
-})();
-</script>
 </body>
 </html>
