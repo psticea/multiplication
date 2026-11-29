@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#ece2cc" />
+<meta name="description" content="Bule de 10: lasă bulele să cadă în borcan. Cele care se ating și fac împreună 10 se sparg." />
+<title>Bule de 10</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241d15'/%3E%3Ccircle cx='12' cy='19' r='7' fill='%23e94f64'/%3E%3Ccircle cx='22' cy='12' r='6' fill='%234fa3e3'/%3E%3C/svg%3E" />
+<link rel="preload" href="../art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    Bule de 10: one verb (aim, then drop). Bubbles that touch and make 10 pop.
+    Files: sim.js (rules) <- art.js (drawing) <- game.js (input, loop, sound, UI).
+  -->
+  <canvas id="stage" tabindex="0" aria-label="Borcanul cu bule. Mută bula cu săgețile sau cu degetul, las-o să cadă cu Spațiu sau ridicând degetul."></canvas>
+
+  <div class="hud">
+    <a class="btn" id="home" href="../" aria-label="Acasă, la alegerea jocului">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.5V20h4.5v-5.5h3V20H18V9.5" /></svg>
+    </a>
+    <div class="right">
+      <button class="btn" id="sound" type="button" aria-pressed="true" aria-label="Sunet pornit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg>
+      </button>
+      <button class="btn" id="info" type="button" aria-haspopup="dialog" aria-label="Pentru părinți">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v6M12 7.6v.2" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <section class="sign" id="end" hidden aria-labelledby="endTitle">
+    <div class="card">
+      <h2 id="endTitle">Gata!</h2>
+      <p class="big" id="endTens"></p>
+      <p id="endLeft"></p>
+      <p class="best" id="endBest"></p>
+      <div class="row">
+        <button class="go" id="again" type="button">Încă o dată</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="parents" aria-labelledby="parentsTitle">
+    <form method="dialog">
+      <h2 id="parentsTitle">Pentru părinți</h2>
+      <p><b>Cum se joacă.</b> Trage cu degetul (sau mouse-ul, sau săgețile) ca să muți bula și ridică degetul (clic, Spațiu) ca s-o lași să cadă. Bulele care se ating și fac împreună <b>10</b> se sparg, iar fiecare 10 devine o bară în eprubetă.</p>
+      <p><b>Ce exersează.</b> Perechile care fac 10 (3 și 7, 6 și 4) și, uneori, trei numere care fac 10 (2 + 3 + 5). Copilul caută de zeci de ori pe rundă numărul care lipsește până la 10, fără nicio întrebare pe ecran.</p>
+      <p><b>Provocarea.</b> Golește borcanul. Bulele unei runde fac împreună exact 160, deci se poate, dar numai dacă nu îngropi numerele mici sub cele mari.</p>
+      <p><b>Ce nu face.</b> Nu predă adunarea de la zero și nu poate ști dacă un copil socotește sau doar încearcă. Nu există pierdere: o bulă rămasă prea mult deasupra liniei doar plutește afară.</p>
+      <p><b>Fără reclame, conturi sau urmărire.</b> Doar recordul și sunetul se țin minte, pe acest dispozitiv.</p>
+      <div class="row">
+        <button class="ghost" id="restart" type="button">Începe din nou</button>
+        <button class="ghost" id="resetBest" type="button">Șterge recordul</button>
+        <button class="go" value="close">Înapoi la joc</button>
+      </div>
+    </form>
+  </dialog>
+
+  <pre id="testOut" hidden></pre>
+
+  <script src="sim.js"></script>
+  <script src="art.js"></script>
+  <script src="test.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,14 +1,15 @@
-# Înmulțiri — two browser games
+# Mate — three browser games
 
-Two self-contained multiplication games for roughly 6–11 year olds, plus a picker
+Three self-contained maths games for roughly 6–11 year olds, plus a picker
 homepage. Romanian interface throughout. No build step, no dependencies, no network
 at runtime.
 
 ```
-index.html                 game picker (homepage): two cut-paper plates, one screen, no scroll
+index.html                 game picker (homepage): three cut-paper plates, one screen, no scroll
 art/                       picker key art (rex.jpg, teren.jpg) and the Grandstander display font
 pasii-lui-rex/index.html   Pașii lui Rex — times tables to 10 × 10
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
+bule-de-10/                Bule de 10 — number bonds to 10 (sim.js, art.js, game.js, test.js)
 ```
 
 Open `index.html` in a browser, or serve the folder. GitHub Pages deploys the repo
@@ -208,6 +209,55 @@ a real phone's GPU.
 
 ---
 
+## Bule de 10
+
+A physics jar in the spirit of *Suika*. Numbered bubbles (1–9, bigger number = bigger
+bubble) hang over a glass jar; the child drags to aim and lifts to drop. **Bubbles that
+touch and together make exactly 10 pop** — a pair (3 + 7) or three in a chain
+(2 + 3 + 5). Every pop shows its sum (`3 + 7 = 10`) and sends one rod of ten to the shelf,
+whose total reads in tens (`90`). If a pop lets another group fall together into a 10,
+that rod is gold (*lanț de aur*).
+
+- **One verb.** Finger, mouse or ←/→ aims; lifting, a click, Space, Enter or ↓ drops. A
+  drop pressed while the next bubble is still appearing is buffered, never lost.
+- **No failure.** A round is 30 bubbles (three shuffled bags of 1–9 plus an extra 5),
+  shown as dots under the jar. A bubble resting above the dashed line (only drawn once the
+  pile gets near it) glows, then floats out after 1.6 s — no ten, nothing else lost.
+- **The goal is an empty jar.** The three starting bubbles make 10 and the bags make
+  150, so every round can end with nothing left (16 tens). The end sign is honest:
+  `13 zeci = 130 · Au rămas 5 bule în borcan`, or *Borcan gol!* when it is empty.
+- **No words needed.** After 3 s without a touch on a fresh round a hand sweeps the
+  bubble left and right. A grown-ups sheet (ⓘ) says what it practises and what it doesn't.
+- **Only the record and the sound setting are stored**, in `localStorage`.
+
+**Code layout.** `sim.js` is the rules and physics (seeded, no DOM, runs under Node);
+`art.js` only draws; `game.js` is input, the fixed-timestep loop, Web Audio and the UI;
+`test.js` holds the bots. `?seed=N` replays a round; `?test=1` runs the bots in the page.
+
+### Bot check (`node bule-de-10/test.js 200 60`)
+
+| Bot | Tens (of 16) | Bubbles left | Empty jar |
+| --- | --- | --- | --- |
+| lazy — always the middle | 12.3 | 6.3 | 2% |
+| random | 11.2 | 8.4 | 1% |
+| exploit — alternate walls | 9.1 | 12.0 | 0% |
+| good — 13-spot look-ahead | 14.8 | 2.0 | 50% |
+
+Tens saturate (the middle of the jar is a fair spot, and pops keep clearing it), so
+careless play still makes most tens; aiming shows in what is left in the jar. Bigger
+bubbles, a narrower jar, pairs-only and more friction were all measured and none widened
+the gap. Gold chains happen about once a round for every bot, so they are a reward, not
+a skill measure.
+
+Verified in Chromium (Playwright) through the UI only: full rounds at 393 × 852,
+360 × 780, 430 × 932 and 852 × 393 at 3× with touch, 1280 × 800 and 1920 × 1080 with the
+mouse, one round keyboard-only with reduced motion; planned, lazy, random and mashed
+play; a tap on the end sign the moment it appears does not restart; forced overflow
+shows the warning; zero console errors. Not verified: real phones, audio output, and a
+child playing it cold.
+
+---
+
 ## Known deviations from the game brief
 
 Expected to be non-empty, per the brief.
@@ -232,6 +282,8 @@ Expected to be non-empty, per the brief.
    Rex being dragged past 63) at 1200 × 630 rather than an authored logo.
 
 ## What was verified, and what was not
+
+Bule de 10 is covered in its own section above.
 
 Pașii lui Rex, verified in Chromium (Playwright) against the served files: full
 expeditions with deliberate misses (fossil, second try, reveal, retry, end-screen

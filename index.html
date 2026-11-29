@@ -4,20 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#ece2cc" />
-<meta name="description" content="Două jocuri de înmulțire pentru copii: mergi cu Rex din n în n, sau vopsește numărul ca dreptunghi." />
-<meta property="og:title" content="Înmulțiri — două jocuri" />
-<meta property="og:description" content="Mergi cu Rex din n în n, sau vopsește numărul ca dreptunghi." />
+<meta name="description" content="Trei jocuri de mate pentru copii: mergi cu Rex din n în n, vopsește numărul ca dreptunghi, sau sparge bulele care fac 10." />
+<meta property="og:title" content="Mate — trei jocuri" />
+<meta property="og:description" content="Mergi cu Rex din n în n, vopsește numărul ca dreptunghi, sau sparge bulele care fac 10." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="art/rex.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241d15'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23f2b707' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preload" href="art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
-<title>Înmulțiri — alege jocul</title>
+<title>Mate — alege jocul</title>
 
 <!--
   WORLD: Picture-book collage. Each game is a plate cut and torn from painted
   paper, glued a little crooked onto a warm sheet; titles are torn paper strips
   stuck over the art. Hard paper edges, real paper shadows, no gloss, no glow.
-  PHONE: the whole page is one screen — header plus two plates sharing the
+  PHONE: the whole page is one screen — header plus three plates sharing the
   height. No scroll at any size.
 -->
 
@@ -81,12 +81,12 @@
   }
   .about span{ display:block }
 
-  /* ---- the two plates ---------------------------------------------- */
+  /* ---- the three plates -------------------------------------------- */
   main{
     flex:1; min-height:0;
-    display:grid; grid-template-rows:1fr 1fr; gap:14px;
+    display:grid; grid-template-rows:1fr 1fr 1fr; gap:14px;
   }
-  @media (min-aspect-ratio:1/1){ main{ grid-template-rows:none; grid-template-columns:1fr 1fr; gap:clamp(16px,2.4vw,36px) } }
+  @media (min-aspect-ratio:1/1){ main{ grid-template-rows:none; grid-template-columns:1fr 1fr 1fr; gap:clamp(16px,2.4vw,36px) } }
 
   .plate{
     --tilt:-.7deg;
@@ -101,6 +101,7 @@
     animation:lay-down .9s var(--ease) both;
   }
   .plate.teren{ --tilt:.8deg; animation-delay:.09s }
+  .plate.bule{ --tilt:-.4deg; animation-delay:.18s; background:#22465a }
   @keyframes lay-down{
     from{ opacity:0; transform:translateY(-14px) rotate(calc(var(--tilt) * -3)) scale(1.03) }
     to{ opacity:1; transform:rotate(var(--tilt)) }
@@ -112,14 +113,14 @@
   .plate:active{ transform:rotate(0deg) translateY(1px) scale(.995) }
   .plate:focus-visible{ outline:4px solid var(--ink); outline-offset:5px }
 
-  .plate img{
+  .plate img, .plate .art{
     position:absolute; inset:0; width:100%; height:100%;
     object-fit:cover; display:block;
     transition:transform 1.4s var(--ease);
   }
   .plate.rex img{ object-position:50% 47% }
   .plate.teren img{ object-position:50% 46% }
-  .plate:hover img{ transform:scale(1.035) }
+  .plate:hover img, .plate:hover .art{ transform:scale(1.035) }
 
   /* calm ground under the type */
   .plate::after{
@@ -164,6 +165,9 @@
   .plate:hover .go{ transform:scale(1.07) rotate(-6deg) }
   .rex{ --accent:var(--lime) }
   .teren{ --accent:var(--yellow) }
+  .bule{ --accent:#55a8e6 }
+  .art .ink{ stroke:#241d15; stroke-width:9 }
+  .art text{ font-family:var(--display); font-weight:900; text-anchor:middle; dominant-baseline:central }
 
   /* ---- short or cramped screens ------------------------------------ */
   @media (max-aspect-ratio:1/1) and (max-height:700px){
@@ -185,7 +189,7 @@
 <body>
 
 <header>
-  <h1>Înmulțiri<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke-linecap="round" stroke-width="5"><path d="M5 5l11 11M16 5L5 16" stroke="#241d15" transform="translate(1.3 1.5)"/><path d="M5 5l11 11M16 5L5 16" stroke="#f2b707"/></g></svg></h1>
+  <h1>Mate<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke-linecap="round" stroke-width="5"><path d="M5 5l11 11M16 5L5 16" stroke="#241d15" transform="translate(1.3 1.5)"/><path d="M5 5l11 11M16 5L5 16" stroke="#f2b707"/></g></svg></h1>
   <p class="about"><span>Pentru 6–11 ani</span><span>Fără reclame</span></p>
 </header>
 
@@ -207,6 +211,43 @@
       <div class="words">
         <div class="strip"><span>Terenul de Cretă</span></div>
         <p class="hook">Trage un dreptunghi: 12 e 3 × 4.</p>
+      </div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
+    </div>
+  </a>
+
+  <a class="plate bule" href="bule-de-10/" aria-label="Bule de 10: bulele care fac împreună 10 se sparg. Joacă.">
+    <!-- cut-paper jar of number bubbles, drawn to match the game; 3 and 7 are popping -->
+    <svg class="art" viewBox="0 0 1000 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1000" height="1100" fill="#22465a" />
+      <path d="M40 -20V1010q0 70 70 70H890q70 0 70-70V-20" fill="#bedee2" fill-opacity=".16" stroke="#f8f1e0" stroke-opacity=".75" stroke-width="12" />
+      <path d="M85 140V900" stroke="#fff" stroke-opacity=".3" stroke-width="16" stroke-linecap="round" />
+      <g transform="translate(150 300)"><circle cx="7.6" cy="11.4" r="95" fill="#000" opacity=".22"/><circle r="95" fill="#239a83"/><circle cx="-9.5" cy="-9.5" r="81.7" fill="#38bfa4"/><ellipse cx="-39.9" cy="-43.7" rx="24.7" ry="11.4" transform="rotate(-43 -39.9 -43.7)" fill="#fff" opacity=".55"/><circle r="95" fill="none" class="ink"/><text y="6.7" font-size="102.6" fill="#241d15">6</text></g>
+      <g transform="translate(850 285)"><circle cx="4.6" cy="7" r="58" fill="#000" opacity=".22"/><circle r="58" fill="#de7840"/><circle cx="-5.8" cy="-5.8" r="49.9" fill="#ff9a5e"/><ellipse cx="-24.4" cy="-26.7" rx="15.1" ry="7" transform="rotate(-43 -24.4 -26.7)" fill="#fff" opacity=".55"/><circle r="58" fill="none" class="ink"/><text y="4.1" font-size="62.6" fill="#241d15">2</text></g>
+      <g transform="translate(280 660)"><circle cx="9.8" cy="14.8" r="123" fill="#000" opacity=".22"/><circle r="123" fill="#4f2a6f"/><circle cx="-12.3" cy="-12.3" r="105.8" fill="#6a3b91"/><ellipse cx="-51.7" cy="-56.6" rx="32" ry="14.8" transform="rotate(-43 -51.7 -56.6)" fill="#fff" opacity=".55"/><circle r="123" fill="none" class="ink"/><text y="8.6" font-size="132.8" fill="#f8f1e0">9</text></g>
+      <g transform="translate(500 660)"><circle cx="3.8" cy="5.8" r="48" fill="#000" opacity=".22"/><circle r="48" fill="#e793a5"/><circle cx="-4.8" cy="-4.8" r="41.3" fill="#ffb8c6"/><ellipse cx="-20.2" cy="-22.1" rx="12.5" ry="5.8" transform="rotate(-43 -20.2 -22.1)" fill="#fff" opacity=".55"/><circle r="48" fill="none" class="ink"/><text y="3.4" font-size="51.8" fill="#241d15">1</text></g>
+      <g transform="translate(700 690)"><circle cx="6.9" cy="10.3" r="86" fill="#000" opacity=".22"/><circle r="86" fill="#3a86c2"/><circle cx="-8.6" cy="-8.6" r="74" fill="#55a8e6"/><ellipse cx="-36.1" cy="-39.6" rx="22.4" ry="10.3" transform="rotate(-43 -36.1 -39.6)" fill="#fff" opacity=".55"/><circle r="86" fill="none" class="ink"/><text y="6" font-size="92.9" fill="#241d15">5</text></g>
+      <g opacity=".35"><!-- bottom row stays quiet under the title -->
+      <g transform="translate(520 940)"><circle cx="9.1" cy="13.7" r="114" fill="#000" opacity=".22"/><circle r="114" fill="#284a8a"/><circle cx="-11.4" cy="-11.4" r="98" fill="#3a62ad"/><ellipse cx="-47.9" cy="-52.4" rx="29.6" ry="13.7" transform="rotate(-43 -47.9 -52.4)" fill="#fff" opacity=".55"/><circle r="114" fill="none" class="ink"/><text y="8" font-size="123.1" fill="#f8f1e0">8</text></g>
+      <g transform="translate(820 930)"><circle cx="6.1" cy="9.1" r="76" fill="#000" opacity=".22"/><circle r="76" fill="#9767c2"/><circle cx="-7.6" cy="-7.6" r="65.4" fill="#bb8ae3"/><ellipse cx="-31.9" cy="-35" rx="19.8" ry="9.1" transform="rotate(-43 -31.9 -35)" fill="#fff" opacity=".55"/><circle r="76" fill="none" class="ink"/><text y="5.3" font-size="82.1" fill="#241d15">4</text></g>
+      <g transform="translate(150 960)"><circle cx="8.4" cy="12.6" r="105" fill="#000" opacity=".22"/><circle r="105" fill="#72a92c"/><circle cx="-10.5" cy="-10.5" r="90.3" fill="#93cc45"/><ellipse cx="-44.1" cy="-48.3" rx="27.3" ry="12.6" transform="rotate(-43 -44.1 -48.3)" fill="#fff" opacity=".55"/><circle r="105" fill="none" class="ink"/><text y="7.4" font-size="113.4" fill="#241d15">7</text></g>
+      </g>
+      <!-- the pair that makes 10, mid-pop -->
+      <g stroke="#f2b707" stroke-width="12" stroke-linecap="round">
+        <path d="M512 230l-14-48M560 240l20-46M600 262l46-26M470 270l-44-22" />
+      </g>
+      <g transform="translate(470 340)"><circle cx="5.4" cy="8" r="67" fill="#000" opacity=".22"/><circle r="67" fill="#be3045"/><circle cx="-6.7" cy="-6.7" r="57.6" fill="#e8495f"/><ellipse cx="-28.1" cy="-30.8" rx="17.4" ry="8" transform="rotate(-43 -28.1 -30.8)" fill="#fff" opacity=".55"/><circle r="67" fill="none" class="ink"/><text y="4.7" font-size="72.4" fill="#f8f1e0">3</text></g>
+      <g transform="translate(640 400)"><circle cx="8.4" cy="12.6" r="105" fill="#000" opacity=".22"/><circle r="105" fill="#72a92c"/><circle cx="-10.5" cy="-10.5" r="90.3" fill="#93cc45"/><ellipse cx="-44.1" cy="-48.3" rx="27.3" ry="12.6" transform="rotate(-43 -44.1 -48.3)" fill="#fff" opacity=".55"/><circle r="105" fill="none" class="ink"/><text y="7.4" font-size="113.4" fill="#241d15">7</text></g>
+      <g fill="#f2b707"><rect x="760" y="250" width="22" height="14" transform="rotate(30 771 257)"/><rect x="420" y="215" width="18" height="12" transform="rotate(-25 429 221)"/><rect x="700" y="210" width="16" height="11" transform="rotate(12 708 215)"/></g>
+      <g transform="translate(330 478) rotate(-4)">
+        <rect x="-150" y="-44" width="300" height="88" rx="10" fill="#f8f1e0" class="ink" style="stroke-width:6" />
+        <text y="4" font-size="62" fill="#241d15">3 + 7 = 10</text>
+      </g>
+    </svg>
+    <div class="billing">
+      <div class="words">
+        <div class="strip"><span>Bule de 10</span></div>
+        <p class="hook">Bulele care fac împreună 10 se sparg.</p>
       </div>
       <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
     </div>
