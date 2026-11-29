@@ -1,0 +1,122 @@
+@font-face{
+  font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
+  src:url(../art/grandstander-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
+  src:url(../art/grandstander-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+:root{
+  --navy:#1b2340;
+  --strip:#f8f1e0;
+  --ink:#241d15;
+  --ink-soft:#5d5140;
+  --gold:#f2b707;
+  --coral:#ef7d5f;
+  --sky:#5aa9e6;
+  --display:"Grandstander", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+html,body{ margin:0; height:100%; overflow:hidden; overscroll-behavior:none }
+body{
+  background:var(--navy); color:var(--ink); font-family:var(--ui);
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+
+#stage{
+  position:fixed; inset:0; width:100%; height:100%; display:block;
+  touch-action:none; outline:none; cursor:grab;
+}
+#stage.dragging{ cursor:grabbing }
+#stage:focus{ outline:none }
+
+/* ---- top buttons ------------------------------------------------------ */
+.hud{
+  position:fixed; left:0; right:0; top:0; z-index:2; pointer-events:none;
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(env(safe-area-inset-right,0px),10px) 0 max(env(safe-area-inset-left,0px),10px);
+}
+.hud .right{ display:flex; gap:8px }
+.btn{
+  pointer-events:auto;
+  width:46px; height:46px; display:grid; place-items:center;
+  border:0; border-radius:50%; padding:0; cursor:pointer;
+  background:var(--strip); color:var(--ink);
+  box-shadow:2px 3px 0 rgba(0,0,0,.35);
+  transition:transform .2s var(--ease);
+}
+.btn:active{ transform:translateY(1px) scale(.96) }
+.btn:focus-visible{ outline:3px solid var(--gold); outline-offset:3px }
+.btn svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+.btn .spk{ fill:currentColor }
+#sound .mute{ display:none }
+#sound[aria-pressed="false"] .wave{ display:none }
+#sound[aria-pressed="false"] .mute{ display:inline }
+
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+
+/* ---- end sign --------------------------------------------------------- */
+.sign{
+  position:fixed; inset:0; z-index:3; display:grid; place-items:center;
+  padding:20px; background:rgba(12,14,28,.42);
+  animation:fade .4s var(--ease) both;
+}
+.sign[hidden]{ display:none }
+.card{
+  width:min(370px, 100%);
+  background:var(--strip); border-radius:4px; padding:22px 22px 20px;
+  text-align:center; transform:rotate(-1deg);
+  box-shadow:3px 5px 0 rgba(0,0,0,.3), 6px 18px 34px rgba(0,0,0,.4);
+  animation:drop-in .6s var(--ease) both;
+}
+.card h2{ margin:0 0 4px; font-family:var(--display); font-weight:900; font-size:40px; line-height:1 }
+.card.win h2{ text-shadow:2px 2px 0 var(--gold) }
+.card p{ margin:6px 0; font-size:17px; font-weight:700; line-height:1.35; color:var(--ink-soft) }
+.card .stars{ margin:8px 0 2px; display:flex; justify-content:center; gap:4px }
+.card .stars svg{ width:34px; height:34px }
+.card .big{ font-family:var(--display); font-weight:900; font-size:24px; color:var(--ink) }
+.card .eq{ font-family:var(--display); font-weight:800; font-size:20px; color:var(--ink) }
+.card .eq:empty, .card .next:empty{ display:none }
+.card .best{ font-size:15px }
+.card .next{ font-size:15px; color:var(--ink) }
+.row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px }
+.go, .ghost, .chip{
+  min-height:48px; padding:0 22px; border-radius:24px; border:0; cursor:pointer;
+  font-family:var(--display); font-weight:900; font-size:20px; color:var(--ink);
+}
+.go{ background:var(--gold); box-shadow:2px 3px 0 var(--ink) }
+.ghost{ background:transparent; box-shadow:inset 0 0 0 2px var(--ink-soft); font-size:16px }
+.go:focus-visible, .ghost:focus-visible, .chip:focus-visible{ outline:3px solid var(--ink); outline-offset:3px }
+.go:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--ink) }
+.go[disabled]{ opacity:.55 }
+
+@keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes drop-in{ from{ opacity:0; transform:translateY(-24px) rotate(-4deg) } to{ opacity:1; transform:rotate(-1deg) } }
+
+/* ---- grown-ups dialog ------------------------------------------------- */
+dialog{
+  width:min(540px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto;
+  border:0; border-radius:4px; padding:22px; background:var(--strip); color:var(--ink);
+  box-shadow:3px 5px 0 rgba(0,0,0,.3), 6px 18px 34px rgba(0,0,0,.45);
+}
+dialog::backdrop{ background:rgba(12,14,28,.55) }
+dialog h2{ margin:0 0 10px; font-family:var(--display); font-weight:900; font-size:28px }
+dialog p{ margin:0 0 10px; font-size:16px; line-height:1.45 }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px }
+.chip{ font-size:16px; padding:0 16px; background:transparent; box-shadow:inset 0 0 0 2px var(--ink-soft) }
+.chip[aria-checked="true"]{ background:var(--gold); box-shadow:2px 3px 0 var(--ink) }
+
+#testOut{
+  position:fixed; left:8px; right:8px; bottom:8px; z-index:4; max-height:60%; overflow:auto;
+  margin:0; padding:10px; background:rgba(248,241,224,.96); font:13px/1.4 ui-monospace, Consolas, monospace;
+  border-radius:4px; box-shadow:0 4px 20px rgba(0,0,0,.25); white-space:pre-wrap;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
+}

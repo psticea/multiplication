@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#1b2340" />
+<meta name="description" content="Balansoarul: așază animalele circului pe balansoar ca să stea drept. Greutatea ori locul trebuie să fie la fel în stânga și în dreapta." />
+<title>Balansoarul</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2340'/%3E%3Cpath d='M16 17l-5 9h10z' fill='%23f2b707' stroke='%23241d15' stroke-width='1.5'/%3E%3Crect x='3' y='13' width='13' height='4' rx='1.5' fill='%23ef7d5f'/%3E%3Crect x='16' y='13' width='13' height='4' rx='1.5' fill='%235aa9e6'/%3E%3C/svg%3E" />
+<link rel="preload" href="../art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    Balansoarul: one verb (drag an animal onto a seat of the seesaw, lift to place).
+    Files: sim.js (rules) <- art-animals.js, art.js (drawing) <- game.js (input, loop, sound, UI).
+  -->
+  <canvas id="stage" tabindex="0" aria-label="Balansoarul. Trage un animal pe un loc al balansoarului și ridică degetul. Cu tastatura: săgețile stânga și dreapta aleg locul, sus și jos aleg animalul, Enter îl așază."></canvas>
+
+  <div class="hud">
+    <a class="btn" id="home" href="../" aria-label="Acasă, la alegerea jocului">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.5V20h4.5v-5.5h3V20H18V9.5" /></svg>
+    </a>
+    <div class="right">
+      <button class="btn" id="sound" type="button" aria-pressed="true" aria-label="Sunet pornit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg>
+      </button>
+      <button class="btn" id="info" type="button" aria-haspopup="dialog" aria-label="Pentru părinți">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v6M12 7.6v.2" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <section class="sign" id="end" hidden aria-labelledby="endTitle">
+    <div class="card">
+      <h2 id="endTitle">Bravo!</h2>
+      <p class="stars" id="endStars" aria-hidden="true"></p>
+      <p class="big" id="endCount"></p>
+      <p class="eq" id="endEq"></p>
+      <p class="best" id="endBest"></p>
+      <p class="next" id="endNext"></p>
+      <div class="row">
+        <button class="go" id="again" type="button">Încă un spectacol</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="parents" aria-labelledby="parentsTitle">
+    <form method="dialog">
+      <h2 id="parentsTitle">Pentru părinți</h2>
+      <p><b>Cum se joacă.</b> Trage un animal (cu degetul, mouse-ul sau săgețile) pe unul dintre locurile 1–5 ale balansoarului și ridică degetul ca să-l așezi. O latură cântărește cât <b>greutatea × locul</b> pentru fiecare animal: purcelul (3) pe locul 4 face 12. Fiecare număr de circ are două animale; după ele, balansoarul trebuie să stea drept: stânga = dreapta. Pe fiecare loc încap două animale.</p>
+      <p><b>Ce exersează.</b> Înmulțirea ca pârghie (3 × 4 = 4 × 3 = 2 × 6), compararea cu &lt;, &gt;, = și diferența dintre două numere. Un copil care se descurcă pune primul animal gândindu-se deja unde va merge al doilea, și pune elefantul (10) aproape de mijloc.</p>
+      <p><b>Fără pierdere.</b> Un număr de circ care nu iese drept nu strică nimic: înclinarea rămâne, iar următorul număr o poate repara. Fiecare număr de circ e ales astfel încât să poată ieși drept.</p>
+      <p><b>Ajutorul se retrage singur.</b> La început, locul ales arată rezultatul (3 × 4 = 12). După un spectacol cu cel puțin 5 stele rezultatul se ascunde (3 × 4 = ?), apoi maimuța vine mai des. Un spectacol cu cel mult 2 stele aduce ajutorul înapoi.</p>
+      <div class="chips" role="radiogroup" aria-label="Nivel">
+        <button type="button" class="chip" data-stage="0" role="radio">Cu rezultat</button>
+        <button type="button" class="chip" data-stage="1" role="radio">Fără rezultat</button>
+        <button type="button" class="chip" data-stage="2" role="radio">Maimuțe multe</button>
+      </div>
+      <p><b>Ce nu face.</b> Nu predă tabla înmulțirii de la zero și nu poate ști dacă un copil socotește sau încearcă. Nu cere viteză: nu există cronometru.</p>
+      <p><b>Fără reclame, conturi sau urmărire.</b> Doar recordul, nivelul și sunetul se țin minte, pe acest dispozitiv.</p>
+      <div class="row">
+        <button class="ghost" id="restart" type="button">Începe din nou</button>
+        <button class="ghost" id="resetBest" type="button">Șterge recordul</button>
+        <button class="go" value="close">Înapoi la joc</button>
+      </div>
+    </form>
+  </dialog>
+
+  <pre id="testOut" hidden></pre>
+
+  <script src="sim.js"></script>
+  <script src="art-animals.js"></script>
+  <script src="art.js"></script>
+  <script src="test.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

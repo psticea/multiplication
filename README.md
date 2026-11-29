@@ -5,11 +5,12 @@ homepage. Romanian interface throughout. No build step, no dependencies, no netw
 at runtime.
 
 ```
-index.html                 game picker (homepage): three cut-paper plates, one screen, no scroll
-art/                       picker key art (rex.jpg, teren.jpg) and the Grandstander display font
+index.html                 game picker (homepage): four cut-paper plates, one screen, no scroll
+art/                       picker key art (rex.jpg, teren.jpg, balansoar.jpg) and the Grandstander display font
 pasii-lui-rex/index.html   Pașii lui Rex — times tables to 10 × 10
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
 bule-de-10/                Bule de 10 — number bonds to 10 (sim.js, art.js, game.js, test.js)
+balansoarul/               Balansoarul — multiplication as a lever (sim.js, art-*.js, game.js, test.js)
 ```
 
 Open `index.html` in a browser, or serve the folder. GitHub Pages deploys the repo
@@ -255,6 +256,60 @@ mouse, one round keyboard-only with reduced motion; planned, lazy, random and ma
 play; a tap on the end sign the moment it appears does not restart; forced overflow
 shows the warning; zero console errors. Not verified: real phones, audio output, and a
 child playing it cold.
+
+---
+
+## Balansoarul
+
+Multiplication as a **lever**: a circus seesaw with seats 1–5 on each side of the middle.
+A side weighs the sum of *weight × seat* for its animals (mouse 1, cat 2, pig 3, sheep 4,
+bear 5, the monkey 2, the elephant 10). The readout shows `left < right` and the
+plank tilts the same way.
+
+- **Loop.** Drag an animal from the podium (or press anywhere, then drag); it rides above
+  the finger and lands on the seat under it when the finger lifts. While held over a seat,
+  a chip shows `3 × 4 = 12`. After landing, the product flies to its side of the readout.
+- **An act is a pair.** Both animals wait on the podium and either can go first. After the
+  pair the seesaw should be level again (gold `=`, confetti, a star in the track). A pair
+  that ends tilted keeps its tilt and the next act can fix it: nothing fails.
+- **A show is six acts** with a shape: equal animals (mirror), a and 2a, a monkey that
+  swings in on a trapeze and lands on a seat first, a pair with a big animal, another
+  monkey, and the finale, the elephant (10) plus two partners. The elephant waits behind
+  the curtain the whole show.
+- **Every act can end level.** Each act's animals (and the monkey's seat) are generated at
+  its start from the current board, including leftover tilt and full seats (two animals per
+  seat). If the act's recipe cannot be levelled, any pair is tried, then a third small
+  animal joins (only after very lopsided boards).
+- **Help steps back.** Level 0 shows the product on the chip; after a show with ≥ 5 stars it
+  becomes `3 × 4 = ?`, then monkeys come in every middle act. A show with ≤ 2 stars steps
+  back. Grown-ups can pick the level in the ⓘ dialog. Only level, record and sound are
+  stored, in `localStorage`.
+- **Input.** Touch, mouse, or keyboard (←/→ seat, ↑/↓ animal, Enter place, Esc put back).
+  Tapping a waiting animal chooses it; lifting away from a seat puts it back. Inputs are
+  ignored during act transitions; the end card ignores taps for 0.7 s.
+
+Files: `sim.js` (rules, solver, act generator; no DOM), `art-animals.js` (the cut-paper
+animals), `art.js` (layout, circus, seesaw, readout), `game.js` (input, timeline, plank
+spring, Web Audio, storage), `test.js` (bots). `art/balansoar.jpg` is a real finale frame.
+
+Bots (`node balansoarul/test.js 300`, also `?test=1`), stars out of 6:
+
+| Bot | Stars | Per act (%) |
+| --- | --- | --- |
+| good (plans the act) | 6.00 | 100 everywhere |
+| learner (plans 65 % of moves) | 4.19 | 100 63 67 65 67 57 |
+| swap trick (a on seat b, b on seat a) | 2.12 | 100 100 2 2 2 7 |
+| greedy (levels each move) | 1.15 | 100 0 6 1 7 0 |
+| lazy (lighter side, inner seat) | 1.38 | 100 0 10 9 8 12 |
+| random | 0.18 | |
+
+Every act starts with a level ending for every bot except random play (16 of 1800 acts,
+after boards tilted by more than three animals can fix); no soft locks; 300 of 300 shows
+differ. **Verified** in Chromium via Playwright, input only through the UI: full shows by
+mouse at 393×852@3, 852×393 and 1280×800; by touch (CDP) at 393×852@3 including tap-to-choose,
+cancel, mashing during transitions and on the end card; keyboard-only with reduced motion
+at 1280×800; `?test=1` green; zero console errors. **Not verified:** real devices, audio by
+ear, and a child playing it.
 
 ---
 
