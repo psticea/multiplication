@@ -7,7 +7,7 @@ at runtime.
 ```
 index.html                 game picker (homepage): four cut-paper plates, one screen, no scroll
 art/                       picker key art (rex.jpg, teren.jpg, balansoar.jpg) and the Grandstander display font
-pasii-lui-rex/index.html   Pașii lui Rex — times tables to 10 × 10
+pasii-lui-rex/             Pașii lui Rex — times tables to 10 × 10 (sim.js, art-*.js, game.js, test.js)
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
 bule-de-10/                Bule de 10 — number bonds to 10 (sim.js, art.js, game.js, test.js)
 balansoarul/               Balansoarul — multiplication as a lever (sim.js, art-*.js, game.js, test.js)
@@ -20,124 +20,92 @@ root as-is via `.github/workflows/pages.yml`.
 
 ## Pașii lui Rex
 
-**Where the idea came from.** Four concepts were pitched on the unmerged
-`psticea-multiplication-game-pitches` branch (`GAME_IDEAS.md`). This is built on
-**#3, Gearling Express** — the only one where the number the player sets is a real
-machine parameter rather than a quiz answer, and the only one that drills both
-directions of a fact. The train skin was dropped for dinosaurs; the reveal-by-
-skip-counting scaffold is borrowed from **#4, Echo Grove**.
+**Why it was rebuilt.** A blind evaluation scored the previous version Fun 6 and Looks 4.
+Every round had the same structure, there was little tension, and the reward was
+cosmetic. A redraw bug also covered the equation with a dark rectangle on about 8 of 20
+question starts. The owner's children had already called earlier versions confusing and
+dull. This version keeps the idea that a product is a *place* you walk to, but changes
+the loop and redraws everything.
 
-**What real children said, and what changed.** The owner's 7- and 9-year-olds found
-the first version confusing and dull, and love Terenul de Cretă. A second version made
-the child choose a stone and then tap through jumps that were already decided — the
-tapping only set the pace. This version copies what works in Terenul: **the child's
-finger drives the dinosaur the whole time, the board answers every frame, and lifting
-the finger is the decision.**
+**The loop.** One board is one walk. Rex hops forward along ten stones in strides of
+*S*: 6, 12, 18 … 60. Mama waits in her nest at the end. The torn-paper plaque shows
+3–4 buried eggs as facts (`6×4`, `6×7`, `6×9`) and a row of paws. At every stone the
+child decides: **dig here, or hop on?**
 
-- **One rule, on the plaque and in the start text:** *Rex digs where you lift your
-  finger; the egg hatches only if it is exactly there.*
-- **`7 × 8 = 🥚` — walk him there.** Only the stones Rex can land on (8, 16, 24 …) are lit;
-  the others shrink to dim pebbles, so the board shows the multiples pattern of the
-  round (a column for 10, two for 5, a diagonal for 9) instead of a worksheet of 100
-  tiles. Rex follows the finger hop by hop — forwards and back, faster when the finger
-  runs ahead, a rising note and a gold number per hop, the stone number large above
-  him. Nothing is decided until the finger lifts; then he sniffs for 0.38 s (a new touch
-  keeps him moving) and digs. The plaque never shows how many hops he has made, so the
-  child either knows 56 or counts the jumps herself.
-- **`7 × ? = 56` — stretch the jump.** The egg is visible on 56. Dragging along the first
-  row stretches the bracket and moves Rex to the end of one jump; the plaque reads
-  `7 × 6 = ?` live, without the product, so finding the length means multiplying.
-  Lift, and Rex makes all seven jumps himself; the egg wobbles as he lands near it.
-- **Salt de uriaș.** A fact found first time on two occasions comes back without lit
-  stones: the child touches the stone directly and Rex makes one giant leap. If it is
-  right, the jumps he skipped are drawn afterwards in gold and the fact chip gets ⚡.
-  Strong players get something new, and practised facts move from counting to recall.
-- **No failure, two tries.** A wrong dig turns up a fossil (a bone or an ammonite) and
-  the plaque says where Rex is and which way the egg is (`Aici e 48 = 6 × 8. Oul e mai
-  departe!` / `Oul e pe 56: săritura trebuie mai lungă!`). Found on the second try, the
-  egg still hatches — a sandy baby instead of a surprise colour, no star. After a second
-  miss the true path is replayed in green with the gap in words (`De la 48 mai era o
-  săritură până la 56.`), the slot stays empty and the fact returns two questions later
-  with its first two jumps as footprints, and once more early in the next expedition.
-- **A run has a shape and the child picks its length** (5 or 10 eggs). Mama watches from
-  the nest in the corner the path leaves free (under the path on a phone, under the
-  plaque on a wide screen): she leans in while Rex digs, jumps on a hatch, tilts her head
-  at a fossil, dances at the end. Babies hop down into the nest, first-try babies wear a
-  star. The sky darkens to dusk round by round, stars come out, the volcano breathes, a
-  pterosaur sometimes crosses; the last egg is the **golden egg** — always a fresh,
-  harder fact, never a retry.
-- **Introduced without words.** The first round ever is a ghost demo (a hand drags a pale
-  Rex 2, 4, 6, lifts, an egg appears); the first stride question shows a hand stretching
-  the bracket; after seven idle seconds the ghost shows one hop of the current stride,
-  never the answer.
+- **Rex only goes forward.** A stone he leaves crumbles into a glowing hole. An egg still
+  in it rolls away, is greyed out on the plaque with its answer (`↺ 42`), and comes back
+  later in the run or in the next one.
+- **Paws are counted:** one per egg plus one spare. A dig on an empty stone turns up a
+  fossil and says what the stone was (`Aici e 18 = 6 × 3. Nu e ou.`). Digging everywhere
+  runs out of paws, so guessing loses eggs.
+- **The gold paw.** A board with no wasted dig ends with a golden egg hatching in the nest.
+- **Hatching.** The egg pops up beside Rex, wobbles, cracks, and a coloured baby jumps
+  onto his back. The plaque token turns into the baby with `6×7=42` under it. Eggs
+  found in a row raise the hatch jingle; three or more say so.
+- **Fog boards.** When the child is doing well, the stones lose their numbers and the
+  plaque shows only products (`42`). The child has to work out that 42 is the seventh
+  hop of 6. Recall, not reading.
+- **A run has a shape:** four boards (afternoon → sunset → dusk → night), with a torn
+  sheet of the next sky sweeping across between them. The night board is the hardest.
+  The end screen shows the whole herd beside Mama, every fact found (✓) or coming back
+  (↺), and the longest streak.
 
-| Question | Plaque | The finger | Practises |
-| --- | --- | --- | --- |
-| `produs` | `7 × 8 = 🥚` | drags Rex over the lit multiples, lifts on the egg's stone | the product (count or recall) |
-| `factor` | `7 × ? = 56` | stretches one jump along the first row | the missing factor |
-| salt de uriaș | `7 × 8 = 🥚`, no lit stones | touches the stone, one leap | recall of a practised fact |
+| Input | Touch / mouse | Keyboard |
+| --- | --- | --- |
+| hop | tap a stone ahead (a farther one makes Rex run there hop by hop) | → |
+| dig | tap Rex, or the paw bubble over him | Space, Enter or ↓ |
+| menu | ☰ | Esc or M |
 
-**Stray input is never an answer.** Every new question ignores input for 0.4 s; a touch
-that *starts* during a hatch, dig or reveal can skip the beat but is used up and cannot
-move Rex; touches off the path (sky, plaque, nest) do nothing; a burst of four short taps
-within 1.5 s moves Rex but never digs (`Ține degetul pe ecran și trage-l pe Rex.`), so
-mashing is neither an answer nor a recorded miss.
+**Introduced without words.** On the very first board a paper hand taps the next stone,
+then alternates between the paw bubble and the next stone. After 6 s idle the next stone
+shows a bouncing footprint and the paw bubble pulses. The first run uses the smallest
+strides, sorted facts, and no fog.
+
+**Art direction.** A hand-torn paper diorama that matches the launcher plate: torn sky
+bands, a cream paper sun (a moon at night), slate mountains, a volcano with lava seams
+and drifting smoke, rust and umber earth strata, paper ferns and ammonites, and cream
+stone slabs with a fibrous rim. Everything is drawn on canvas from seeded torn paths
+with a grain tile; nothing is downloaded except the Grandstander font. Gold means
+"you can go here" or "won".
+
+### Files
+
+```
+pasii-lui-rex/
+  index.html    markup and screens only
+  style.css     paper sheets, buttons, landscape and reduced-motion rules
+  sim.js        rules: newRun, step(run, 'hop'|'dig'|'next') → events; seeded; no DOM (runs in Node)
+  art-world.js  paper primitives, the four palettes, the valley (painted once per board)
+  art-actors.js stones, Rex, Mama, babies, eggs, fossils, plaque, particles, ghost hand
+  sound.js      Web Audio synth, started on the first gesture
+  game.js       layout, input, fixed-step loop, animation timing, screens, storage
+  test.js       bots and checks: `node pasii-lui-rex/test.js 200`, or open `?test=1`
+```
+
+`?seed=N` replays a run exactly. `?test` exposes `window.__rex` for Playwright.
 
 **Adaptation the child does not see.** Facts are chosen by difficulty (×2, ×10, ×5
-easiest; ×7, ×8 hardest). A first-try answer raises the level, a miss lowers it, the
-level also climbs a little inside every run, and the next expedition starts a little
-below where the last one ended. ×10 facts are capped at two per run.
+easiest; ×7, ×8 hardest). Each egg found raises the level; each fossil or lost egg
+lowers it. The level also climbs a little across the four boards, and the next run
+starts a little below where this one ended. At most half of a board's eggs are on the
+first five stones, and ×10 appears at most once per board, so "dig the first stones" is
+not a strategy. Only the chosen group, the level, the sound setting, and up to six
+facts to revisit are kept, in `localStorage`.
 
-### Tuning constants
+### Bot check (`node pasii-lui-rex/test.js 200`; 200 seeds × 4 groups per bot)
 
-All named in `FEEL` and the generator, so the game can be re-tuned without reading it.
-
-| Constant | Value | Controls |
-| --- | --- | --- |
-| run length | 5 or 10 | eggs per expedition, chosen on the start screen; the last is gold |
-| `hopMinS` – `hopMaxS` / `hopFastS` | 0.22 – 0.32 / 0.075 s | one hop; how fast he catches up with a finger that ran ahead |
-| `settleS` / `digS` | 0.38 / 0.50 s | the sniff after lifting (a new touch keeps moving) and the dig |
-| `autoHopS` | 0.21 s | each of the jumps Rex makes himself after a stride is chosen |
-| `leapS` | 0.62 s | the giant leap |
-| `resultS` / `missS` | 1.9 / 2.6 s | hatch beat and fossil beat; taps can shorten both after 0.45 / 0.6 s |
-| `gateS` | 0.40 s | input ignored after every new question and after a screen closes |
-| `mashN` / `mashWindowS` / `mashTapS` | 4 / 1.5 s / 0.22 s | what counts as mashing |
-| `leapAfter` | 2 | first-try finds before a fact becomes a giant leap |
-| `idleHintS` | 7 s | silence before the ghost shows one hop |
-| `levelUp` / `levelDown` | 0.14 / 0.20 | how fast difficulty follows the child |
-| `devicePixelRatio` | up to 3 | sharp numerals on modern phones |
-
-**Rendering.** Two canvases: the valley, the stones of the current round, Mama's nest
-bowl and the dusk tint are painted once per question into a still layer; the top layer
-repaints only the rectangles that change (Rex, the volcano plume, the nest every other
-frame, the plaque when its words change), and the plaque, Mama and the babies are
-stamped from cached bitmaps. While the child is dragging, the board area is repainted.
-
-### Level generation guarantees
-
-- Factors 2–10 on both sides; every product ≤ 100; no fact or its twin (7 × 8 / 8 × 7)
-  twice in one expedition except as a deliberate retry; the golden egg is never a retry.
-- Everything that picks facts draws from a seeded `mulberry32`; eye candy (particles,
-  baby colours, the pterosaur) has its own seeded stream, so a run is reproducible.
-
-### Bot check (40 ten-egg expeditions per row, driven through the real game code)
-
-Bots aim and lift through the same functions as the finger (`?test` exposes them).
-Lazy = always five hops / stride 5, then one hop more or less on the second try;
-random = any lit stone / any stride. Eggs = hatched in one or two tries (of 10);
-first = found on the first try.
-
-| Group | Skilled eggs · first | 70 % right | Lazy | Random |
+| Bot | Eggs found | Golden eggs / run | Per board | Final level |
 | --- | --- | --- | --- | --- |
-| Toată valea | 10.0 · 10.0 | 9.2 · 6.8 | 1.9 · 1.2 | 1.3 · 0.7 |
-| Pași mici | 10.0 · 10.0 | 9.1 · 6.6 | 1.6 · 1.3 | 1.9 · 0.9 |
-| Pași medii | 10.0 · 10.0 | 9.2 · 7.1 | 3.0 · 0.8 | 1.6 · 0.8 |
-| Pași mari | 10.0 · 10.0 | 9.3 · 7.3 | 1.4 · 0.9 | 1.5 · 0.9 |
+| good (knows every fact) | 100 % | 4.00 | 100/100/100/100 | 1.00 |
+| shaky (right 70 %, else one hop off) | 75 % | 1.38 | 77/75/74/75 | 0.50 |
+| lazy (dig every stone until out of paws) | 35 % | 0.00 | — | 0.00 |
+| exploit (spread digs evenly) | 38 % | 0.00 | — | 0.05 |
+| random | 34 % | 0.00 | — | 0.03 |
 
-Skilled play climbs to the hardest facts (mean difficulty 1.28 in "Toată valea", where
-the range is 0.09–1.51) and meets about six giant-leap rounds per expedition once
-facts are practised; random play stays on the easiest (0.33) and almost never earns a
-leap.
+All checks pass: good beats every trick by more than 20 points; no run soft-locks;
+golden eggs come only from clean boards; 24 stride orders and 31 openings across 50
+seeds; board 3 always differs from board 1; and every board is well formed (factors
+2–10, no repeated fact, at most one ×10).
 
 ---
 
@@ -318,41 +286,38 @@ ear, and a child playing it.
 Expected to be non-empty, per the brief.
 
 1. **No Vite / TypeScript / vitest build.** The brief calls the bundler
-   non-negotiable. `PRODUCT.md` calls a single self-contained `index.html` with no
-   build step non-negotiable, and the Pages workflow uploads the repo root as-is.
-   The repo's own constraint won. The cost is real: there is no pure simulation layer
-   under unit test, so the §9 simulation checks were done in a browser instead (see
-   below), which is weaker evidence.
-2. **Not a one-input arcade loop with a decision several times a second.** The brief's
-   template targets ages 5–8 and a twitch mechanic. A product has to be *thought*, not
-   reacted to, so the real decision in Pașii lui Rex is where to lift the finger, once per
-   question. While the child thinks, the finger is still driving: every movement makes
-   Rex hop, with a note and a number, so the hands are busy without rushing the maths.
+   non-negotiable. `PRODUCT.md` calls no build step non-negotiable, and the Pages
+   workflow uploads the repo root as-is. The repo's own constraint won. Pașii lui Rex and
+   Bule de 10 now split rules from drawing with plain `<script>` files instead, so their
+   simulations do run under Node (`test.js`); Terenul de Cretă's checks are still run in
+   a browser, which is weaker evidence.
+2. **Not a decision several times a second.** The brief's template targets ages 5–8 and
+   a twitch mechanic. A product has to be *thought*, not reacted to, so Pașii lui Rex
+   asks one dig-or-hop decision per stone, about every second or two, with no clock.
 3. **No timer and no session countdown.** A clock would punish exactly the slow,
    careful arithmetic the game exists to build, and `PRODUCT.md` principle 5 ("wrong is
-   cheap") rules it out. The run is bounded by ten eggs instead, with ten egg places
-   always visible along the bottom.
+   cheap") rules it out. A Rex run is bounded by four boards instead, shown as four suns
+   on the plaque.
 4. **Deployed to GitHub Pages, not Vercel**, following the workflow already in the repo.
-5. **`og.png` is a real frame**, a screenshot of an actual Pașii lui Rex round (`9 × 9`,
-   Rex being dragged past 63) at 1200 × 630 rather than an authored logo.
+5. **`og.png` is a real frame**: a screenshot of an actual Pașii lui Rex board at
+   1200 × 630, not an authored logo.
 
 ## What was verified, and what was not
 
 Bule de 10 is covered in its own section above.
 
-Pașii lui Rex, verified in Chromium (Playwright) against the served files: full
-expeditions with deliberate misses (fossil, second try, reveal, retry, end-screen
-states) at 360 × 780, 393 × 852, 430 × 932 and 852 × 393 at 3× with touch (including the
-first-ever demo run), 1920 × 1080 at 1× with the mouse, and 1280 × 800 and 1920 × 1080
-with the keyboard only; giant-leap and golden rounds; a double tap on *Pornim!* and 40 s
-of random taps every 70 ms record no answer; six rounds answered and then mashed through
-the hatch for 4 s each recorded no stray answer; the menu's *Continuă* and ✕ stay at the
-top of the screen when scrolled, a backdrop tap resumes without answering, M and Esc
-open and close it; a rotation mid-drag; reduced motion; zero console errors and zero
-third-party requests; the bot table above. Frame time at 430 × 932, 3×, 4× CPU
-throttling in headless Chromium (software rendering, which is slower than a phone GPU):
-idle on a question about 30 frames per second, matching the previous version on the same
-machine; while dragging and hatching it drops to about 10–12.
-Not verified, and not claimed: Lighthouse scores, frame rate on real phone hardware,
-behaviour on real touch hardware, audio output, and — the one that matters most — an
-actual child playing it cold.
+Pașii lui Rex, verified in Chromium (Playwright) against the served files, playing only
+through taps, clicks and keys: full four-board runs at 393 × 852 and 852 × 393 at 3× with
+touch, including a deliberate fossil, a deliberately skipped egg, a run to a stone
+several hops ahead, a fog run (stones without numbers), golden eggs and the end screen;
+two boards at 1280 × 800 with the mouse; first frames at 360 × 780 and 430 × 932; full
+runs with the keyboard only at 1280 × 800 and 1920 × 1080 (focus starts on *Pornim!*,
+13 of 13 eggs in five repeated runs). Also: a double tap on *Pornim!*; 300 random taps
+40 ms apart with two rotations mid-play (no soft lock, no stray menu); a hidden tab
+pauses and resumes; the menu opens, closes and resumes; `?test=1` shows every check
+passing; zero console errors. Fixed while testing: a hop queued during a dig could carry
+Rex past the egg he was digging. Headless Chromium draws about 60 frames per second at
+1× and 14 at 3× (software rendering), which says little about a phone's GPU.
+Not verified, and not claimed: frame rate and touch on real phone hardware, audio
+output, `prefers-reduced-motion` in play, and — the one that matters most — a child
+playing the new version cold.
