@@ -1,12 +1,12 @@
-# Mate — three browser games
+# Mate — four browser games
 
-Three self-contained maths games for roughly 6–11 year olds, plus a picker
+Four self-contained maths games for roughly 6–11 year olds, plus a picker
 homepage. Romanian interface throughout. No build step, no dependencies, no network
 at runtime.
 
 ```
-index.html                 game picker (homepage): four cut-paper plates, one screen, no scroll
-art/                       picker key art (rex.jpg, teren.jpg, balansoar.jpg) and the Grandstander display font
+index.html                 Mate pe pătrate: four countable, illustrated game pieces fit together on a squared sheet
+art/                       original game illustrations and the bundled Grandstander typeface used by the picker
 pasii-lui-rex/             Pașii lui Rex — times tables to 10 × 10 (sim.js, art-*.js, game.js, test.js)
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
 bule-de-10/                Bule de 10 — number bonds to 10, or a chosen 11–18 (sim.js, art.js, game.js, test.js)
@@ -68,7 +68,7 @@ next stone and the fixed paw button is outlined at the first buried egg. An arra
 of spots on that egg illustrates its two equal strides. After 6 s idle the next
 stone shows a footprint.
 
-**Art direction.** A hand-torn paper diorama that matches the launcher plate: torn sky
+**Art direction.** A hand-torn paper diorama: torn sky
 bands, a cream paper sun (a moon at night), slate mountains, a volcano with lava seams
 and drifting smoke, rust and umber earth strata, paper ferns and ammonites, and cream
 stone slabs with a fibrous rim. Everything is drawn on canvas from seeded torn paths

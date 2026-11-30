@@ -1,272 +1,257 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#ece2cc" />
-<meta name="description" content="Patru jocuri de mate pentru copii: mergi cu Rex din n în n, vopsește numărul ca dreptunghi, sparge bulele care fac 10 sau echilibrează balansoarul circului." />
-<meta property="og:title" content="Mate — patru jocuri" />
-<meta property="og:description" content="Mergi cu Rex din n în n, vopsește numărul ca dreptunghi, sparge bulele care fac 10 sau echilibrează balansoarul circului." />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="art/rex.jpg" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241d15'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23f2b707' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-<link rel="preload" href="art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
-<title>Mate — alege jocul</title>
-
-<!--
-  WORLD: Picture-book collage. Each game is a plate cut and torn from painted
-  paper, glued a little crooked onto a warm sheet; titles are torn paper strips
-  stuck over the art. Hard paper edges, real paper shadows, no gloss, no glow.
-  PHONE: the whole page is one screen — header plus the plates sharing the
-  height. No scroll at any size.
--->
-
-<style>
-  @font-face{
-    font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
-    src:url(art/grandstander-latin.woff2) format("woff2");
-    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-  }
-  @font-face{
-    font-family:"Grandstander"; font-style:normal; font-weight:700 900; font-display:swap;
-    src:url(art/grandstander-latin-ext.woff2) format("woff2");
-    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
-  }
-
-  :root{
-    --sheet:#ece2cc;
-    --strip:#f8f1e0;
-    --ink:#241d15;
-    --ink-soft:#5d5140;
-    --lime:#9ed24f;
-    --yellow:#f2b707;
-    --display:"Grandstander", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
-    --ui:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --ease:cubic-bezier(.22,1,.36,1);
-    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .26  0 0 0 0 .18  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    --torn:polygon(0% 9%,5% 2%,12% 7%,20% 0%,29% 6%,38% 1%,49% 7%,58% 0%,69% 5%,79% 0%,88% 6%,95% 1%,100% 8%,99% 52%,100% 93%,93% 100%,84% 94%,74% 100%,63% 95%,52% 100%,41% 94%,31% 99%,21% 94%,11% 100%,4% 95%,0% 99%,1% 50%);
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
-  html,body{ margin:0; height:100% }
-  body{
-    height:100dvh; overflow:hidden;
-    display:flex; flex-direction:column;
-    background:var(--sheet); color:var(--ink); font-family:var(--ui);
-    padding:
-      calc(env(safe-area-inset-top,0px) + 10px)
-      max(env(safe-area-inset-right,0px), 14px)
-      calc(env(safe-area-inset-bottom,0px) + 14px)
-      max(env(safe-area-inset-left,0px), 14px);
-    position:relative; isolation:isolate;
-  }
-  body::after{
-    content:""; position:fixed; inset:0; z-index:5; pointer-events:none;
-    background-image:var(--grain); mix-blend-mode:multiply; opacity:.45;
-  }
-
-  /* ---- masthead ---------------------------------------------------- */
-  header{
-    flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px;
-    padding:2px 4px 10px;
-  }
-  h1{
-    margin:0; font-family:var(--display); font-weight:900;
-    font-size:clamp(34px, 9vw, 64px); line-height:1; letter-spacing:-.01em;
-  }
-  h1{ display:flex; align-items:center; gap:.14em }
-  h1 svg{ width:.62em; height:.62em; flex:none; transform:rotate(-7deg) translateY(.04em); overflow:visible }
-  .about{
-    margin:0; text-align:right;
-    font-size:clamp(13px, 1.3vw, 17px); line-height:1.35; font-weight:700; color:var(--ink-soft);
-  }
-  .about span{ display:block }
-
-  /* ---- the plates: one row each on a phone, one column each when wide */
-  main{
-    flex:1; min-height:0;
-    display:grid; grid-auto-rows:1fr; gap:14px;
-  }
-  @media (min-aspect-ratio:1/1){ main{ grid-auto-rows:auto; grid-auto-flow:column; grid-auto-columns:1fr; gap:clamp(16px,2.4vw,36px) } }
-
-  .plate{
-    --tilt:-.7deg;
-    position:relative; display:block; min-height:0; overflow:hidden;
-    container-type:size;
-    color:inherit; text-decoration:none;
-    background:#1b1610;
-    border-radius:3px;
-    transform:rotate(var(--tilt));
-    box-shadow:2px 5px 0 rgba(36,29,21,.16), 4px 14px 28px rgba(36,29,21,.28);
-    transition:transform .5s var(--ease), box-shadow .5s var(--ease);
-    animation:lay-down .9s var(--ease) both;
-  }
-  .plate.teren{ --tilt:.8deg; animation-delay:.09s }
-  .plate.balansoar{ --tilt:-.5deg; animation-delay:.18s }
-  .plate.bule{ --tilt:-.4deg; animation-delay:.18s; background:#22465a }
-  @keyframes lay-down{
-    from{ opacity:0; transform:translateY(-14px) rotate(calc(var(--tilt) * -3)) scale(1.03) }
-    to{ opacity:1; transform:rotate(var(--tilt)) }
-  }
-  .plate:hover{
-    transform:rotate(0deg) translateY(-3px);
-    box-shadow:3px 8px 0 rgba(36,29,21,.14), 6px 22px 40px rgba(36,29,21,.32);
-  }
-  .plate:active{ transform:rotate(0deg) translateY(1px) scale(.995) }
-  .plate:focus-visible{ outline:4px solid var(--ink); outline-offset:5px }
-
-  .plate img, .plate .art{
-    position:absolute; inset:0; width:100%; height:100%;
-    object-fit:cover; display:block;
-    transition:transform 1.4s var(--ease);
-  }
-  .plate.rex img{ object-position:50% 47% }
-  .plate.teren img{ object-position:50% 46% }
-  .plate.balansoar img{ object-position:50% 58% }
-  .plate:hover img, .plate:hover .art{ transform:scale(1.035) }
-
-  /* calm ground under the type */
-  .plate::after{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(to top, rgba(20,15,9,.78) 0%, rgba(20,15,9,.35) 34%, rgba(20,15,9,0) 58%);
-  }
-
-  .billing{
-    position:absolute; z-index:1; left:0; right:0; bottom:0;
-    display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
-    padding:clamp(14px,2.6vw,34px);
-  }
-  .words{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:9px }
-
-  /* torn paper strip glued over the art */
-  .strip{ filter:drop-shadow(3px 4px 0 rgba(10,8,5,.45)); transform:rotate(-1.6deg); transform-origin:left bottom }
-  .teren .strip{ transform:rotate(1.2deg) }
-  .strip span{
-    display:block; clip-path:var(--torn);
-    background:var(--strip); color:var(--ink);
-    padding:.26em .5em .22em .42em;
-    font-family:var(--display); font-weight:900;
-    font-size:clamp(24px, min(8.2cqi, 15cqb), 72px); line-height:.98; letter-spacing:-.01em;
-    white-space:nowrap;
-  }
-  .hook{
-    margin:0; padding-left:4px; max-width:28ch;
-    font-size:clamp(15px, min(4.4cqi, 6.5cqb), 23px); line-height:1.3; font-weight:700;
-    color:#fbf4e4; text-shadow:0 1px 2px rgba(0,0,0,.6);
-    text-wrap:balance;
-  }
-
-  /* cut-paper go disc */
-  .go{
-    flex:none; display:grid; place-items:center;
-    width:clamp(54px, min(15cqi, 24cqb), 100px); aspect-ratio:1; border-radius:50%;
-    background:var(--accent); color:var(--ink);
-    box-shadow:3px 4px 0 var(--strip), 5px 8px 14px rgba(0,0,0,.35);
-    transition:transform .35s var(--ease), box-shadow .35s var(--ease);
-  }
-  .go svg{ width:42%; height:42%; margin-left:9%; fill:currentColor }
-  .plate:hover .go{ transform:scale(1.07) rotate(-6deg) }
-  .rex{ --accent:var(--lime) }
-  .teren{ --accent:var(--yellow) }
-  .balansoar{ --accent:#7fc4f2 }
-  .bule{ --accent:#55a8e6 }
-  .art .ink{ stroke:#241d15; stroke-width:9 }
-  .art text{ font-family:var(--display); font-weight:900; text-anchor:middle; dominant-baseline:central }
-
-  /* ---- short or cramped screens ------------------------------------ */
-  @media (max-aspect-ratio:1/1) and (max-height:700px){
-    .hook{ display:none }
-    main{ gap:12px }
-  }
-  @media (min-aspect-ratio:1/1) and (max-height:520px){
-    body{ padding-top:calc(env(safe-area-inset-top,0px) + 6px); padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px) }
-    header{ padding-bottom:6px }
-    h1{ font-size:30px }
-  }
-  @media (max-width:340px){ .about{ display:none } }
-
-  @media (prefers-reduced-motion:reduce){
-    *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e2efd9">
+  <meta name="description" content="Mate pe pătrate: alege o piesă și joacă-te cu numere, cretă, bule sau animale.">
+  <title>Mate pe pătrate — alege un joc</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23e2efd9' d='M0 0h36v36H0z'/%3E%3Cpath fill='%23f2674e' d='M3 9h20v7h10v15H3z'/%3E%3Cpath fill='none' stroke='%2324313c' stroke-width='2' d='M13 9v22M3 20h20'/%3E%3Cpath fill='%2324313c' d='M26 19h4v4h-4z'/%3E%3C/svg%3E">
+  <!--
+    THESIS: The rectangles are the menu. A child opens a game by choosing its shape.
+    OWN-WORLD: A pistachio squared sheet, stepped sign lettering, flat silhouettes,
+    and four ink fields. No card frames, shaded objects or separate play buttons.
+    STORY: A dinosaur, a chalk court, two bubbles and a seesaw live on the same grid.
+    FIRST VIEWPORT: One name, one invitation, four illustrated arrays.
+    FORM: A flat, full-page shape puzzle. Each layout tiles a rectangle with one-cell gutters.
+  -->
+  <style>
+    @font-face {
+      font-family:Grandstander; font-style:normal; font-display:swap; font-weight:700 900;
+      src:url("art/grandstander-latin.woff2") format("woff2");
+      unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    @font-face {
+      font-family:Grandstander; font-style:normal; font-display:swap; font-weight:700 900;
+      src:url("art/grandstander-latin-ext.woff2") format("woff2");
+      unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+    :root {
+      color-scheme:light; --sheet:#e2efd9; --ink:#24313c; --green:#186854;
+      font:100%/1.3 system-ui,"Segoe UI",Arial,sans-serif;
+    }
+    *,*::before,*::after { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:var(--sheet); color:var(--ink) }
+    .library { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none }
+    main {
+      width:min(91%,1220px,max(760px,calc((100svh - 132px) * 1.82)));
+      min-height:100vh; min-height:100svh; margin:auto; display:flex; flex-direction:column; justify-content:center;
+      padding-block:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom));
+    }
+    header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:0 1px 14px }
+    h1 { width:min(52%,565px); margin:0; line-height:0 }
+    h1 svg { display:block; width:100%; overflow:visible }
+    .sr { position:absolute; width:1px; height:1px; margin:-1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+    .invite { margin:0 0 3px; color:#205642; font-size:clamp(1.02rem,1.65vw,1.4rem); font-weight:700 }
+    .board-wrap { container-type:inline-size }
+    .board {
+      --unit:calc(100cqw / 14); --rows:7.65;
+      position:relative; height:calc(var(--rows) * var(--unit));
+      background-image:linear-gradient(to right,#84a78b 1px,transparent 1px),
+        linear-gradient(to bottom,#84a78b 1px,transparent 1px);
+      background-size:var(--unit) var(--unit);
+    }
+    .piece {
+      position:absolute; display:block;
+      left:calc(var(--x)*var(--unit)); top:calc(var(--y)*var(--unit));
+      width:calc(var(--w)*var(--unit)); height:calc(var(--h)*var(--unit));
+      background-color:var(--fill); color:var(--type,var(--ink));
+      background-image:linear-gradient(to right,var(--rule) 2px,transparent 2px),
+        linear-gradient(to bottom,var(--rule) 2px,transparent 2px);
+      background-size:var(--unit) var(--unit); background-origin:border-box;
+      border:2px solid var(--ink); text-decoration:none; touch-action:manipulation;
+      -webkit-tap-highlight-color:rgba(255,244,198,.45); isolation:isolate;
+    }
+    .piece::after {
+      content:""; position:absolute; bottom:0; left:0; right:0; height:5px; background:var(--rule);
+      pointer-events:none; transform-origin:bottom; transition:transform .1s ease-out;
+    }
+    .rex { --x:0; --y:1; --w:8; --h:3; --fill:#ff825f; --rule:#ab4a39; --band:#ffad84 }
+    .chalk { --x:9; --y:1; --w:5; --h:3; --fill:#177559; --rule:#0c503e; --band:#10583f; --type:#fffce6 }
+    .bubbles { --x:0; --y:5; --w:5; --h:2; --fill:#82bcf4; --rule:#4879ab; --band:#b5dcff }
+    .balance { --x:6; --y:5; --w:8; --h:2; --fill:#ffca45; --rule:#aa781c; --band:#ffdf86 }
+    .band {
+      position:absolute; left:calc(.16*var(--unit)); right:calc(.16*var(--unit)); bottom:calc(.17*var(--unit));
+      display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 6px;
+      padding:clamp(4px,.75vw,11px) clamp(5px,.9vw,13px); background:var(--band);
+    }
+    .title { grid-column:1; font:900 clamp(1.25rem,2.55vw,2.4rem)/1.05 Grandstander,system-ui,sans-serif; letter-spacing:-.035em }
+    .hint { grid-row:2; grid-column:1/-1; font-size:clamp(.94rem,1.26vw,1.15rem); font-weight:550; line-height:1.18 }
+    .play { grid-column:2; grid-row:1; width:clamp(17px,1.8vw,25px); height:auto; color:inherit }
+    .factor {
+      display:block; position:absolute; top:calc(.11*var(--unit)); left:calc(.13*var(--unit));
+      width:auto; height:clamp(12px,calc(.29*var(--unit)),23px); background:var(--fill);
+    }
+    .tall-fact { display:none }
+    .art { position:absolute; display:block; overflow:visible }
+    .rex-head { width:calc(1.95*var(--unit)); right:-2px; bottom:calc(100% - 1px) }
+    .spikes { width:calc(2.65*var(--unit)); left:calc(.22*var(--unit)); bottom:calc(100% - 1px) }
+    .feet { width:calc(4.7*var(--unit)); left:calc(.10*var(--unit)); top:calc(100% - 1px) }
+    .egg { width:calc(1.45*var(--unit)); right:calc(.35*var(--unit)); top:calc(.18*var(--unit)) }
+    .court { width:calc(2.7*var(--unit)); right:calc(.28*var(--unit)); top:calc(-.52*var(--unit)) }
+    .pop { width:calc(2.05*var(--unit)); left:26%; bottom:calc(100% - .23*var(--unit)) }
+    .pig { width:calc(1.5*var(--unit)); left:calc(.31*var(--unit)); bottom:calc(100% - 1px) }
+    .sheep { width:calc(1.45*var(--unit)); right:calc(.26*var(--unit)); bottom:calc(100% - 1px) }
+    .pivot { width:calc(1.1*var(--unit)); left:45%; top:calc(100% - 1px) }
+    .piece:focus-visible { z-index:2; outline:4px dashed var(--ink); outline-offset:5px }
+    @media (hover:hover) {
+      .piece:hover .title { text-decoration:underline; text-decoration-thickness:.1em; text-underline-offset:.13em }
+      .piece:hover .rex-head,.piece:hover .pop,.piece:hover .sheep { animation:nod .32s ease-out; transform-origin:50% 100% }
+    }
+    @keyframes nod { 40% { transform:rotate(-4deg) } }
+    .piece:active { outline:2px solid var(--ink); outline-offset:1px }
+    .piece:active::after { transform:scaleY(.25) }
+    .piece:active .band { background:var(--ink); color:#fffbe9 }
+    @media (orientation:portrait), (max-width:720px) {
+      main {
+        width:min(calc(100% - 28px),max(300px,calc((100svh - 126px) * .66)),760px);
+        padding-block:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));
+      }
+      header { flex-direction:column; align-items:flex-start; gap:8px; padding-bottom:12px }
+      h1 { width:min(100%,565px) } .invite { margin:0; font-size:clamp(1rem,3vw,1.35rem) }
+      .board { --unit:calc(100cqw / 9); --rows:13.6 }
+      .rex { --x:0; --y:1; --w:5; --h:5 }
+      .chalk { --x:6; --y:1; --w:3; --h:8 }
+      .bubbles { --x:0; --y:7; --w:5; --h:2 }
+      .balance { --x:0; --y:10; --w:9; --h:3 }
+      .wide-fact { display:none } .tall-fact { display:inline }
+      .title { font-size:clamp(1.1rem,5.45vw,2.25rem) }
+      .hint { font-size:clamp(15px,2.8vw,1.16rem) }
+      .band { padding:clamp(4px,.95vw,9px); gap:3px 4px }
+      .court { width:94%; right:2%; top:calc(.72*var(--unit)) }
+      .chalk .band { grid-template-columns:minmax(0,1fr); gap:5px }
+      .chalk .play { grid-column:1; grid-row:3; margin-top:2px }
+      .egg { width:calc(1.8*var(--unit)); top:calc(.75*var(--unit)) }
+    }
+    @media (max-width:420px) {
+      .bubbles .band { bottom:4px; padding-block:3px }
+      .factor { height:11px; top:3px }
+      .piece::after { height:3px }
+    }
+    @media (max-width:350px) {
+      main { width:calc(100% - 18px) }
+      .chalk .band { left:2px; right:2px }
+    }
+    @media (orientation:portrait) and (min-width:541px) {
+      main { width:min(calc(100% - 40px),max(420px,calc((100svh - 156px) * .66)),760px) }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important } }
+    @media (forced-colors:active) {
+      h1 svg { display:none } h1 { line-height:1.1 }
+      h1 .sr { position:static; clip-path:none; white-space:normal }
+      .piece { color:LinkText } .title { -webkit-text-stroke:0 }
+    }
+  </style>
 </head>
 <body>
-
-<header>
-  <h1>Mate<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke-linecap="round" stroke-width="5"><path d="M5 5l11 11M16 5L5 16" stroke="#241d15" transform="translate(1.3 1.5)"/><path d="M5 5l11 11M16 5L5 16" stroke="#f2b707"/></g></svg></h1>
-  <p class="about"><span>Pentru 6–11 ani</span><span>Fără reclame</span></p>
-</header>
-
-<main>
-  <a class="plate rex" href="pasii-lui-rex/" aria-label="Pașii lui Rex: tabla înmulțirii până la 10 × 10. Joacă.">
-    <img src="art/rex.jpg" alt="" width="864" height="1296" decoding="async" fetchpriority="high" />
-    <div class="billing">
-      <div class="words">
-        <div class="strip"><span>Pașii lui Rex</span></div>
-        <p class="hook">Sari din 8 în 8 și găsește oul ascuns.</p>
-      </div>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
+  <svg class="library" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Stepped display letters; the numerals below follow the court's monoline stencil. -->
+      <path id="M" d="M1 0h11l12 20L36 0h11v48H34V22L24 38 14 22v26H1Z"/>
+      <path id="a" fill-rule="evenodd" d="M0 21 9 12h16l3 4v-4h11v36H28v-4l-4 4H9l-9-9Zm12 3v12l3 3h7l5-5v-8l-4-4h-8Z"/>
+      <path id="t" d="M7 3h12v10h11v10H19v12l3 3h8v10H15l-8-8V23H0V13h7Z"/>
+      <path id="e" fill-rule="evenodd" d="M0 22 9 12h20l8 9v12H12v3l3 3h19v9H9L0 39Zm12 1v3h13v-3l-2-2h-9Z"/>
+      <path id="p" fill-rule="evenodd" d="M0 12h11v4l5-4h14l9 9v18l-9 9H12v13H0Zm12 15v11h12l3-3v-9l-4-4h-5Z"/>
+      <path id="r" d="M1 12h11v6l7-6h10v12H19l-6 6v18H1Z"/>
+      <path id="two" d="M1 2.9C1 1.1 6.1.6 6.1 3.1c0 1.8-2.8 3-5.2 6H6.3"/>
+      <path id="three" d="M1 2.2C2.7.5 6 1 5.9 3c-.1 1.4-1.5 2-2.5 2 1.3 0 2.8.7 2.8 2.1 0 2-3.4 2.8-5.3 1.1"/>
+      <path id="five" d="M6 1H1.6l-.3 3.5C3.1 3.6 6.2 4.1 6.2 6.6c0 2.3-2.8 3.3-5.1 1.8"/>
+      <path id="eight" d="M3.5 4.9C2 4.9 1 4 1 2.9c0-1.2 1.2-2.1 2.5-2.1s2.5 1 2.5 2.1-1 2-2.5 2ZM3.5 4.9C1.8 4.9.7 6 .7 7.1c0 1.2 1.3 2.1 2.8 2.1s2.8-.9 2.8-2.1S5.2 4.9 3.5 4.9Z"/>
+      <path id="nine" d="M1.4 9C4 8.9 5.9 6.9 5.9 4c0-2-1.4-3.2-2.6-3.2C1.9.8.7 1.9.7 3.5c0 1.4 1.2 2.4 2.6 2.4 1.3 0 2.4-.8 2.6-1.9"/>
+      <path id="seven" d="M.8 1h5.6L3 9.1"/><path id="times" d="m1.3 2.8 4.4 4.4m0-4.4L1.3 7.2"/>
+      <g id="fact-rex-wide"><use href="#three"/><use href="#times" x="9"/><use href="#eight" x="18"/></g>
+      <g id="fact-rex-tall"><use href="#five"/><use href="#times" x="9"/><use href="#five" x="18"/></g>
+      <g id="fact-court-wide"><use href="#three"/><use href="#times" x="9"/><use href="#five" x="18"/></g>
+      <g id="fact-court-tall"><use href="#eight"/><use href="#times" x="9"/><use href="#three" x="18"/></g>
+      <g id="fact-pop"><use href="#two"/><use href="#times" x="9"/><use href="#five" x="18"/></g>
+      <g id="fact-balance-wide"><use href="#two"/><use href="#times" x="9"/><use href="#eight" x="18"/></g>
+      <g id="fact-balance-tall"><use href="#three"/><use href="#times" x="9"/><use href="#nine" x="18"/></g>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M0 0h24v24H0Z" fill="currentColor"/><path d="m8 5 11 7-11 7Z" fill="var(--band)"/></symbol>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <h1><span class="sr">Mate pe pătrate</span>
+        <svg viewBox="-1 -2 525 67" aria-hidden="true">
+          <g fill="#24313c"><use href="#M"/><use href="#a" x="51"/><use href="#t" x="95"/><use href="#e" x="129"/></g>
+          <g transform="translate(178 9) rotate(-5 30 18)">
+            <path d="M0 4h60v34H0Z" fill="#ffd375"/>
+            <g transform="translate(9 -1) scale(.52)" fill="#24313c"><use href="#p"/><use href="#e" x="44"/></g>
+          </g>
+          <g transform="translate(252)" fill="#186854">
+            <use href="#p"/><use href="#a" x="44"/><path d="m49-1 6 4h12l6-4v6l-5 4H54l-5-4Z"/>
+            <use href="#t" x="88"/><use href="#r" x="122"/><use href="#a" x="156"/>
+            <use href="#t" x="200"/><use href="#e" x="234"/>
+          </g>
+        </svg>
+      </h1>
+      <p class="invite" id="choose">Alege o piesă și joacă!</p>
+    </header>
+    <div class="board-wrap">
+      <nav class="board" aria-labelledby="choose">
+        <a class="piece rex" href="pasii-lui-rex/index.html">
+          <svg class="art spikes" viewBox="0 0 102 24" aria-hidden="true"><path d="m0 24 11-13 12 13 13-21 17 21L66 8l13 16 11-12 12 12" fill="#186854"/></svg>
+          <svg class="art rex-head" viewBox="0 0 110 61" aria-hidden="true">
+            <path d="M2 61V45l15-3 9-27L40 4h26l9 6h28l6 7v18l-8 9H73v9l-7 8Z" fill="#ff825f" stroke="#24313c" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="m77 35 25-1-6 7H80Z" fill="#24313c"/><path d="m86 35 4 5 3-5Z" fill="#fffae7"/>
+            <path d="M49 11h16l4 4v11l-5 4H50l-5-5v-9Z" fill="#fffae7"/>
+            <path d="M60 14h6v12h-6zm39 3h4v4h-4Z" fill="#24313c"/>
+            <path d="M25 42h6v6h-6zm8-8h6v6h-6z" fill="#be5443"/>
+          </svg>
+          <svg class="art feet" viewBox="0 0 160 19" aria-hidden="true"><path d="M2 0h14l-2 7h10v9H0Zm124 0h12v7h13v9h-25Z" fill="#24313c"/></svg>
+          <svg class="art egg" viewBox="0 0 83 48" aria-hidden="true">
+            <path d="M29 36 42 13l10-7 10 4 12 20-2 11-9 5H40Z" fill="#ffdb72" stroke="#24313c" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="m34 31 11-3 5 6 6-7 8 3m-16-11 4-3" stroke="#be5839" fill="none" stroke-width="2.7"/>
+            <path d="m6 29 5-6 4 3-5 6zm10 6 5-6 4 3-5 6Z" fill="#ab4a39"/>
+          </svg>
+          <svg class="factor" viewBox="-1 -1 28 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use class="wide-fact" href="#fact-rex-wide"/><use class="tall-fact" href="#fact-rex-tall"/></svg>
+          <span class="band"><span class="title">Pașii lui Rex</span><span class="hint">Sari din 8 în 8.</span><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg></span>
+        </a>
+        <a class="piece chalk" href="teren-de-creta/index.html">
+          <svg class="art court" viewBox="0 0 124 98" aria-hidden="true">
+            <path d="M7 67h45v25H7Z" stroke="#fffce5" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 3"/>
+            <path d="M13 74h24v12H13Z" fill="#b9ddaa"/><path d="M25 74v12" fill="none" stroke="#177559" stroke-width="2"/>
+            <path d="m61 48-13-5-8 5m36 13 10 8 10-4" stroke="#24313c" stroke-width="4" stroke-linecap="square" fill="none"/>
+            <path d="m48 69 37-60q3-5 9-3l19 11q5 3 1 9L75 84l-31 10Z" fill="#ff765b" stroke="#24313c" stroke-width="3" stroke-linejoin="round"/>
+            <path d="m49 69 26 15-31 10Z" fill="#fffce5" stroke="#24313c" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="m81 15 28 16" stroke="#24313c" stroke-width="3"/>
+            <path d="M72 31q9-8 15 2l-4 9q-10 5-14-4Zm14 9q8-10 15-1l-4 11q-10 3-14-4Z" fill="#fffce5"/>
+            <path d="m77 35 4 1-3 6-4-1zm14 7 4 1-3 6-4-1Z" fill="#24313c"/>
+            <path d="m68 49 14 7-6 4-8-4Z" fill="#24313c"/>
+            <path d="m106 55 12 1m-15 5 9 5" stroke="#fffce5" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="factor" viewBox="-1 -1 28 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use class="wide-fact" href="#fact-court-wide"/><use class="tall-fact" href="#fact-court-tall"/></svg>
+          <span class="band"><span class="title">Terenul de Cretă</span><span class="hint">Dă formă lui 12.</span><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg></span>
+        </a>
+        <a class="piece bubbles" href="bule-de-10/index.html">
+          <svg class="art pop" viewBox="0 0 126 62" aria-hidden="true">
+            <path d="M8 40q0-19 18-24 13-5 26 3 11 7 18-3 9-14 25-12 22 1 25 23 3 18-13 26-11 7-23 2-13-5-22 0-13 8-24 4-30 6-30-19Z" fill="#ff8869" stroke="#24313c" stroke-width="3"/>
+            <path d="M68 20q11-17 25-13 20 1 24 21 3 15-13 23-10 5-20 1-12-5-20-2-5-14 4-30Z" fill="#22745e"/>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#three" transform="translate(19 21) scale(3.2)" stroke="#24313c" stroke-width="1.6"/>
+              <use href="#seven" transform="translate(84 11) scale(3.8)" stroke="#fffce5" stroke-width="1.6"/></g>
+            <g fill="#fffce5" stroke="#24313c" stroke-width="1.7"><ellipse cx="53" cy="27" rx="6.3" ry="7.5"/><ellipse cx="65" cy="26" rx="6.3" ry="7.5"/></g>
+            <path d="M53 25h3v6h-3zm9-1h3v6h-3zm-9 14 13-2q-2 13-13 2Z" fill="#24313c"/>
+            <path d="m7 16-5-4m15-1-2-7m102 11 7-4" fill="none" stroke="#24313c" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="factor" viewBox="-1 -1 28 12" aria-hidden="true"><use href="#fact-pop" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="band"><span class="title">Bule de 10</span><span class="hint">Perechi pentru 10.</span><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg></span>
+        </a>
+        <a class="piece balance" href="balansoarul/index.html">
+          <svg class="art pig" viewBox="0 0 72 43" aria-hidden="true">
+            <path d="M9 35V21l7-8L13 2l13 7h13l9 8 12 1v13l-9 2-3 9h-8l-1-8H25v8h-9l-1-7Z" fill="#f79472" stroke="#24313c" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M10 24q-10 4-8-3 2-4 5 0" fill="none" stroke="#24313c" stroke-width="2.5"/>
+            <path d="M43 18h4v4h-4zm11 4h3v5h-3Z" fill="#24313c"/>
+          </svg>
+          <svg class="art sheep" viewBox="0 0 69 44" aria-hidden="true">
+            <path d="M16 17q-3-7 5-10 4-8 13-4 8-5 15 2 10-1 11 8 8 5 2 13-3 7-11 5v10h-7V31H32v11h-7V31l-9-3Z" fill="#fffae7" stroke="#24313c" stroke-width="2.4"/>
+            <path d="m9 15-7-2 3 8 5 1-1 12 10-1 6-10-4-9Z" fill="#24313c"/><path d="M14 20h4v4h-4Z" fill="#fffae7"/>
+          </svg>
+          <svg class="art pivot" viewBox="0 0 47 24" aria-hidden="true"><path d="m24 0 22 23H1Z" fill="#186854"/></svg>
+          <svg class="factor" viewBox="-1 -1 28 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use class="wide-fact" href="#fact-balance-wide"/><use class="tall-fact" href="#fact-balance-tall"/></svg>
+          <span class="band"><span class="title">Balansoarul</span><span class="hint">Ține animalele în echilibru.</span><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg></span>
+        </a>
+      </nav>
     </div>
-  </a>
-
-  <a class="plate teren" href="teren-de-creta/" aria-label="Terenul de Cretă: înmulțirea ca arie. Joacă.">
-    <img src="art/teren.jpg" alt="" width="864" height="1296" decoding="async" />
-    <div class="billing">
-      <div class="words">
-        <div class="strip"><span>Terenul de Cretă</span></div>
-        <p class="hook">Trage un dreptunghi: 12 e 3 × 4.</p>
-      </div>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
-    </div>
-  </a>
-
-  <a class="plate bule" href="bule-de-10/" aria-label="Bule de 10: bulele care fac împreună 10 se sparg. Joacă.">
-    <!-- cut-paper jar of number bubbles, drawn to match the game; 3 and 7 are popping -->
-    <svg class="art" viewBox="0 0 1000 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="1000" height="1100" fill="#22465a" />
-      <path d="M40 -20V1010q0 70 70 70H890q70 0 70-70V-20" fill="#bedee2" fill-opacity=".16" stroke="#f8f1e0" stroke-opacity=".75" stroke-width="12" />
-      <path d="M85 140V900" stroke="#fff" stroke-opacity=".3" stroke-width="16" stroke-linecap="round" />
-      <g transform="translate(150 300)"><circle cx="7.6" cy="11.4" r="95" fill="#000" opacity=".22"/><circle r="95" fill="#239a83"/><circle cx="-9.5" cy="-9.5" r="81.7" fill="#38bfa4"/><ellipse cx="-39.9" cy="-43.7" rx="24.7" ry="11.4" transform="rotate(-43 -39.9 -43.7)" fill="#fff" opacity=".55"/><circle r="95" fill="none" class="ink"/><text y="6.7" font-size="102.6" fill="#241d15">6</text></g>
-      <g transform="translate(850 285)"><circle cx="4.6" cy="7" r="58" fill="#000" opacity=".22"/><circle r="58" fill="#de7840"/><circle cx="-5.8" cy="-5.8" r="49.9" fill="#ff9a5e"/><ellipse cx="-24.4" cy="-26.7" rx="15.1" ry="7" transform="rotate(-43 -24.4 -26.7)" fill="#fff" opacity=".55"/><circle r="58" fill="none" class="ink"/><text y="4.1" font-size="62.6" fill="#241d15">2</text></g>
-      <g transform="translate(280 660)"><circle cx="9.8" cy="14.8" r="123" fill="#000" opacity=".22"/><circle r="123" fill="#4f2a6f"/><circle cx="-12.3" cy="-12.3" r="105.8" fill="#6a3b91"/><ellipse cx="-51.7" cy="-56.6" rx="32" ry="14.8" transform="rotate(-43 -51.7 -56.6)" fill="#fff" opacity=".55"/><circle r="123" fill="none" class="ink"/><text y="8.6" font-size="132.8" fill="#f8f1e0">9</text></g>
-      <g transform="translate(500 660)"><circle cx="3.8" cy="5.8" r="48" fill="#000" opacity=".22"/><circle r="48" fill="#e793a5"/><circle cx="-4.8" cy="-4.8" r="41.3" fill="#ffb8c6"/><ellipse cx="-20.2" cy="-22.1" rx="12.5" ry="5.8" transform="rotate(-43 -20.2 -22.1)" fill="#fff" opacity=".55"/><circle r="48" fill="none" class="ink"/><text y="3.4" font-size="51.8" fill="#241d15">1</text></g>
-      <g transform="translate(700 690)"><circle cx="6.9" cy="10.3" r="86" fill="#000" opacity=".22"/><circle r="86" fill="#3a86c2"/><circle cx="-8.6" cy="-8.6" r="74" fill="#55a8e6"/><ellipse cx="-36.1" cy="-39.6" rx="22.4" ry="10.3" transform="rotate(-43 -36.1 -39.6)" fill="#fff" opacity=".55"/><circle r="86" fill="none" class="ink"/><text y="6" font-size="92.9" fill="#241d15">5</text></g>
-      <g opacity=".35"><!-- bottom row stays quiet under the title -->
-      <g transform="translate(520 940)"><circle cx="9.1" cy="13.7" r="114" fill="#000" opacity=".22"/><circle r="114" fill="#284a8a"/><circle cx="-11.4" cy="-11.4" r="98" fill="#3a62ad"/><ellipse cx="-47.9" cy="-52.4" rx="29.6" ry="13.7" transform="rotate(-43 -47.9 -52.4)" fill="#fff" opacity=".55"/><circle r="114" fill="none" class="ink"/><text y="8" font-size="123.1" fill="#f8f1e0">8</text></g>
-      <g transform="translate(820 930)"><circle cx="6.1" cy="9.1" r="76" fill="#000" opacity=".22"/><circle r="76" fill="#9767c2"/><circle cx="-7.6" cy="-7.6" r="65.4" fill="#bb8ae3"/><ellipse cx="-31.9" cy="-35" rx="19.8" ry="9.1" transform="rotate(-43 -31.9 -35)" fill="#fff" opacity=".55"/><circle r="76" fill="none" class="ink"/><text y="5.3" font-size="82.1" fill="#241d15">4</text></g>
-      <g transform="translate(150 960)"><circle cx="8.4" cy="12.6" r="105" fill="#000" opacity=".22"/><circle r="105" fill="#72a92c"/><circle cx="-10.5" cy="-10.5" r="90.3" fill="#93cc45"/><ellipse cx="-44.1" cy="-48.3" rx="27.3" ry="12.6" transform="rotate(-43 -44.1 -48.3)" fill="#fff" opacity=".55"/><circle r="105" fill="none" class="ink"/><text y="7.4" font-size="113.4" fill="#241d15">7</text></g>
-      </g>
-      <!-- the pair that makes 10, mid-pop -->
-      <g stroke="#f2b707" stroke-width="12" stroke-linecap="round">
-        <path d="M512 230l-14-48M560 240l20-46M600 262l46-26M470 270l-44-22" />
-      </g>
-      <g transform="translate(470 340)"><circle cx="5.4" cy="8" r="67" fill="#000" opacity=".22"/><circle r="67" fill="#be3045"/><circle cx="-6.7" cy="-6.7" r="57.6" fill="#e8495f"/><ellipse cx="-28.1" cy="-30.8" rx="17.4" ry="8" transform="rotate(-43 -28.1 -30.8)" fill="#fff" opacity=".55"/><circle r="67" fill="none" class="ink"/><text y="4.7" font-size="72.4" fill="#f8f1e0">3</text></g>
-      <g transform="translate(640 400)"><circle cx="8.4" cy="12.6" r="105" fill="#000" opacity=".22"/><circle r="105" fill="#72a92c"/><circle cx="-10.5" cy="-10.5" r="90.3" fill="#93cc45"/><ellipse cx="-44.1" cy="-48.3" rx="27.3" ry="12.6" transform="rotate(-43 -44.1 -48.3)" fill="#fff" opacity=".55"/><circle r="105" fill="none" class="ink"/><text y="7.4" font-size="113.4" fill="#241d15">7</text></g>
-      <g fill="#f2b707"><rect x="760" y="250" width="22" height="14" transform="rotate(30 771 257)"/><rect x="420" y="215" width="18" height="12" transform="rotate(-25 429 221)"/><rect x="700" y="210" width="16" height="11" transform="rotate(12 708 215)"/></g>
-      <g transform="translate(330 478) rotate(-4)">
-        <rect x="-150" y="-44" width="300" height="88" rx="10" fill="#f8f1e0" class="ink" style="stroke-width:6" />
-        <text y="4" font-size="62" fill="#241d15">3 + 7 = 10</text>
-      </g>
-    </svg>
-    <div class="billing">
-      <div class="words">
-        <div class="strip"><span>Bule de 10</span></div>
-        <p class="hook">Bulele care fac împreună 10 se sparg.</p>
-      </div>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
-    </div>
-  </a>
-
-  <a class="plate balansoar" href="balansoarul/" aria-label="Balansoarul: înmulțirea ca pârghie, la circ. Joacă.">
-    <img src="art/balansoar.jpg" alt="" width="864" height="1296" decoding="async" />
-    <div class="billing">
-      <div class="words">
-        <div class="strip"><span>Balansoarul</span></div>
-        <p class="hook">Purcelul 3 pe locul 4 ține cât oaia 4 pe locul 3.</p>
-      </div>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.2v13.6L16.4 10z"/></svg></span>
-    </div>
-  </a>
-</main>
-
+  </main>
 </body>
 </html>
