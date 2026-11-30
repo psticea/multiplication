@@ -256,7 +256,7 @@ function stoneSprites(L, V) {
     paper(g, side, P.stoneSide, { sx: 1.5, sy: 3.5, shadowCol: 'rgba(14,8,3,.40)' });
     const top = tornBlob(cx, cy, rx, ry, 1.3, rnd, 3.2, 26);
     paper(g, top, k === 0 ? shade(P.stone, 0.9) : P.stone, { shadow: false, rim: P.stoneRim, rimW: 2.2 });
-    grain(g, 0, 0, w, h, 1);
+    grain(g, 0, 0, w, h, 0.56);
     if (k >= 1 && !b.fog) {
       const txt = String(b.S * k);
       const fs = Math.round(r * (txt.length > 2 ? 0.78 : 0.92));
@@ -282,7 +282,7 @@ function stoneSprites(L, V) {
 }
 
 function drawStones(g, L, V) {
-  const b = V.board, sp = stoneSprites(L, V), t = V.t;
+  const b = V.board, P = V.pal, sp = stoneSprites(L, V), t = V.t;
   for (let k = 0; k <= 10; k++) {
     const n = L.nodes[k], s = sp[k], st = V.stones[k];
     const cr = st.crumble;
@@ -302,6 +302,14 @@ function drawStones(g, L, V) {
     g.globalAlpha = a;
     g.translate(n.x, n.y + dy); g.scale(sc, sc);
     g.drawImage(s.c, -s.ox, -s.oy, s.w, s.h);
+    if (b.scoutStone && k === b.scoutStone && !b.dug[k] && cr < 0) {
+      g.fillStyle = '#ffe29b';
+      g.beginPath(); g.ellipse(0, L.r * 0.21, L.r * 0.65, L.r * 0.39, 0, 0, TAU); g.fill();
+      g.fillStyle = P.ink;
+      g.font = '900 ' + Math.round(L.r * 0.75) + 'px ' + DISPLAY;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(b.S * k), 0, L.r * 0.24, L.r * 1.17);
+    }
     g.restore();
     if (k === V.next && V.canAct && V.hint > 0) footprint(g, n.x, n.y - L.r * 1.05 - Math.abs(Math.sin(t * 5)) * L.r * 0.25, L.r * 0.5, V.hint);
     /* a dug hole on the stone Rex stands on */
@@ -342,6 +350,13 @@ function drawNest(g, L, V, mode) {
   const n = L.nodes[11], r = L.r, w = r * 1.55;
   const x = n.x, y = n.y + r * 0.1;
   if (mode === 'back') {
+    const b = V.board;
+    if (V.canAct && (b.at === 10 || b.found + b.lost === b.eggs.length || b.paws === 0)) {
+      const light = g.createRadialGradient(x, y, r * 0.5, x, y, r * 1.9);
+      light.addColorStop(0, '#ffdc85');
+      light.addColorStop(1, 'rgba(255,220,133,0)');
+      g.fillStyle = light; g.beginPath(); g.ellipse(x, y, r * 1.9, r * 1.2, 0, 0, TAU); g.fill();
+    }
     g.fillStyle = 'rgba(14,8,3,.35)';
     g.beginPath(); g.ellipse(x + 2, y + r * 0.42, w * 1.05, r * 0.32, 0, 0, TAU); g.fill();
     g.fillStyle = '#3b2414';
@@ -379,7 +394,7 @@ function drawMama(g, L, V) {
   const n = L.nodes[11], r = L.r;
   const m = V.mama;
   const s = r * 2.3;
-  const x = n.x + r * 0.55, y = n.y - r * 0.05;
+  const x = Math.min(n.x + r * 0.55, L.W - s * 0.93), y = n.y - r * 0.05;
   let dy = 0, look = 0, happy = false, oops = false, squash = 0;
   if (m.kind === 'cheer') { dy = -Math.abs(Math.sin(m.t * 8)) * r * 0.5 * Math.max(0, 1 - m.t / 1.6); happy = true; squash = -Math.sin(m.t * 8) * 0.5 * Math.max(0, 1 - m.t / 1.6); }
   else if (m.kind === 'lean') { look = 1; }
@@ -397,11 +412,12 @@ function sparkle(g, x, y, s, t) {
 const BACK = [[-0.2, -0.74], [0.2, -1.02], [-0.42, -0.5], [0.02, -1.22], [-0.05, -0.92]];
 function drawRexAndBack(g, L, V) {
   const R = V.rex, s = L.r * 2.2;
-  dino(g, R.x, R.y, s, R.dir, { col: REX_COL, t: V.t, walk: R.walk, squash: R.squash, dig: R.dig, happy: R.happy, oops: R.oops, blink: blinkAt(V.t), look: R.look });
+  const x = clamp(R.x, s * (R.dir > 0 ? 0.92 : 0.66), L.W - s * (R.dir > 0 ? 0.66 : 0.92));
+  dino(g, x, R.y, s, R.dir, { col: REX_COL, t: V.t, walk: R.walk, squash: R.squash, dig: R.dig, happy: R.happy, oops: R.oops, blink: blinkAt(V.t), look: R.look });
   const sq = R.squash || 0;
   for (let i = 0; i < V.back.length && i < BACK.length; i++) {
     const bb = V.back[i];
-    let bx = R.x + BACK[i][0] * s * R.dir, by = R.y + BACK[i][1] * s * (1 - sq * 0.16) + R.dig * s * 0.1;
+    let bx = x + BACK[i][0] * s * R.dir, by = R.y + BACK[i][1] * s * (1 - sq * 0.16) + R.dig * s * 0.1;
     if (bb.t < 1) { /* flying up from the egg */
       const p = ease(bb.t);
       bx = bb.fx + (bx - bb.fx) * p; by = bb.fy + (by - bb.fy) * p - Math.sin(p * Math.PI) * L.r * 1.6;
@@ -409,24 +425,6 @@ function drawRexAndBack(g, L, V) {
     const bob = Math.sin(V.t * 4 + i) * s * 0.012;
     dino(g, bx, by + bob, s * 0.36, R.dir, { col: bb.golden ? GOLD_COL : BABY_COLS[bb.col % BABY_COLS.length], t: V.t + i * 0.7, blink: blinkAt(V.t + i * 1.7), happy: R.happy });
   }
-}
-
-/* the paw bubble over Rex: tap it (or Rex) to dig */
-function drawPawBubble(g, L, V) {
-  const pb = V.pawBubble;
-  if (!pb || pb.a <= 0.01) return;
-  const r = pb.r;
-  g.save(); g.globalAlpha = pb.a;
-  g.translate(pb.x, pb.y);
-  const sc = 1 + Math.sin(V.t * 4.5) * 0.04 * pb.pulse + (V.hint > 0 ? Math.abs(Math.sin(V.t * 5)) * 0.12 * V.hint : 0);
-  g.scale(sc, sc);
-  const rnd = rngFrom(99);
-  paper(g, tornBlob(0, 0, r, r, 1, rnd, 2, 28), '#fff4dc', { rim: '#ffffff', rimW: 2, sx: 1.5, sy: 3 });
-  /* little tail pointing at Rex */
-  const tail = new Path2D(); tail.moveTo(-r * 0.3, r * 0.82); tail.lineTo(0, r * 1.35); tail.lineTo(r * 0.3, r * 0.82); tail.closePath();
-  g.fillStyle = '#fff4dc'; g.fill(tail);
-  paw(g, 0, r * 0.05, r * 1.15, pb.gold ? 'gold' : 'full');
-  g.restore();
 }
 
 /* ---- pops: eggs out of the ground, fossils, lost eggs -------------------- */
@@ -521,7 +519,7 @@ function plaqueSheet(L) {
   const rnd = rngFrom(2024);
   const p = tornPath([[pad, pad], [pad + Q.w, pad], [pad + Q.w, pad + Q.h], [pad, pad + Q.h]], true, 1.6, 7, rnd);
   paper(g, p, '#f6ecd4', { rim: '#fffaf0', rimW: 2.4, sx: 2.5, sy: 5, shadowCol: 'rgba(10,6,2,.38)' });
-  grain(g, 0, 0, Q.w + pad * 2, Q.h + pad * 2, 1);
+  grain(g, 0, 0, Q.w + pad * 2, Q.h + pad * 2, 0.44);
   /* two strips of paper tape */
   for (const [tx, ang] of [[pad + 22, -0.5], [pad + Q.w - 22, 0.45]]) {
     g.save(); g.translate(tx, pad + 2); g.rotate(ang);
@@ -572,6 +570,16 @@ function drawPlaque(g, L, V) {
     paw(g, 0, 0, pw.size, state);
     g.restore();
   }
+  const gx = L.land ? Q.x + Q.w - 24 : pw.x + (b.pawsMax - 1) * pw.gap + 29;
+  const gy = L.land ? Q.y + 21 : pw.y;
+  g.save();
+  g.globalAlpha = V.goldOk ? 1 : 0.45;
+  egg(g, gx, gy, pw.size * 1.12, { gold: true, seed: 33 });
+  if (!V.goldOk) {
+    g.strokeStyle = '#542b17'; g.lineWidth = 2.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(gx - 6, gy + 8); g.lineTo(gx + 6, gy - 8); g.stroke();
+  }
+  g.restore();
   /* board progress: four suns going down */
   const pr = lay.progress;
   for (let i = 0; i < 4; i++) {
@@ -619,13 +627,24 @@ function token(g, T, e, b, V, anim, P) {
     g.fillText('↺ ' + (b.fog ? b.S + '×' + e.N : e.P), cx, T.y + T.h + h * 0.03);
   } else {
     egg(g, cx, cy, h, { seed: e.N * 13 + b.S });
-    const fs = Math.round(h * (label.length > 4 ? 0.25 : label.length > 3 ? 0.28 : 0.32));
+    const example = V.boardIdx === 0 && e.N === 2 && !b.fog;
+    const fs = Math.round(h * (label.length > 4 ? 0.32 : label.length > 3 ? 0.38 : 0.44));
+    const ty = cy + h * (example ? -0.07 : 0.06);
     g.font = '900 ' + fs + 'px ' + DISPLAY;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(255,250,236,.9)';
-    g.fillText(label, cx, cy + h * 0.06 + 1.2);
+    g.strokeStyle = '#fff5dc'; g.lineWidth = Math.max(2, fs * 0.13); g.lineJoin = 'round';
+    g.strokeText(label, cx, ty, T.w * 1.18);
     g.fillStyle = '#3b230f';
-    g.fillText(label, cx, cy + h * 0.06);
+    g.fillText(label, cx, ty, T.w * 1.18);
+    if (example) {
+      const dot = Math.min(h * 0.034, h * 0.23 / b.S);
+      g.fillStyle = '#8a4a24';
+      for (let row = 0; row < 2; row++) for (let col = 0; col < b.S; col++) {
+        g.beginPath();
+        g.arc(cx + (col - (b.S - 1) / 2) * dot * 2.8, cy + h * 0.22 + row * dot * 3, dot, 0, TAU);
+        g.fill();
+      }
+    }
   }
   g.restore();
 }
@@ -683,6 +702,6 @@ function drawHand(g, L, V) {
 
 function resetCaches() { stoneCache = { key: '', sprites: [] }; plaqueCache = { key: '', c: null }; }
 
-Rex.Actors = { dino, egg, paw, fossil, drawStones, drawNest, drawMama, drawRexAndBack, drawPawBubble, drawPops, drawParticles, drawPlaque, drawMessage, drawHand, sparkle, resetCaches,
+Rex.Actors = { dino, egg, paw, fossil, drawStones, drawNest, drawMama, drawRexAndBack, drawPops, drawParticles, drawPlaque, drawMessage, drawHand, sparkle, resetCaches,
                REX_COL, MAMA_COL, BABY_COLS, GOLD_COL, GOLD };
 })(window);

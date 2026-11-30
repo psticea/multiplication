@@ -5,6 +5,7 @@
 const Rex = window.Rex, Sim = Rex.Sim, World = Rex.World, A = Rex.Actors, Sound = Rex.Sound;
 const $ = id => document.getElementById(id);
 const bgC = $('bg'), fgC = $('fg');
+const trailActions = $('trailActions'), digBtn = $('digBtn'), scoutBtn = $('scoutBtn');
 const bctx = bgC.getContext('2d'), ctx = fgC.getContext('2d');
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
@@ -14,12 +15,12 @@ const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
 /* named so the feel can be re-tuned without reading the code */
 const FEEL = {
-  hopS: 0.36,          // one hop to the next stone
-  runHopS: 0.21,       // each hop on the way to a stone further ahead
+  hopS: 0.31,          // one hop to the next stone
+  runHopS: 0.17,       // each hop on the way to a stone further ahead
   hopLift: 1.05,       // in stone radii
-  digS: 0.5,           // scratching before the ground answers
-  hatchS: 1.05,        // egg up, wobble, crack, baby out
-  fossilS: 0.7,
+  digS: 0.36,          // scratching before the ground answers
+  hatchS: 0.88,        // egg up, wobble, crack, baby out
+  fossilS: 0.56,
   crackAt: 0.72,       // fraction of the hatch when the shell breaks
   babyFlyS: 0.5,
   crumbleS: 0.9,
@@ -29,7 +30,7 @@ const FEEL = {
   gateS: 0.4,          // input ignored after a board appears or a screen closes
   turnS: 0.5,          // each half of the page turn between boards
   nestHopS: 0.26,
-  endHoldS: 0.9,
+  endHoldS: 0.68,
   shakePx: 2, shakeS: 0.12,
 };
 const STEP = 1 / 120;
@@ -65,10 +66,10 @@ function layout() {
     L.plaque = Q;
     L.skyTop = Q.y + Q.h + 4;
     L.r = clamp(Math.min(W * 0.075, H * 0.041), 17, 46);
-    L.horizon = Math.max(H * 0.29, L.skyTop + L.r * 2.6);
+    L.horizon = Math.max(H * 0.33, L.skyTop + L.r * 2.6);
     L.tagAt = { x: W / 2, y: Q.y + Q.h + 8, fs: clamp(Math.round(W * 0.04), 14, 18), maxW: W - 24 };
     areaX = 0; areaW = W;
-    rowTop = L.horizon + L.r * 3.0; rowBot = H - sab - L.r * 1.7;
+    rowTop = L.horizon + L.r * 2.3; rowBot = H - sab - Math.max(82, L.r * 1.7);
   } else {
     const Q = { x: 10 + sal, y: 10 + sat, w: clamp(W * 0.3, 226, 390), h: H - 20 - sat - sab };
     L.plaque = Q;
@@ -96,6 +97,7 @@ function layout() {
   L.sunX = areaX + areaW * 0.36;
   L.volX = areaX + areaW * (L.land ? 0.88 : 0.84);
   L.bulge = Math.min(gap / 2, mx * 0.85);
+  trailActions.style.setProperty('--action-x', (L.land ? L.plaque.x + L.plaque.w / 2 : W / 2) + 'px');
 }
 
 /* a point on the trail between stone i and i+1; row changes curve out past the edge */
@@ -118,7 +120,7 @@ L.plaqueLayout = function (n, pawsMax) {
     out.paws = { x: Q.x + 16 + pawSize * 0.5, y: Q.y + Q.h - pawSize * 0.95, size: pawSize, gap: pawSize * 1.55 };
     out.progress = { x: Q.x + Q.w - 16 - 3 * 15, y: Q.y + Q.h - pawSize * 0.95, gap: 15, r: 4.5 };
     const top = Q.y + 12, bottom = out.paws.y - pawSize * 1.1;
-    const badgeR = clamp((bottom - top) * 0.3, 16, 26);
+    const badgeR = clamp((bottom - top) * 0.25, 16, 22);
     out.badge = { x: Q.x + 14 + badgeR, y: top + (bottom - top) * 0.42, r: badgeR };
     const x0 = out.badge.x + badgeR + 10, x1 = Q.x + Q.w - 8;
     const slot = (x1 - x0) / n;
@@ -132,7 +134,7 @@ L.plaqueLayout = function (n, pawsMax) {
     out.progress = { x: Q.x + Q.w / 2 - 1.5 * 16, y: Q.y + 20, gap: 16, r: 5 };
     const badgeR = clamp(Q.w * 0.09, 18, 28);
     out.badge = { x: Q.x + Q.w / 2, y: Q.y + 34 + badgeR, r: badgeR };
-    out.paws = { x: Q.x + Q.w / 2 - (pawsMax - 1) * pawSize * 0.78, y: Q.y + Q.h - pawSize * 1.2, size: pawSize, gap: pawSize * 1.56 };
+    out.paws = { x: Q.x + Q.w / 2 - (pawsMax - 1) * pawSize * 0.78, y: Q.y + Q.h - 50 - pawSize * 1.2, size: pawSize, gap: pawSize * 1.56 };
     const top = out.badge.y + badgeR + 14, bottom = out.paws.y - pawSize * 1.3;
     const perRow = 2, rows = Math.ceil(n / perRow);
     const cellW = (Q.w - 24) / perRow;
@@ -157,7 +159,7 @@ const V = {
   t: 0, board: null, boardIdx: 0, pal: World.PALETTES[0],
   rex: { x: 0, y: 0, dir: 1, walk: 0, squash: 0, dig: 0, happy: false, oops: false, look: 0 },
   back: [], nest: [], stones: [], pops: [], parts: [], tokenAnim: {}, tokenBaby: {}, shownFound: {}, shownLost: {}, goldOk: true, pawPop: [],
-  mama: { kind: 'watch', t: 0 }, next: 1, canAct: false, hint: 0, idle: 0, pawBubble: null, msg: null, hand: null, demo: null, turn: null,
+  mama: { kind: 'watch', t: 0 }, next: 1, canAct: false, canDig: false, hint: 0, idle: 0, msg: null, hand: null, demo: null, turn: null,
 };
 let babyColour = 0;
 
@@ -198,7 +200,7 @@ function smoke(x, y, size) {
 function paintBg() {
   bctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
   const b = V.board;
-  World.paintBackground(bctx, L, V.boardIdx, G.run ? G.run.seed : 7, b ? b.S : 3);
+  World.paintBackground(bctx, L, V.boardIdx, G.run ? G.run.seed : 7, b ? b.S : 3, b && b.fog);
 }
 
 function setupBoard() {
@@ -289,6 +291,7 @@ function crumble(k) {
 }
 function lostEgg(e) {
   const b = G.run.board;
+  V.goldOk = false;
   V.pops.push({ kind: 'lost', k: e.k, t: 0, side: -V.rex.dir, label: b.S + '×' + e.N + '=' + e.P });
   Sound.lost();
   schedule(FEEL.lostRevealS, () => { V.shownLost[e.N] = true; V.tokenAnim[b.eggs.indexOf(b.eggs.find(x => x.N === e.N))] = 0.001; });
@@ -298,14 +301,11 @@ function lostEgg(e) {
 /* ---- digs ------------------------------------------------------------------ */
 function canDig() {
   const b = G.run && G.run.board;
-  return G.phase === 'play' && !M.moving && M.busy <= 0 && !M.digPending && b && b.at >= 1 && b.at <= 10 && !b.dug[b.at] && b.paws > 0 && M.target <= b.at;
+  return G.phase === 'play' && !M.moving && M.busy <= 0 && !M.digPending && M.dropT >= 1 &&
+    b && b.at >= 1 && b.at <= 10 && !b.dug[b.at] && b.paws > 0 && M.target <= b.at;
 }
 function tryDig() {
-  const b = G.run && G.run.board;
-  if (G.phase !== 'play' || M.moving || M.busy > 0 || M.digPending || !b) return false;
-  if (b.at < 1 || b.at > 10) return false;
-  if (b.dug[b.at]) { Sound.nope(); M.oopsT = 0.6; return false; }
-  if (b.paws <= 0) { Sound.nope(); msg('Nu mai ai labe. Sari până la Mama!'); return false; }
+  const b = G.run.board;
   const spentIdx = b.pawsMax - b.paws;
   const ev = Sim.step(G.run, 'dig');
   V.pawPop[spentIdx] = 0.001;
@@ -326,6 +326,31 @@ function tryDig() {
     }
   });
   return true;
+}
+function tryScout() {
+  const b = G.run && G.run.board;
+  if (!b || !V.canAct || G.paused || performance.now() < G.gate) return;
+  const [event] = Sim.step(G.run, 'scout');
+  if (!event) return;
+  V.goldOk = false;
+  V.pawPop[b.pawsMax - 1] = 0.001;
+  const n = L.nodes[event.k];
+  burst(n.x, n.y - L.r * 0.2, 8, 'spark', ['#ffe08a', '#fff3c4'], L.r * 2);
+  Sound.tick();
+  msg('Indiciu: piatra ' + event.value + ' · fără ou de aur', true);
+  fgC.focus({ preventScroll: true });
+}
+function requestDig() {
+  if (G.paused || G.phase !== 'play' || performance.now() < G.gate) return;
+  Sound.unlock();
+  if (canDig()) { tryDig(); return; }
+  const b = G.run.board;
+  const cue = M.digPending ? 'Rex sapă…' :
+    M.moving || M.dropT < 1 ? 'Așteaptă să aterizeze Rex.' :
+    b.at === 0 ? 'Sari pe o piatră, apoi sapă.' :
+    b.dug[b.at] ? 'Ai săpat aici. Sari mai departe!' : 'Nu mai ai labe. Sari până la Mama!';
+  if (!V.msg) msg(cue);
+  Sound.tick();
 }
 function hatch(e) {
   const b = G.run.board;
@@ -435,23 +460,14 @@ function saveRun() {
 /* ---- input ------------------------------------------------------------------ */
 function hitTest(x, y) {
   const b = G.run.board, r = L.r;
-  const pb = V.pawBubble;
-  if (pb && pb.a > 0.3 && Math.hypot(x - pb.x, y - pb.y) < pb.r * 1.35) return { kind: 'dig' };
-  const R = V.rex;
-  if (b.at >= 1 && b.at <= 10 && Math.abs(x - R.x) < r * 1.0 && y < R.y + r * 0.35 && y > R.y - r * 2.4) return { kind: 'dig' };
   let best = -1, bd = 1e9;
   for (let k = b.at + 1; k <= 11; k++) {
     const n = L.nodes[k], d = Math.hypot(x - n.x, (y - n.y) * 1.15);
-    const reach = k === 11 ? r * 2.0 : r * 1.3;
+    const reach = k === 11 ? r * 2.0 : Math.max(26, r * 1.3);
     if (d < reach && d < bd) { bd = d; best = k; }
   }
-  if (best === 11 && b.at < 10) return { kind: 'mama' };
+  if (best === 11 && b.at < 10 && b.found + b.lost < b.eggs.length && b.paws) return { kind: 'mama' };
   if (best > 0) return { kind: 'stone', k: best };
-  /* a tap on Rex's own stone also digs */
-  if (b.at >= 1 && b.at <= 10) {
-    const n = L.nodes[b.at];
-    if (Math.hypot(x - n.x, y - n.y) < r * 1.2) return { kind: 'dig' };
-  }
   return { kind: 'none' };
 }
 function goTo(k) {
@@ -459,7 +475,10 @@ function goTo(k) {
   if (k <= b.at || k <= M.target) return;
   /* while Rex digs, taps on the trail are ignored rather than queued: a queued hop
      would carry him past the stone he is digging on */
-  if (!M.moving && (M.busy > 0 || M.digPending || G.phase !== 'play')) return;
+  if (!M.moving && (M.busy > 0 || M.digPending || G.phase !== 'play')) {
+    if (M.digPending && !V.msg) msg('Rex sapă…');
+    return;
+  }
   M.target = k;
   tryHop();
 }
@@ -473,9 +492,8 @@ function onPointer(e) {
   if (G.phase === 'boardEnd') { if (V.t >= G.endReadyAt) nextBoard(); return; }
   if (G.phase !== 'play') return;
   const h = hitTest(e.clientX, e.clientY);
-  if (h.kind === 'dig') tryDig();
-  else if (h.kind === 'stone') goTo(h.k);
-  else if (h.kind === 'mama') { mood('tilt'); Sound.tick(); }
+  if (h.kind === 'stone') goTo(h.k);
+  else if (h.kind === 'mama') { mood('tilt'); Sound.tick(); msg('Mai sunt ouă pe potecă!'); }
 }
 fgC.addEventListener('pointerdown', onPointer);
 
@@ -490,7 +508,7 @@ window.addEventListener('keydown', e => {
   if (isOpen('menu') || isOpen('start') || isOpen('end')) return;
   if (!G.run || G.paused || performance.now() < G.gate) return;
   const hop = k === 'ArrowRight' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'd' || k === 'D';
-  const dig = k === ' ' || k === 'Enter' || k === 'ArrowDown' || k === 's' || k === 'S';
+  const dig = (k === ' ' || k === 'Enter' || k === 'ArrowDown' || k === 's' || k === 'S') && e.target === fgC;
   if (!hop && !dig) return;
   e.preventDefault();
   Sound.unlock();
@@ -498,7 +516,7 @@ window.addEventListener('keydown', e => {
   if (G.phase === 'boardEnd') { if (V.t >= G.endReadyAt) nextBoard(); return; }
   if (G.phase !== 'play' || e.repeat) return;
   if (hop) { const b = G.run.board; if (b.at <= 10) goTo(Math.max(b.at, M.target) + 1); }
-  else tryDig();
+  else requestDig();
 });
 
 /* ---- the loop ------------------------------------------------------------------ */
@@ -577,15 +595,7 @@ function update(dt) {
   V.canAct = G.phase === 'play' && !M.moving && M.busy <= 0 && !M.digPending && M.dropT >= 1;
   V.next = b.at + 1 <= 11 ? b.at + 1 : -1;
   if (V.next === 11 && b.at !== 10) V.next = -1;
-  const show = canDig() && M.dropT >= 1;
-  if (!V.pawBubble) V.pawBubble = { x: 0, y: 0, r: 20, a: 0, pulse: 1, gold: false };
-  const pb = V.pawBubble;
-  pb.r = clamp(r * 0.78, 19, 30);
-  pb.x = R.x + R.dir * r * 0.15;
-  pb.y = R.y - r * 2.2 * (V.back.length > 1 ? 1.42 : 1.22) - pb.r * 1.25;
-  if (pb.y - pb.r < (L.land ? 4 : L.plaque.y + L.plaque.h + 4)) pb.y = (L.land ? 4 : L.plaque.y + L.plaque.h + 4) + pb.r;
-  pb.a = clamp(pb.a + (show ? dt / 0.18 : -dt / 0.1), 0, 1);
-  pb.gold = false;
+  V.canDig = canDig();
 
   if (V.canAct) {
     V.idle += dt;
@@ -594,39 +604,22 @@ function update(dt) {
   updateDemo(dt);
 }
 
-/* the ghost hand: first "tap the next stone", then "tap Rex to dig, or the next stone" */
+/* Point along the first two hops; at the egg the dock takes over. */
 function updateDemo(dt) {
   const D = V.demo;
   if (!D || !V.board || G.phase !== 'play') { V.hand = null; return; }
   D.t += dt;
   const b = V.board;
-  const R = V.rex, pb = V.pawBubble;
   const next = L.nodes[Math.min(11, b.at + 1)];
   let x, y, press = 0, a = 1;
-  if (D.phase === 1) {
+  if (D.phase === 1 || b.at < 2) {
     const c = D.t % 2.4;
     const from = { x: next.x + L.r * 1.6, y: next.y + L.r * 2.4 };
     const p = easeIO(clamp(c / 0.9, 0, 1));
     x = lerp(from.x, next.x, p); y = lerp(from.y, next.y, p);
     if (c > 0.95 && c < 1.4) press = (c - 0.95) / 0.45;
     a = c < 0.2 ? c / 0.2 : c > 2.1 ? (2.4 - c) / 0.3 : 1;
-  } else {
-    if (!V.canAct) { V.hand = null; return; }
-    const c = D.t % 4.4;
-    const pA = { x: pb.x, y: pb.y }, pB = { x: next.x, y: next.y };
-    if (c < 2.2) {
-      const p = easeIO(clamp(c / 0.8, 0, 1));
-      x = lerp(pA.x + L.r * 1.6, pA.x, p); y = lerp(pA.y + L.r * 1.8, pA.y, p);
-      if (c > 0.85 && c < 1.3) press = (c - 0.85) / 0.45;
-      a = c < 0.2 ? c / 0.2 : c > 1.9 ? (2.2 - c) / 0.3 : 1;
-    } else {
-      const d = c - 2.2, p = easeIO(clamp(d / 0.8, 0, 1));
-      x = lerp(pB.x + L.r * 1.6, pB.x, p); y = lerp(pB.y + L.r * 1.8, pB.y, p);
-      if (d > 0.85 && d < 1.3) press = (d - 0.85) / 0.45;
-      a = d < 0.2 ? d / 0.2 : d > 1.9 ? (2.2 - d) / 0.3 : 1;
-    }
-    if (D.t > 13) { V.demo = null; V.hand = null; return; }
-  }
+  } else { V.hand = null; return; }
   V.hand = { x, y, press: clamp(press, 0, 1), a: clamp(a, 0, 1) * 0.95 };
 }
 
@@ -661,7 +654,6 @@ function render() {
   A.drawRexAndBack(g, L, V);
   A.drawPops(g, L, V);
   A.drawParticles(g, V.parts);
-  A.drawPawBubble(g, L, V);
   g.restore();
   A.drawPlaque(g, L, V);
   A.drawMessage(g, L, V);
@@ -673,23 +665,20 @@ function render() {
 function drawTurn(g) {
   const T = V.turn, p = T.t / FEEL.turnS;
   const W = L.W, H = L.H;
-  /* in: the sheet slides over from the right; out: it slides away to the left */
-  const x0 = p < 1 ? W - easeIO(p) * (W + 80) : -40;
-  const x1 = p < 1 ? W + 40 : (W + 80) * (1 - easeIO(p - 1)) - 40;
+  const x0 = reduceMotion ? -40 : p < 1 ? W - easeIO(p) * (W + 80) : -40;
+  const x1 = reduceMotion || p < 1 ? W + 40 : (W + 80) * (1 - easeIO(p - 1)) - 40;
   if (x1 - x0 < 2) return;
   const P = World.PALETTES[Math.min(3, T.idx)];
   const rnd = Rex.Paper.rngFrom(17 + T.idx);
   const path = Rex.Paper.tornPath([[x0, -20], [x1, -20], [x1, H + 20], [x0, H + 20]], true, 7, 18, rnd);
   g.save();
+  if (reduceMotion) g.globalAlpha = 1 - Math.abs(p - 1);
   g.save(); g.translate(p < 1 ? -6 : 6, 2); g.fillStyle = 'rgba(10,6,2,.35)'; g.fill(path); g.restore();
   const gr = g.createLinearGradient(0, 0, 0, H);
   gr.addColorStop(0, P.sky[0]); gr.addColorStop(0.7, P.sky[2]); gr.addColorStop(1, P.sky[3]);
   g.fillStyle = gr; g.fill(path);
   g.clip(path);
-  const cx = W / 2, cy = H * 0.45, sr = Math.min(W, H) * 0.12;
-  g.fillStyle = P.sun;
-  g.beginPath(); g.arc(cx, cy, sr, 0, Math.PI * 2); g.fill();
-  if (P.moon) { g.fillStyle = P.sky[1]; g.beginPath(); g.arc(cx + sr * 0.45, cy - sr * 0.25, sr * 0.85, 0, Math.PI * 2); g.fill(); }
+  World.drawSkyStamp(g, W / 2, H * 0.45, Math.min(W, H) * 0.17, P, T.idx);
   g.restore();
 }
 
@@ -703,6 +692,17 @@ function frame(now) {
     let guard = 0;
     while (acc >= STEP && guard++ < 30) { update(STEP); acc -= STEP; }
   }
+  const b = G.run && G.run.board;
+  const showActions = G.phase === 'play' && !G.paused;
+  const ready = !!(showActions && V.canDig && now >= G.gate);
+  const guide = !!(ready && V.demo && b.at === 2);
+  if (trailActions.hidden === showActions) trailActions.hidden = !showActions;
+  if (digBtn.getAttribute('aria-disabled') !== String(!ready)) digBtn.setAttribute('aria-disabled', String(!ready));
+  if (digBtn.dataset.guide !== String(guide)) digBtn.dataset.guide = String(guide);
+  const showScout = showActions && b && b.fog && V.goldOk && !b.scoutStone && b.found < b.eggs.length;
+  const scoutDisabled = !showScout || !V.canAct || !Sim.canScout(b) || now < G.gate;
+  if (scoutBtn.hidden !== !showScout) scoutBtn.hidden = !showScout;
+  if (scoutBtn.disabled !== scoutDisabled) scoutBtn.disabled = scoutDisabled;
   render();
 }
 
@@ -717,7 +717,12 @@ function show(id, focusId) {
   if (focusId) { try { $(focusId).focus({ preventScroll: true }); } catch (e) { $(focusId).focus(); } }
 }
 function hide(id) { $(id).hidden = true; }
-function openMenu() { G.paused = true; show('menu', 'resumeBtn'); }
+function openMenu() {
+  G.paused = true;
+  $('restartBtn').hidden = false;
+  $('restartNote').hidden = $('confirmRestart').hidden = true;
+  show('menu', 'resumeBtn');
+}
 function closeMenu() {
   hide('menu');
   G.paused = false;
@@ -750,9 +755,9 @@ function drawStartArt() {
   c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
-  const s = h * 0.78;
-  A.dino(g, w * 0.36, h * 0.94, s, 1, { col: A.REX_COL, t: 0.4 });
-  A.dino(g, w * 0.36 - s * 0.2, h * 0.94 - s * 0.74, s * 0.36, 1, { col: A.BABY_COLS[0], t: 1, happy: true });
+  const s = h * 0.73;
+  A.dino(g, w * 0.36, h * 0.9, s, 1, { col: A.REX_COL, t: 0.4 });
+  A.dino(g, w * 0.36 - s * 0.2, h * 0.9 - s * 0.74, s * 0.36, 1, { col: A.BABY_COLS[0], t: 1, happy: true });
   A.egg(g, w * 0.7, h * 0.66, h * 0.5, { seed: 3, crack: 0.6 });
   A.egg(g, w * 0.86, h * 0.76, h * 0.32, { seed: 9, gold: true });
 }
@@ -792,7 +797,7 @@ function showEnd() {
     d.setAttribute('aria-label', d.textContent + (ok ? ', găsit' : ', revine data viitoare'));
     list.appendChild(d);
   }
-  $('endFoot').textContent = open ? 'Ouăle cu ↺ revin în expediția următoare.' : 'Toate faptele găsite. Data viitoare, pași mai grei.';
+  $('endFoot').textContent = open ? 'Ouăle cu ↺ revin în expediția următoare.' : 'Ai găsit toate ouăle!';
   show('end', 'againBtn');
   drawHerd();
   announce($('endTitle').textContent + '. ' + $('endSub').textContent + '.');
@@ -809,13 +814,14 @@ function drawHerd() {
     A.egg(g, w / 2, h * 0.55, h * 0.6, { seed: 4 });
     return;
   }
-  const mamaS = h * 0.9;
-  A.dino(g, w - mamaS * 0.45, h * 0.97, mamaS, -1, { col: A.MAMA_COL, t: 0.3, happy: true });
-  const room = w - mamaS * 0.9 - 10;
-  const s = Math.min(h * 0.5, room / Math.max(4, n) * 1.25);
-  const step = Math.min(s * 0.95, (room - s) / Math.max(1, n - 1));
+  const mamaS = h * 0.77;
+  A.dino(g, w - mamaS * 0.93, h * 0.95, mamaS, -1, { col: A.MAMA_COL, t: 0.3, happy: true });
+  const room = w - mamaS * 1.55 - 20;
+  const cols = n > 8 ? Math.ceil(n / 2) : n;
+  const s = Math.min(h * 0.44, room / Math.max(4, cols) * 1.18);
+  const step = Math.min(s * 0.95, (room - s) / Math.max(1, cols - 1));
   babies.forEach((bb, i) => {
-    const x = 10 + s * 0.5 + i * step, y = h * 0.97 - (i % 2) * s * 0.08;
+    const x = 10 + s * 0.98 + (i % cols) * step, y = h * (n > cols && i < cols ? 0.69 : 0.95);
     A.dino(g, x, y, bb.golden ? s * 1.15 : s, 1, { col: bb.golden ? A.GOLD_COL : A.BABY_COLS[bb.col % 6], t: i, happy: i % 3 === 0 });
     if (bb.golden) A.sparkle(g, x + s * 0.3, y - s * 1.1, s * 0.16, i);
   });
@@ -832,9 +838,16 @@ $('pickBtn').addEventListener('click', () => {
   drawStartArt();
 });
 $('menuBtn').addEventListener('click', openMenu);
+digBtn.addEventListener('click', () => { requestDig(); fgC.focus({ preventScroll: true }); });
+scoutBtn.addEventListener('click', () => { Sound.unlock(); tryScout(); });
 $('resumeBtn').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', e => { if (e.target === $('menu')) closeMenu(); });
-$('restartBtn').addEventListener('click', () => { hide('menu'); begin(); });
+$('restartBtn').addEventListener('click', () => {
+  $('restartBtn').hidden = true;
+  $('restartNote').hidden = $('confirmRestart').hidden = false;
+  $('resumeBtn').focus({ preventScroll: true });
+});
+$('confirmRestart').addEventListener('click', () => { hide('menu'); begin(); });
 const soundToggle = $('soundToggle');
 function setSound(v) {
   Sound.enabled = v;
@@ -876,15 +889,7 @@ if (document.fonts && document.fonts.load) {
 }
 requestAnimationFrame(frame);
 
-if (params.has('test')) {
-  window.__rex = {
-    G, V, M, L, FEEL, Sim,
-    run: () => G.run,
-    begin, nextBoard, tryDig, goTo, hitTest,
-    /* advance the game clock quickly (the loop keeps running too) */
-    sim(sec) { const n = Math.round(sec / STEP); for (let i = 0; i < n; i++) update(STEP); G.gate = 0; },
-  };
-  if (params.get('test') === '1') {
+if (params.get('test') === '1') {
     const s = document.createElement('script');
     s.src = 'test.js';
     s.onload = () => {
@@ -898,6 +903,5 @@ if (params.has('test')) {
       document.body.appendChild(pre);
     };
     document.head.appendChild(s);
-  }
 }
 })();

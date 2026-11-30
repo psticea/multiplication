@@ -35,12 +35,12 @@
     if (mode === 'tall') {
       var shelf = { x: 0, y: H + 44, w: W - 62, h: 80 };
       return { mode: mode, box: { x0: -18, x1: W + 18, y0: -76, y1: H + 132 }, shelf: shelf,
-        labelX: W - 24, labelY: shelf.y + shelf.h / 2, nextX: W - 30, nextY: -44, dotsY: H + 24, slots: 16 };
+        labelX: W - 24, labelY: shelf.y + shelf.h / 2, nextX: W - 30, nextY: -44, goalX: 34, goalY: -44, dotsY: H + 24, slots: 16 };
     }
     var tube = { x: W + 30, w: 56, h: 16 * 14.5 + 14 };
     tube.y = H - tube.h;
     return { mode: mode, box: { x0: -18, x1: W + 96, y0: -30, y1: H + 40 }, tube: tube,
-      labelX: tube.x + tube.w / 2, labelY: tube.y - 20, nextX: tube.x + tube.w / 2, nextY: 38, dotsY: H + 26, slots: 16 };
+      labelX: tube.x + tube.w / 2, labelY: tube.y - 20, nextX: tube.x + tube.w / 2, nextY: 38, goalX: tube.x + tube.w / 2, goalY: 118, dotsY: H + 26, slots: 16 };
   }
 
   function layout(cssW, cssH, dpr) {
@@ -183,14 +183,16 @@
   function rodSlot(A, i) {
     if (A.mode === 'tall') {
       var sh = A.shelf, gap = 4.2, w = (sh.w - 8 - gap * (A.slots - 1)) / A.slots;
-      return { x: sh.x + 4 + i * (w + gap), y: sh.y + 4, w: w, h: sh.h - 14, up: true };
+      return { x: sh.x + 4 + i * (w + gap), y: sh.y + 4, w: w, h: sh.h - 14, up: true, cells: A.cells };
     }
     var t = A.tube, rh = 11, g = 3.5;
-    return { x: t.x + 7, y: sim.H - 8 - (i + 1) * (rh + g) + g, w: t.w - 14, h: rh, up: false };
+    return { x: t.x + 7, y: sim.H - 8 - (i + 1) * (rh + g) + g, w: t.w - 14, h: rh, up: false, cells: A.cells };
   }
 
+  // A rod of the round's total: one cell per unit. Above 10 a darker mark
+  // splits the ten from the rest (15 = 10 + 5), counted from the bottom/left.
   function rod(ctx, sl, gold, alpha) {
-    var x = sl.x, y = sl.y, w = sl.w, h = sl.h;
+    var x = sl.x, y = sl.y, w = sl.w, h = sl.h, n = sl.cells || 10;
     ctx.save();
     if (alpha !== undefined) ctx.globalAlpha *= alpha;
     ctx.fillStyle = gold ? GOLD : '#f6e7b8';
@@ -198,11 +200,18 @@
     roundRect(ctx, x, y, w, h, 2); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = 'rgba(36,29,21,.45)'; ctx.lineWidth = 1;
     ctx.beginPath();
-    for (var i = 1; i < 10; i++) {
-      if (sl.up) { ctx.moveTo(x + 1.5, y + h * i / 10); ctx.lineTo(x + w - 1.5, y + h * i / 10); }
-      else { ctx.moveTo(x + w * i / 10, y + 1.5); ctx.lineTo(x + w * i / 10, y + h - 1.5); }
+    for (var i = 1; i < n; i++) {
+      if (sl.up) { ctx.moveTo(x + 1.5, y + h * i / n); ctx.lineTo(x + w - 1.5, y + h * i / n); }
+      else { ctx.moveTo(x + w * i / n, y + 1.5); ctx.lineTo(x + w * i / n, y + h - 1.5); }
     }
     ctx.stroke();
+    if (n > 10) {
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (sl.up) { var my = y + h * (n - 10) / n; ctx.moveTo(x, my); ctx.lineTo(x + w, my); }
+      else { var mx = x + w * 10 / n; ctx.moveTo(mx, y); ctx.lineTo(mx, y + h); }
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -224,7 +233,7 @@
       ctx.save();
       ctx.translate(sl.x + sl.w / 2, sl.y + sl.h / 2);
       ctx.scale(1 + pulse * (sl.up ? 0.25 : 0.12), 1 + pulse * (sl.up ? 0.12 : 0.25));
-      rod(ctx, { x: -sl.w / 2, y: -sl.h / 2, w: sl.w, h: sl.h, up: sl.up }, shown[i].gold);
+      rod(ctx, { x: -sl.w / 2, y: -sl.h / 2, w: sl.w, h: sl.h, up: sl.up, cells: sl.cells }, shown[i].gold);
       ctx.restore();
     }
     if (A.mode === 'tall') {
@@ -237,8 +246,8 @@
       ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(t.x + 7, t.y + 20); ctx.lineTo(t.x + 7, t.y + t.h - 26); ctx.stroke();
     }
-    // value next to the rods: 10 per rod, so 7 rods read 70
-    var val = shown.length * 10;
+    // value next to the rods: the total per rod, so 7 rods of 10 read 70
+    var val = shown.length * A.cells;
     var bump = fx.countBump && now - fx.countBump < 0.3 ? 1 - (now - fx.countBump) / 0.3 : 0;
     ctx.save();
     ctx.translate(A.labelX, A.labelY);
@@ -248,6 +257,23 @@
     ctx.lineWidth = 6; ctx.strokeStyle = SHEET; ctx.lineJoin = 'round';
     ctx.strokeText(String(val), 0, 0);
     ctx.fillStyle = INK; ctx.fillText(String(val), 0, 0);
+    ctx.restore();
+  }
+
+  // the round's total as a paper tag: "= 15", the same form as the pop labels
+  function drawGoal(ctx, s, A, fx) {
+    if (fx.choosing || (s.over && fx.endT)) return;
+    var text = '= ' + s.target;
+    ctx.save();
+    ctx.translate(A.goalX, A.goalY); ctx.rotate(-0.035);
+    ctx.font = '900 26px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(text).width + 20;
+    ctx.fillStyle = 'rgba(36,29,21,.16)';
+    roundRect(ctx, -w / 2 + 2.5, -15, w, 34, 6); ctx.fill();
+    ctx.fillStyle = STRIP; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    roundRect(ctx, -w / 2, -17, w, 34, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.fillText(text, 0, 2);
     ctx.restore();
   }
 
@@ -301,6 +327,47 @@
     ctx.restore();
   }
 
+  function drawMatch(ctx, match, target, now) {
+    var parts = match.event.parts;
+    var top = sim.H, bottom = 0;
+    parts.forEach(function (b) {
+      top = Math.min(top, b.y - b.r);
+      bottom = Math.max(bottom, b.y + b.r);
+      if (match.popped) return;
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = STRIP;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = INK;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 6, 0, Math.PI * 2); ctx.stroke();
+      bubble(ctx, b.v, b.x, b.y, b.r);
+    });
+
+    var r = 17, step = 60, h = 47;
+    var w = 52 + parts.length * step;
+    var x = Math.max(w / 2 + 5, Math.min(sim.W - w / 2 - 5, match.x));
+    var y = top >= 59 ? top - 31 : Math.min(sim.H - 26, bottom + 32);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (match.end - now) / 0.24);
+    ctx.translate(x - w / 2, y);
+    ctx.fillStyle = 'rgba(36,29,21,.19)';
+    roundRect(ctx, 2, -h / 2 + 3, w, h, 9); ctx.fill();
+    ctx.fillStyle = match.event.gold ? GOLD : STRIP;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    roundRect(ctx, 0, -h / 2, w, h, 9); ctx.fill(); ctx.stroke();
+    ctx.font = '900 25px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    parts.forEach(function (b, i) {
+      var px = 27 + i * step;
+      bubble(ctx, b.v, px, 0, r, { lw: 1.8 });
+      ctx.fillStyle = INK;
+      ctx.fillText(i + 1 < parts.length ? '+' : '=', px + step / 2, 1);
+    });
+    ctx.fillText(String(target), w - 25, 2);
+    ctx.restore();
+  }
+
   function render(ctx, s, view, fx, now) {
     var dpr = view.dpr, k = view.k;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -317,11 +384,13 @@
     ctx.translate(view.ox + sx, view.oy + sy);
     ctx.scale(k, k);
 
-    var A = view.A;
+    // the layout plus this round's total: one rod per possible group, one cell per unit
+    var A = Object.assign({}, view.A, { slots: sim.maxTens(s), cells: s.target || 10 });
     drawJarBack(ctx);
     drawDots(ctx, s, A);
     drawTens(ctx, A, fx, now);
     drawNext(ctx, s, A);
+    drawGoal(ctx, s, A, fx);
 
     // jar contents, clipped so floating-away bubbles can leave over the top
     var danger = 0;
@@ -340,6 +409,9 @@
       }
       bubble(ctx, b.v, b.x, b.y, b.r, o);
     }
+    fx.matches.forEach(function (ev) {
+      ev.parts.forEach(function (b) { bubble(ctx, b.v, b.x, b.y, b.r); });
+    });
 
     // waiting bubble and its drop guide
     var cv = sim.current(s);
@@ -402,31 +474,11 @@
       var sl = rodSlot(A, Math.min(A.slots - 1, flyingIdx++));
       var e = easeOut(p);
       var x = R.x + (sl.x - R.x) * e, y = R.y + (sl.y - R.y) * e - Math.sin(e * Math.PI) * 50;
-      rod(ctx, { x: x, y: y, w: sl.w, h: sl.h, up: sl.up }, R.gold);
-    });
-
-    // sum labels: "3 + 7 = 10"
-    fx.labels.forEach(function (L) {
-      var p = (now - L.t0) / 1.4;
-      if (p >= 1) return;
-      var y = L.y - easeOut(p) * 46;
-      var a = p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25;
-      var sc = p < 0.12 ? 0.6 + p / 0.12 * 0.4 : 1;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.translate(L.x, y); ctx.scale(sc, sc); ctx.rotate(-0.04);
-      ctx.font = '900 24px ' + FONT;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      var w = ctx.measureText(L.text).width + 22;
-      ctx.fillStyle = L.gold ? GOLD : STRIP;
-      ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      roundRect(ctx, -w / 2, -17, w, 34, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = INK; ctx.fillText(L.text, 0, 2);
-      ctx.restore();
+      rod(ctx, { x: x, y: y, w: sl.w, h: sl.h, up: sl.up, cells: sl.cells }, R.gold);
     });
 
     // cork when the round is over
-    if (s.over && fx.endT) {
+    if (s.over && fx.endT && !fx.match && !fx.matches.length) {
       var pc = easeOut((now - fx.endT) / 0.5);
       var cy = -60 + pc * 52;
       ctx.save();
@@ -440,6 +492,8 @@
       for (var d = -5; d <= 5; d++) { ctx.beginPath(); ctx.arc(d * 24 + 6, (d % 2) * 5, 2.2, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
+
+    if (fx.match) drawMatch(ctx, fx.match, s.target, now);
 
     if (fx.hint) {
       var hx = sim.W / 2 + Math.sin(now * 1.6) * 70;

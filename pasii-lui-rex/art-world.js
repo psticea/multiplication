@@ -106,9 +106,9 @@ function grain(g, x, y, w, h, alpha) {
 /* ---- the four times of day ------------------------------------------- */
 const PALETTES = [
   { name: 'după-amiază',
-    sky: ['#1c5865', '#256b76', '#35828a', '#5d9c95'], glow: '#efae5c', sun: '#f7e5bf', sunY: 0.56, moon: false, stars: 0,
-    mtnFar: '#4f7889', mtnNear: '#355b6e', volcano: '#6f3c2c', lava: '#f2802c',
-    ground: ['#8b5b37', '#7a4b2d', '#683e24', '#56321c'], trail: '#b98a5c', trailRim: '#ddbf92',
+    sky: ['#195766', '#286f77', '#4b998e', '#81b8a0'], glow: '#efae5c', sun: '#f7e5bf', sunY: 0.56, moon: false, stars: 0,
+    mtnFar: '#527b8b', mtnNear: '#3e6965', volcano: '#714333', lava: '#f69a55',
+    ground: ['#986742', '#835430', '#6a4228', '#56321c'], trail: '#c29563', trailRim: '#e3c598',
     fern: '#4b8a4e', fernDark: '#2f6238', ink: '#2c1d10', stone: '#f1e4c6', stoneRim: '#fff6e2', stoneSide: '#c9b38a' },
   { name: 'apus',
     sky: ['#173f52', '#235567', '#c8683a', '#ee9c4c'], glow: '#f5b35a', sun: '#f9d9a0', sunY: 0.86, moon: false, stars: 0,
@@ -208,9 +208,38 @@ function star4(g, x, y, r) {
   g.closePath(); g.fill();
 }
 
+const flyer = new Path2D('M-34 2Q-22-12-5-3l6-6 4 1 4 6q12-9 25 0Q23-2 17 4l-8 9-5-5-7 6-7-10Q-20-2-34 2Z');
+function drawFlyer(g, x, y, s, tilt, ink) {
+  g.save();
+  g.translate(x, y); g.rotate(tilt); g.scale(s / 68, s / 68);
+  g.fillStyle = ink; g.fill(flyer);
+  g.restore();
+}
+
+function drawSkyStamp(g, x, y, r, P, idx) {
+  const rnd = rngFrom(189 + idx * 21);
+  const stamp = tornBlob(x, y, r * 1.24, r, r * 0.04, rnd, 2, 32);
+  paper(g, stamp, '#f3e5bf', { sx: 3, sy: 7, rim: '#fff5db', rimW: 2 });
+  g.save();
+  g.clip(stamp);
+  g.fillStyle = P.sky[1]; g.fillRect(x - r * 2, y - r, r * 4, r);
+  g.fillStyle = P.sky[2]; g.fillRect(x - r * 2, y - r * 0.45, r * 4, r * 0.8);
+  drawSun(g, x - r * 0.2, y - r * 0.25, r * 0.42, P, rnd);
+  const hills = [[x-r*1.6,y+r*.48],[x-r*.76,y+r*.1],[x-r*.32,y+r*.38],[x+r*.48,y-r*.02],[x+r*.69,y+r*.18],[x+r*1.6,y+r*.55],[x+r*1.6,y+r*1.1],[x-r*1.6,y+r*1.1]];
+  paper(g, tornPath(hills, true, r * 0.02, r * 0.15, rnd), P.mtnNear, { sx: 1, sy: 2 });
+  if (P.moon) {
+    g.fillStyle = '#ffdb91';
+    star4(g, x + r * 0.63, y - r * 0.43, r * 0.14);
+    star4(g, x + r * 0.82, y - r * 0.24, r * 0.07);
+  } else {
+    drawFlyer(g, x + r * 0.42, y - r * 0.36, r * 0.58, -0.15, P.mtnNear);
+  }
+  g.restore();
+}
+
 /* ---- the valley ------------------------------------------------------- */
 /* L: layout from game.js. idx: time of day. S: the board's stride (pebbles between stones). */
-function paintBackground(g, L, idx, seed, S) {
+function paintBackground(g, L, idx, seed, S, fog) {
   const P = PALETTES[Math.max(0, Math.min(3, idx))];
   const rnd = rngFrom((seed | 0) * 31 + idx * 977 + 5);
   const W = L.W, H = L.H, hz = L.horizon, u = L.u;
@@ -258,6 +287,15 @@ function paintBackground(g, L, idx, seed, S) {
   paper(g, peaks(hz + 4, mh * 0.45, mh, Math.max(4, Math.round(W / 150))), P.mtnFar, { sx: 0, sy: -2, shadowCol: 'rgba(6,10,24,.20)' });
   drawVolcano(g, L, P, rnd, mh);
   paper(g, peaks(hz + 8, mh * 0.2, mh * 0.5, Math.max(5, Math.round(W / 110))), P.mtnNear, { sx: 0, sy: -3, shadowCol: 'rgba(6,10,24,.22)' });
+  const air = Math.max(L.skyTop + u * 2.8, hz - mh * 0.95);
+  if (!P.moon) {
+    drawFlyer(g, sx - u * 6.7, air, u * 4.2, -0.2, P.mtnNear);
+    drawFlyer(g, sx - u * 3.8, air - u * 1.45, u * 2.1, 0.18, P.mtnFar);
+  } else {
+    g.fillStyle = '#ffdc9b';
+    star4(g, sx - u * 5, air + u * 0.3, u * 0.68);
+    star4(g, sx - u * 3.5, air - u * 1.2, u * 0.36);
+  }
 
   /* ground: four torn strata, each casting a thin shadow up onto the one behind */
   const strata = [0, 0.12, 0.42, 0.78];
@@ -290,6 +328,12 @@ function paintBackground(g, L, idx, seed, S) {
     made++;
   }
 
+  if (fog) {
+    const veil = g.createLinearGradient(0, hz, 0, L.rows[0] + L.r);
+    veil.addColorStop(0, hexA(P.sky[3], 0.57));
+    veil.addColorStop(1, hexA(P.sky[3], 0));
+    g.fillStyle = veil; g.fillRect(0, hz, W, L.rows[0] + L.r - hz);
+  }
   /* the trail: a paler strip of earth through every stone */
   paintTrail(g, L, P, rnd, S);
 
@@ -307,7 +351,7 @@ function paintBackground(g, L, idx, seed, S) {
     fern(g, x, y + u * 0.6, u * (3.4 + rnd() * 2.6), (flip ? -1 : 1) * (0.15 + rnd() * 0.5), P, rnd, flip);
   }
 
-  grain(g, 0, 0, W, H, 1);
+  grain(g, 0, 0, W, H, 0.60);
 }
 
 function paintTrail(g, L, P, rnd, S) {
@@ -387,5 +431,5 @@ function shade(h, k) { const c = hexRGB(h).map(v => Math.max(0, Math.min(255, Ma
 function lighten(h, k) { const c = hexRGB(h).map(v => Math.round(v + (255 - v) * k)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 
 Rex.Paper = { tornPath, tornBlob, paper, grain, grainTile, star4, ammonite, fern, hexA, shade, lighten, rngFrom, TAU, DISPLAY };
-Rex.World = { PALETTES, paintBackground };
+Rex.World = { PALETTES, paintBackground, drawSkyStamp };
 })(window);

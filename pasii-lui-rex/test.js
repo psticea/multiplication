@@ -97,9 +97,35 @@ function runAll(nSeeds) {
     if (run.board.S + ':' + run.board.eggs.map(e => e.N).join(',') !== b1) diff++;
   }
   checks.push(['board 3 differs from board 1', diff >= 48, diff + '/50']);
-  /* difficulty: a good player climbs; fog boards appear only for strong play */
+  /* difficulty: a good player climbs while mistakes keep the trail assisted */
   checks.push(['good climbs, lazy does not', mean(res.good.level) > 0.6 && mean(res.lazy.level) < 0.35,
                `good ${mean(res.good.level).toFixed(2)} · lazy ${mean(res.lazy.level).toFixed(2)}`]);
+  function finishBoard(run, knowsFacts) {
+    while (!run.board.done) Sim.step(run, knowsFacts ? BOTS.good(run) : 'hop');
+  }
+  let earlyFog = 0, beginnerLanes = 0, scoutWorks = 0;
+  for (let s = 1; s <= N; s++) {
+    const make = () => Sim.newRun({ seed: s, group: 'mic', level: 0.05, firstRun: true });
+    const aimed = make(), novice = make();
+    const guided = !aimed.board.fog && !Sim.canScout(aimed.board);
+    finishBoard(aimed, true);
+    finishBoard(novice, false);
+    Sim.step(aimed, 'next');
+    Sim.step(novice, 'next');
+    if (guided && aimed.board.fog) earlyFog++;
+    if (!novice.board.fog) beginnerLanes++;
+    const b = aimed.board, goldBefore = aimed.golden;
+    Sim.step(aimed, 'hop');
+    const ev = Sim.step(aimed, 'scout');
+    const revealedOnce = ev.length === 1 && ev[0].value === b.S && b.scoutStone === 1 &&
+      b.paws === b.eggs.length && Sim.step(aimed, 'scout').length === 0;
+    finishBoard(aimed, true);
+    if (revealedOnce && b.found === b.eggs.length && aimed.golden === goldBefore) scoutWorks++;
+  }
+  checks.push(['successful first board brings fog; missed eggs retain assistance',
+               earlyFog === N && beginnerLanes === N, `${earlyFog}/${N} fog · ${beginnerLanes}/${N} guided`]);
+  checks.push(['lantern trades only the spare; every egg is still reachable',
+               scoutWorks === N, `${scoutWorks}/${N}`]);
   /* facts: products within 10x10, no fact twice on a board, x10 at most once a board */
   let bad = 0;
   for (let s = 1; s <= 300; s++) for (const gr of Sim.GROUPS) {

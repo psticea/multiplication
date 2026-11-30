@@ -2,9 +2,14 @@
   Bule de 10 — rules and physics. No DOM, canvas, timers or audio.
 
   Loop: drop a numbered bubble (1–9) into a jar; bubbles that touch and add up
-  to exactly 10 (two or three of them) pop. A pop lets the bubbles above fall,
-  and if that makes another 10 it is a chain (golden ten). A bubble resting
-  above the line too long floats away — lost, never a game over.
+  to exactly the round's target (10 by default, or 11–18 when chosen; two or
+  three of them) pop. A pop lets the bubbles above fall, and if that makes
+  another group it is a chain (golden). A bubble resting above the line too
+  long floats away — lost, never a game over.
+
+  Target 10 keeps the classic bags (1..9 plus a 5) and RNG order, so a seed
+  replays exactly as before. Other targets build every bag from whole groups
+  that make the target, so an empty jar is always possible.
 
   State is one plain JSON-safe object; step(state, action) advances one tick.
 */
@@ -22,8 +27,60 @@
   var OVER_T = 1.6;              // s above the line before floating away
   var BAGS = 3;                  // each bag is 1..9 plus a 5
   var END_CALM = 0.9;            // s of calm after the last drop before the end
+  var T_MIN = 10, T_MAX = 18;
 
   function radius(v) { return 15 + 3.6 * v; }
+
+  function clampTarget(t) {
+    t = Math.round(Number(t));
+    return t >= T_MIN && t <= T_MAX ? t : 10;
+  }
+
+  // Every pair and triple of 1..9 (sorted, as multisets) that makes t.
+  function groupsFor(t) {
+    var pairs = [], triples = [];
+    for (var a = 1; a <= 9; a++) {
+      for (var b = a; b <= 9; b++) {
+        if (a + b === t) pairs.push([a, b]);
+        var c = t - a - b;
+        if (c >= b && c <= 9) triples.push([a, b, c]);
+      }
+    }
+    return { pairs: pairs, triples: triples };
+  }
+
+  // Can these values be split entirely into groups of 2 or 3 that each make t?
+  function partitionable(vals, t) {
+    var cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (var i = 0; i < vals.length; i++) {
+      var v = vals[i];
+      if (v < 1 || v > 9 || v !== Math.floor(v)) return false;
+      cnt[v]++;
+    }
+    var memo = {};
+    function go() {
+      var a = 1;
+      while (a <= 9 && !cnt[a]) a++;
+      if (a > 9) return true;
+      var key = cnt.join('');
+      if (key in memo) return memo[key];
+      var ok = false;
+      cnt[a]--;
+      var b = t - a;
+      if (b >= a && b <= 9 && cnt[b]) { cnt[b]--; ok = go(); cnt[b]++; }
+      for (b = a; !ok && b <= 9; b++) {
+        var c = t - a - b;
+        if (c < b || c > 9 || !cnt[b]) continue;
+        cnt[b]--;
+        if (cnt[c]) { cnt[c]--; ok = go(); cnt[c]++; }
+        cnt[b]++;
+      }
+      cnt[a]++;
+      memo[key] = ok;
+      return ok;
+    }
+    return go();
+  }
 
   function rngNext(s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) | 0);
@@ -32,17 +89,30 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
+  function shuffle(s, a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rngNext(s) * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pick(s, list) { return list[Math.floor(rngNext(s) * list.length)]; }
+
   function makeQueue(s) {
     var q = [];
     for (var b = 0; b < BAGS; b++) {
-      var bag = [1, 2, 3, 4, 5, 5, 6, 7, 8, 9];
-      for (var i = bag.length - 1; i > 0; i--) {
-        var j = Math.floor(rngNext(s) * (i + 1));
-        var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
-      }
-      q = q.concat(bag);
+      var bag = s.target === 10 ? [1, 2, 3, 4, 5, 5, 6, 7, 8, 9] : bondBag(s);
+      q = q.concat(shuffle(s, bag));
     }
     return q;
+  }
+
+  // Above 10: a bag of ten is two pairs and two triples that each make the
+  // target, so partners arrive within the same ten drops and the bag clears.
+  function bondBag(s) {
+    var g = groupsFor(s.target), bag = [];
+    [g.pairs, g.pairs, g.triples, g.triples].forEach(function (list) { bag = bag.concat(pick(s, list)); });
+    return bag;
   }
 
   function addBubble(s, v, x, y) {
@@ -51,16 +121,17 @@
     return b;
   }
 
-  function create(seed) {
+  function create(seed, target) {
     seed = (seed >>> 0) || 1;
     var s = {
-      seed: seed, rng: seed, t: 0, tick: 0, nextId: 1,
+      seed: seed, target: clampTarget(target === undefined ? 10 : target), rng: seed, t: 0, tick: 0, nextId: 1,
       bubbles: [], queue: null, qi: 0,
       aimX: W / 2, cool: 0.35, lastDrop: -1, dropId: 0, dropPops: 0,
       tens: 0, gold: 0, lost: 0, drops: 0, pops: [],
       calm: 0, over: false, events: []
     };
     s.queue = makeQueue(s);
+    if (s.target !== 10) { bondStarters(s); return s; }
     // Three resting starters that never touch: together they make 10, so with
     // the queue (sum 150) an empty jar at the end is always possible.
     var sets = [[1, 2, 7], [1, 3, 6], [1, 4, 5], [2, 3, 5]];
@@ -76,6 +147,24 @@
       b.born = -9; b.landed = true;
     }
     return s;
+  }
+
+  // Three resting starters that make the target: the smallest in the middle,
+  // the others against the walls, so no two of them touch.
+  function bondStarters(s) {
+    var vals = pick(s, groupsFor(s.target).triples).slice();
+    vals.sort(function (a, b) { return a - b; });
+    var sides = rngNext(s) < 0.5 ? [vals[1], vals[2]] : [vals[2], vals[1]];
+    var rl = radius(sides[0]), rr = radius(sides[1]), rm = radius(vals[0]);
+    var spots = [
+      [sides[0], rl + 1 + rngNext(s) * 8, rl],
+      [vals[0], W / 2 + (rngNext(s) - 0.5) * 14, rm],
+      [sides[1], W - rr - 1 - rngNext(s) * 8, rr]
+    ];
+    spots.forEach(function (p) {
+      var b = addBubble(s, p[0], p[1], H - p[2] - 1);
+      b.born = -9; b.landed = true;
+    });
   }
 
   function current(s) { return s.qi < s.queue.length ? s.queue[s.qi] : null; }
@@ -144,20 +233,20 @@
     return adj;
   }
 
-  // Connected groups of 2 or 3 bubbles summing to exactly 10, best first.
+  // Connected groups of 2 or 3 bubbles summing to exactly the target, best first.
   function findGroups(s, adj) {
-    var bs = s.bubbles, out = [], seen = {};
+    var bs = s.bubbles, out = [], seen = {}, T = s.target || 10;
     adj = adj || contacts(s);
     for (var i = 0; i < bs.length; i++) {
       for (var k = 0; k < adj[i].length; k++) {
         var j = adj[i][k];
-        if (j > i && bs[i].v + bs[j].v === 10) out.push([i, j]);
+        if (j > i && bs[i].v + bs[j].v === T) out.push([i, j]);
       }
       // triples where i is the middle of a path (covers triangles too)
       for (k = 0; k < adj[i].length; k++) {
         for (var m = k + 1; m < adj[i].length; m++) {
           var p = adj[i][k], q = adj[i][m];
-          if (bs[i].v + bs[p].v + bs[q].v !== 10) continue;
+          if (bs[i].v + bs[p].v + bs[q].v !== T) continue;
           var key = [i, p, q].sort(function (a, b) { return a - b; }).join(',');
           if (seen[key]) continue;
           seen[key] = 1;
@@ -267,15 +356,17 @@
   }
 
   function clone(s) { return JSON.parse(JSON.stringify(s)); }
-  // Starters (10) + queue (150): every round can end with an empty jar.
+  // Starters (one group) + queue (whole groups): every round can end with an
+  // empty jar. At 10 that is 10 + 150 = 16 tens; above 10, 1 + 12 groups.
   function maxTens(s) {
-    var sum = s.queue.reduce(function (a, v) { return a + v; }, 10);
-    return Math.floor(sum / 10);
+    var T = s.target || 10, sum = s.queue.reduce(function (a, v) { return a + v; }, T);
+    return Math.floor(sum / T);
   }
   function left(s) { return s.bubbles.length; }
 
   var api = {
     W: W, H: H, LINE: LINE, SPAWN_Y: SPAWN_Y, DT: DT, COOL: COOL, OVER_T: OVER_T,
+    T_MIN: T_MIN, T_MAX: T_MAX, clampTarget: clampTarget, groupsFor: groupsFor, partitionable: partitionable,
     radius: radius, create: create, step: step, clone: clone,
     current: current, next: next, remaining: remaining, canDrop: canDrop,
     clampAim: clampAim, contacts: contacts, findGroups: findGroups, maxSpeed: maxSpeed,

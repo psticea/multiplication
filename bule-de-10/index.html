@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="theme-color" content="#ece2cc" />
-<meta name="description" content="Bule de 10: lasă bulele să cadă în borcan. Cele care se ating și fac împreună 10 se sparg." />
+<meta name="description" content="Bule de 10: alege 10 sau un număr mai mare, până la 18, și lasă bulele să cadă în borcan. Cele care se ating și fac împreună numărul ales se sparg." />
 <title>Bule de 10</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23241d15'/%3E%3Ccircle cx='12' cy='19' r='7' fill='%23e94f64'/%3E%3Ccircle cx='22' cy='12' r='6' fill='%234fa3e3'/%3E%3C/svg%3E" />
 <link rel="preload" href="../art/grandstander-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -12,7 +12,8 @@
 </head>
 <body>
   <!--
-    Bule de 10: one verb (aim, then drop). Bubbles that touch and make 10 pop.
+    Bule de 10: pick the total (10, 11–14 or 15–18), then one verb (aim, then drop).
+    Bubbles that touch and make that total pop.
     Files: sim.js (rules) <- art.js (drawing) <- game.js (input, loop, sound, UI).
   -->
   <canvas id="stage" tabindex="0" aria-label="Borcanul cu bule. Mută bula cu săgețile sau cu degetul, las-o să cadă cu Spațiu sau ridicând degetul."></canvas>
@@ -41,6 +42,18 @@
       <p class="best" id="endBest"></p>
       <div class="row">
         <button class="go" id="again" type="button">Încă o dată</button>
+        <button class="ghost" id="other" type="button">Alt număr</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sign" id="pick" hidden aria-labelledby="pickTitle">
+    <div class="card pick">
+      <h2 id="pickTitle">Bule de</h2>
+      <div class="choices">
+        <button class="choice" type="button" data-level="1" aria-label="10, ușor"><span>10</span><i aria-hidden="true"></i></button>
+        <button class="choice" type="button" data-level="2"><span></span><i aria-hidden="true"></i></button>
+        <button class="choice" type="button" data-level="3"><span></span><i aria-hidden="true"></i></button>
       </div>
     </div>
   </section>
@@ -48,13 +61,14 @@
   <dialog id="parents" aria-labelledby="parentsTitle">
     <form method="dialog">
       <h2 id="parentsTitle">Pentru părinți</h2>
-      <p><b>Cum se joacă.</b> Trage cu degetul (sau mouse-ul, sau săgețile) ca să muți bula și ridică degetul (clic, Spațiu) ca s-o lași să cadă. Bulele care se ating și fac împreună <b>10</b> se sparg, iar fiecare 10 devine o bară în eprubetă.</p>
-      <p><b>Ce exersează.</b> Perechile care fac 10 (3 și 7, 6 și 4) și, uneori, trei numere care fac 10 (2 + 3 + 5). Copilul caută de zeci de ori pe rundă numărul care lipsește până la 10, fără nicio întrebare pe ecran.</p>
-      <p><b>Provocarea.</b> Golește borcanul. Bulele unei runde fac împreună exact 160, deci se poate, dar numai dacă nu îngropi numerele mici sub cele mari.</p>
+      <p><b>Cum se joacă.</b> La început alegi numărul: <b>10</b>, unul dintre 11 și 14 sau unul dintre 15 și 18. Apoi trage cu degetul (sau mouse-ul, sau săgețile) ca să muți bula și ridică degetul (clic, Spațiu) ca s-o lași să cadă. Bulele care se ating și fac împreună exact numărul ales se sparg, iar fiecare grupă devine o bară pe raft.</p>
+      <p><b>Ce exersează.</b> La 10: perechile care fac 10 (3 și 7, 6 și 4) și, uneori, trei numere care fac 10 (2 + 3 + 5). Peste 10: adunări cu trecere peste 10 (7 + 8 = 15) și, mai des, trei numere (3 + 6 + 9 = 18), care sunt mult mai grele. Copilul caută de zeci de ori pe rundă numărul care lipsește, fără nicio întrebare pe ecran.</p>
+      <p><b>Provocarea.</b> Golește borcanul. Bulele unei runde se pot împărți mereu în grupe care fac exact numărul ales (la 10, împreună fac 160), deci se poate, dar numai dacă nu îngropi numerele mici sub cele mari.</p>
       <p><b>Ce nu face.</b> Nu predă adunarea de la zero și nu poate ști dacă un copil socotește sau doar încearcă. Nu există pierdere: o bulă rămasă prea mult deasupra liniei doar plutește afară.</p>
-      <p><b>Fără reclame, conturi sau urmărire.</b> Doar recordul și sunetul se țin minte, pe acest dispozitiv.</p>
+      <p><b>Fără reclame, conturi sau urmărire.</b> Doar recordul (câte unul pentru fiecare număr) și sunetul se țin minte, pe acest dispozitiv.</p>
       <div class="row">
         <button class="ghost" id="restart" type="button">Începe din nou</button>
+        <button class="ghost" id="otherP" type="button">Alt număr</button>
         <button class="ghost" id="resetBest" type="button">Șterge recordul</button>
         <button class="go" value="close">Înapoi la joc</button>
       </div>

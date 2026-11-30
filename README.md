@@ -9,12 +9,14 @@ index.html                 game picker (homepage): four cut-paper plates, one sc
 art/                       picker key art (rex.jpg, teren.jpg, balansoar.jpg) and the Grandstander display font
 pasii-lui-rex/             Pașii lui Rex — times tables to 10 × 10 (sim.js, art-*.js, game.js, test.js)
 teren-de-creta/index.html  Terenul de Cretă — multiplication as area
-bule-de-10/                Bule de 10 — number bonds to 10 (sim.js, art.js, game.js, test.js)
+bule-de-10/                Bule de 10 — number bonds to 10, or a chosen 11–18 (sim.js, art.js, game.js, test.js)
 balansoarul/               Balansoarul — multiplication as a lever (sim.js, art-*.js, game.js, test.js)
 ```
 
 Open `index.html` in a browser, or serve the folder. GitHub Pages deploys the repo
 root as-is via `.github/workflows/pages.yml`.
+
+The original phone playtests and recommendations are in [FEEDBACK.md](FEEDBACK.md).
 
 ---
 
@@ -38,13 +40,17 @@ child decides: **dig here, or hop on?**
 - **Paws are counted:** one per egg plus one spare. A dig on an empty stone turns up a
   fossil and says what the stone was (`Aici e 18 = 6 × 3. Nu e ou.`). Digging everywhere
   runs out of paws, so guessing loses eggs.
-- **The gold paw.** A board with no wasted dig ends with a golden egg hatching in the nest.
+- **The gold paw.** Keep the spare paw and find all the eggs to hatch a golden egg
+  in the nest. On a blank trail, the amber lantern trades that spare for the value
+  of the current stone. It can only be used once; all the ordinary eggs are still
+  reachable.
 - **Hatching.** The egg pops up beside Rex, wobbles, cracks, and a coloured baby jumps
   onto his back. The plaque token turns into the baby with `6×7=42` under it. Eggs
   found in a row raise the hatch jingle; three or more say so.
-- **Fog boards.** When the child is doing well, the stones lose their numbers and the
-  plaque shows only products (`42`). The child has to work out that 42 is the seventh
-  hop of 6. Recall, not reading.
+- **Fog boards.** A successful opening can lead to blank stones on the second
+  board of the first expedition. The plaque shows only products (`42`), so the child
+  works out that 42 is the seventh hop of 6. If the opening is difficult, the next
+  trail keeps its numbered stones.
 - **A run has a shape:** four boards (afternoon → sunset → dusk → night), with a torn
   sheet of the next sky sweeping across between them. The night board is the hardest.
   The end screen shows the whole herd beside Mama, every fact found (✓) or coming back
@@ -53,20 +59,22 @@ child decides: **dig here, or hop on?**
 | Input | Touch / mouse | Keyboard |
 | --- | --- | --- |
 | hop | tap a stone ahead (a farther one makes Rex run there hop by hop) | → |
-| dig | tap Rex, or the paw bubble over him | Space, Enter or ↓ |
+| dig | tap the fixed **Sapă** button; tapping the landing stone again does nothing | Space, Enter or ↓ |
+| lantern | tap the amber lantern on a blank trail | Tab to the lantern, then Enter |
 | menu | ☰ | Esc or M |
 
-**Introduced without words.** On the very first board a paper hand taps the next stone,
-then alternates between the paw bubble and the next stone. After 6 s idle the next stone
-shows a bouncing footprint and the paw bubble pulses. The first run uses the smallest
-strides, sorted facts, and no fog.
+**Introduced without words.** On the very first board a paper hand points to the
+next stone and the fixed paw button is outlined at the first buried egg. An array
+of spots on that egg illustrates its two equal strides. After 6 s idle the next
+stone shows a footprint.
 
 **Art direction.** A hand-torn paper diorama that matches the launcher plate: torn sky
 bands, a cream paper sun (a moon at night), slate mountains, a volcano with lava seams
 and drifting smoke, rust and umber earth strata, paper ferns and ammonites, and cream
 stone slabs with a fibrous rim. Everything is drawn on canvas from seeded torn paths
-with a grain tile; nothing is downloaded except the Grandstander font. Gold means
-"you can go here" or "won".
+with a restrained grain tile and an original local SVG illustration behind the start
+scene. Folded skyline stamps mark changes of light, and gold guides the eye to the
+next hop, available lantern, or ready nest.
 
 ### Files
 
@@ -82,7 +90,7 @@ pasii-lui-rex/
   test.js       bots and checks: `node pasii-lui-rex/test.js 200`, or open `?test=1`
 ```
 
-`?seed=N` replays a run exactly. `?test` exposes `window.__rex` for Playwright.
+With the same saved difficulty and group, `?seed=N` replays a run exactly.
 
 **Adaptation the child does not see.** Facts are chosen by difficulty (×2, ×10, ×5
 easiest; ×7, ×8 hardest). Each egg found raises the level; each fossil or lost egg
@@ -183,27 +191,47 @@ a real phone's GPU.
 A physics jar in the spirit of *Suika*. Numbered bubbles (1–9, bigger number = bigger
 bubble) hang over a glass jar; the child drags to aim and lifts to drop. **Bubbles that
 touch and together make exactly 10 pop** — a pair (3 + 7) or three in a chain
-(2 + 3 + 5). Every pop shows its sum (`3 + 7 = 10`) and sends one rod of ten to the shelf,
-whose total reads in tens (`90`). If a pop lets another group fall together into a 10,
+(2 + 3 + 5). The match pauses briefly to outline the bubbles and show each one in
+the sum (`3 + 7 = 10`). They pop after 0.9 seconds; the sum stays for another
+1.7 seconds while a rod travels to the shelf. Chain matches get their own turn
+instead of overlapping, and the next drop can be queued during the animation.
+The shelf total reads in tens (`90`). If a pop lets another group fall together into a 10,
 that rod is gold (*lanț de aur*).
 
+- **Pick the total first.** The game opens on *Bule de* with three big paper discs:
+  **10** (always), a total from 11–14 and one from 15–18 (one, two and three dots).
+  One tap starts the round. The two higher offers come from their own random stream
+  (fixed by `?seed=N`), so they never shift the round itself and stay put while shown.
+  Everything follows the chosen total: what pops, the sum labels (`7 + 8 = 15`), a
+  `= 15` tag beside the jar, rods of 15 cells (a heavier line marks the ten) on a shelf
+  that reads `15, 30, …`, the end sign (`8 grupe de 15 = 120`) and a separate record per
+  total. *Încă o dată* keeps the total; *Alt număr* (also in the grown-ups sheet) goes
+  back to the three choices.
+- **Higher totals keep single digits.** Bubbles stay 1–9, so 11–18 practise adding past
+  ten (7 + 8, 9 + 9) and, more often, three bubbles (3 + 6 + 9). Each bag of ten is two
+  pairs and two triples that make the total, so the round always splits into 13 whole
+  groups and partners arrive within the same ten drops. That is fair, not easier: the
+  arithmetic is much harder, which is the point. Total 10 keeps its classic bags and RNG
+  order, so `?seed=N` deals exactly as before.
 - **One verb.** Finger, mouse or ←/→ aims; lifting, a click, Space, Enter or ↓ drops. A
   drop pressed while the next bubble is still appearing is buffered, never lost.
-- **No failure.** A round is 30 bubbles (three shuffled bags of 1–9 plus an extra 5),
+- **No failure.** A round is 30 bubbles (at 10: three shuffled bags of 1–9 plus an extra 5),
   shown as dots under the jar. A bubble resting above the dashed line (only drawn once the
   pile gets near it) glows, then floats out after 1.6 s — no ten, nothing else lost.
-- **The goal is an empty jar.** The three starting bubbles make 10 and the bags make
-  150, so every round can end with nothing left (16 tens). The end sign is honest:
+- **The goal is an empty jar.** At 10 the three starting bubbles make 10 and the bags make
+  150, so every round can end with nothing left (16 tens); above 10 the starters are one
+  group and the bags twelve more. The end sign is honest:
   `13 zeci = 130 · Au rămas 5 bule în borcan`, or *Borcan gol!* when it is empty.
 - **No words needed.** After 3 s without a touch on a fresh round a hand sweeps the
   bubble left and right. A grown-ups sheet (ⓘ) says what it practises and what it doesn't.
-- **Only the record and the sound setting are stored**, in `localStorage`.
+- **Only the records (one per total) and the sound setting are stored**, in `localStorage`.
 
 **Code layout.** `sim.js` is the rules and physics (seeded, no DOM, runs under Node);
 `art.js` only draws; `game.js` is input, the fixed-timestep loop, Web Audio and the UI;
-`test.js` holds the bots. `?seed=N` replays a round; `?test=1` runs the bots in the page.
+`test.js` holds the bots. `?seed=N` replays a round; `?target=N` (10–18) skips the
+choice; `?test=1` runs the bots in the page (`&target=N` for another total).
 
-### Bot check (`node bule-de-10/test.js 200 60`)
+### Bot check (`node bule-de-10/test.js 200 60`, or `… 200 60 all` for every total)
 
 | Bot | Tens (of 16) | Bubbles left | Empty jar |
 | --- | --- | --- | --- |
@@ -218,12 +246,38 @@ bubbles, a narrower jar, pairs-only and more friction were all measured and none
 the gap. Gold chains happen about once a round for every bot, so they are a reward, not
 a skill measure.
 
+Higher totals (200 rounds per bot, 60 for good; groups of 13):
+
+| Total | lazy left / empty | random left / empty | good left / empty |
+| --- | --- | --- | --- |
+| 11 | 4.0 / 4% | 5.2 / 4% | 3.1 / 28% (2.8 / 35% over 150) |
+| 12 | 4.4 / 3% | 5.2 / 2% | 2.8 / 32% |
+| 13 | 4.4 / 6% | 4.9 / 5% | 2.8 / 37% |
+| 14 | 4.2 / 10% | 5.0 / 5% | 2.1 / 47% |
+| 15 | 4.3 / 8% | 5.3 / 1% | 2.8 / 38% |
+| 16 | 3.6 / 14% | 4.7 / 7% | 2.3 / 43% |
+| 17 | 3.7 / 16% | 4.9 / 8% | 2.6 / 40% |
+| 18 | 3.9 / 17% | 5.2 / 4% | 2.6 / 38% |
+
+Above 10 the checks are: good empties the jar at least twice as often as lazy or random,
+leaves over 20% fewer bubbles, makes more groups, and beats exploit. The physical gap is
+narrower than at 10 (11 is closest: 23% fewer bubbles over 60 rounds, 33% over 150), and
+at 17–18 lazy play gets lucky more often because the many 8s and 9s touch each other.
+The bots know every sum instantly, so they cannot show the real difficulty of the higher
+totals — finding the third bubble for 18 — which is what makes them much harder for a
+child. The test also checks that every total from 10 to 18, over 200 seeds, deals only
+digits that split into whole groups (each bag too, above 10), that the starters never
+touch or pop, and that seeded 10 deals exactly what it did before.
+
 Verified in Chromium (Playwright) through the UI only: full rounds at 393 × 852,
 360 × 780, 430 × 932 and 852 × 393 at 3× with touch, 1280 × 800 and 1920 × 1080 with the
 mouse, one round keyboard-only with reduced motion; planned, lazy, random and mashed
 play; a tap on the end sign the moment it appears does not restart; forced overflow
-shows the warning; zero console errors. Not verified: real phones, audio output, and a
-child playing it cold.
+shows the warning; zero console errors. The total chooser was then checked the same way:
+a tap on 18 (phone) and 12 (keyboard, desktop) started real rounds with above-10 pops,
+replay kept the total, *Alt număr* returned to new offers, `?seed=7919` then 10 dealt the
+classic round, and the card fits all six viewports. Not verified: real phones, audio
+output, and a child playing it cold.
 
 ---
 

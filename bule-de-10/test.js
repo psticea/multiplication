@@ -33,12 +33,12 @@
     var tens = after.tens - before.tens, gold = after.gold - before.gold, lost = after.lost - before.lost;
     var top = topOf(after);
     var high = Math.max(0, sim.LINE + 150 - top);
-    // setups: touching pairs that are not yet 10 but could become 10 with one more bubble
-    var adj = sim.contacts(after), setups = 0;
+    // setups: touching pairs that one more bubble (1..9) would turn into a group
+    var adj = sim.contacts(after), setups = 0, T = after.target || 10;
     for (var i = 0; i < after.bubbles.length; i++) {
       for (var k = 0; k < adj[i].length; k++) {
-        var j = adj[i][k];
-        if (j > i && after.bubbles[i].v + after.bubbles[j].v < 10) setups++;
+        var j = adj[i][k], need = T - after.bubbles[i].v - after.bubbles[j].v;
+        if (j > i && need >= 1 && need <= 9) setups++;
       }
     }
     return tens * 100 + gold * 40 - lost * 160 - high * 1.2 + setups * 2;
@@ -68,7 +68,7 @@
 
   function playRound(seed, name, opt) {
     opt = opt || {};
-    var s = sim.create(seed), pol = policies[name](seed), wait = 0, ticks = 0;
+    var s = sim.create(seed, opt.target), pol = policies[name](seed), wait = 0, ticks = 0;
     var perDrop = [];   // tens credited to each drop index
     while (!s.over && ticks < 60 * 240) {
       var act = null;
@@ -91,12 +91,13 @@
   function run(opts) {
     opts = opts || {};
     var seeds = opts.seeds || 200, goodSeeds = opts.goodSeeds || Math.min(seeds, 60), log = opts.log || function () {};
+    var T = sim.clampTarget(opts.target === undefined ? 10 : opts.target);
     var res = {}, names = ['lazy', 'random', 'exploit', 'good'];
     names.forEach(function (n) {
       var list = [], count = n === 'good' ? goodSeeds : seeds;
-      for (var i = 1; i <= count; i++) list.push(playRound(i * 7919, n));
+      for (var i = 1; i <= count; i++) list.push(playRound(i * 7919, n, { target: T }));
       res[n] = list;
-      log(n + ': tens ' + avg(list, function (r) { return r.tens; }).toFixed(2) +
+      log('[' + T + '] ' + n + ': groups ' + avg(list, function (r) { return r.tens; }).toFixed(2) + '/' + list[0].max +
         '  gold ' + avg(list, function (r) { return r.gold; }).toFixed(2) +
         '  lost ' + avg(list, function (r) { return r.lost; }).toFixed(2) +
         '  left ' + avg(list, function (r) { return r.left; }).toFixed(2) +
@@ -125,32 +126,79 @@
     // The goal on the end screen is an empty jar; tens alone saturate near the
     // maximum (16), and dropping in the middle is a fair spot, so lazy play
     // still makes plenty of tens. Aiming shows in what is left in the jar.
-    var checks = [
+    // Above 10 the bots know every sum instantly, so they cannot feel the
+    // harder arithmetic; they only show that aiming still matters, with a
+    // narrower physical gap (big equal bubbles touch often) — see README.
+    var checks = T === 10 ? [
       ['good empties the jar far more often', gEmpty >= otherEmpty + 0.3, Math.round(gEmpty * 100) + '% vs ' + Math.round(otherEmpty * 100) + '%'],
       ['good leaves under half the bubbles', gLeft < otherLeft * 0.5, gLeft.toFixed(2) + ' vs ' + otherLeft.toFixed(2)],
       ['good makes >15% more tens than lazy', g > lz * 1.15, g.toFixed(2) + ' vs ' + lz.toFixed(2)],
-      ['good makes >20% more tens than random', g > rd * 1.2, g.toFixed(2) + ' vs ' + rd.toFixed(2)],
+      ['good makes >20% more tens than random', g > rd * 1.2, g.toFixed(2) + ' vs ' + rd.toFixed(2)]
+    ] : [
+      ['good empties the jar at least twice as often', gEmpty >= otherEmpty * 2 && gEmpty >= otherEmpty + 0.15, Math.round(gEmpty * 100) + '% vs ' + Math.round(otherEmpty * 100) + '%'],
+      ['good leaves >20% fewer bubbles', gLeft < otherLeft * 0.8, gLeft.toFixed(2) + ' vs ' + otherLeft.toFixed(2)],
+      ['good makes more groups than lazy and random', g > Math.max(lz, rd), g.toFixed(2) + ' vs ' + Math.max(lz, rd).toFixed(2)]
+    ];
+    checks = checks.concat([
       ['exploit is not best', ex < g, ex.toFixed(2) + ' vs ' + g.toFixed(2)],
       ['every round ends', names.every(function (n) { return res[n].every(function (r) { return r.ended; }); }), ''],
-      ['tens never exceed the maximum', names.every(function (n) { return res[n].every(function (r) { return r.tens <= r.max + 1; }); }), ''],
+      ['groups never exceed the maximum', names.every(function (n) { return res[n].every(function (r) { return r.tens <= r.max + 1; }); }), ''],
       ['bubble orders vary by seed', distinct > seeds * 0.95, distinct + ' distinct of ' + seeds],
       ['round 3 differs from round 1', res.lazy[0].queue !== res.lazy[2].queue, ''],
       ['every stage still scores for good', stages.every(function (x) { return x > 0; }), stages.map(function (x) { return x.toFixed(2); }).join(' / ')]
-    ];
+    ]);
+    if (opts.fair !== false) checks = checks.concat(fairness(seeds));
     checks.forEach(function (c) { log((c[1] ? 'PASS ' : 'FAIL ') + c[0] + (c[2] ? '  — ' + c[2] : '')); });
     return { checks: checks, res: res, stages: stages, ok: checks.every(function (c) { return c[1]; }) };
   }
 
-  var api = { run: run, playRound: playRound, policies: policies };
+  // Generation for every target: digits only, whole groups (so an empty jar is
+  // always possible), starters apart and not already a group, classic unchanged.
+  function fairness(seeds) {
+    var out = [], bad = [];
+    for (var T = sim.T_MIN; T <= sim.T_MAX; T++) {
+      var g = sim.groupsFor(T), queues = {};
+      for (var i = 1; i <= seeds; i++) {
+        var s = sim.create(i * 7919, T), q = s.queue, start = s.bubbles.map(function (b) { return b.v; });
+        var all = start.concat(q), sum = all.reduce(function (a, v) { return a + v; }, 0);
+        var why = '';
+        if (s.target !== T) why = 'target';
+        else if (q.length !== 30 || start.length !== 3) why = 'size';
+        else if (start[0] + start[1] + start[2] !== T) why = 'starters';
+        else if (sim.findGroups(s).length || sim.contacts(s).some(function (a) { return a.length; })) why = 'starters touch';
+        else if (sum !== sim.maxTens(s) * T || !sim.partitionable(all, T)) why = 'not clearable';
+        else if (T > 10) {
+          for (var b = 0; b < 3 && !why; b++) if (!sim.partitionable(q.slice(b * 10, b * 10 + 10), T)) why = 'bag ' + b;
+        }
+        queues[q.join('')] = 1;
+        if (why && bad.length < 3) bad.push(T + '/' + s.seed + ' ' + why);
+      }
+      if (Object.keys(queues).length < seeds * 0.95) bad.push(T + ' repeats');
+      if (!g.triples.length || (T > 10 && !g.pairs.length)) bad.push(T + ' no groups');
+    }
+    var c = sim.create(7919);
+    var classic = c.queue.join('') === '538172549654752691387529835614' &&
+      c.bubbles.map(function (b) { return b.v + '@' + b.x.toFixed(3); }).join(' ') === '1@54.037 3@145.730 6@243.622';
+    out.push(['every total 10–18 deals digits that clear into whole groups', !bad.length, bad.length ? bad.join('; ') : seeds + ' seeds each']);
+    out.push(['seeded 10 deals exactly as before', classic, '']);
+    return out;
+  }
+
+  var api = { run: run, playRound: playRound, policies: policies, fairness: fairness };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
     if (require.main === module) {
+      // node test.js [seeds] [goodSeeds] [target 10..18 | all]
       var n = parseInt(process.argv[2], 10) || 200;
       var gn = parseInt(process.argv[3], 10) || Math.min(n, 60);
-      var t0 = Date.now();
-      var out = run({ seeds: n, goodSeeds: gn, log: function (m) { console.log(m); } });
-      console.log((out.ok ? 'ALL PASS' : 'SOME FAIL') + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
-      process.exitCode = out.ok ? 0 : 1;
+      var which = process.argv[4] === 'all' ? [10, 11, 12, 13, 14, 15, 16, 17, 18] : [parseInt(process.argv[4], 10) || 10];
+      var t0 = Date.now(), ok = true;
+      which.forEach(function (T, k) {
+        var out = run({ seeds: n, goodSeeds: gn, target: T, fair: k === 0, log: function (m) { console.log(m); } });
+        ok = ok && out.ok;
+      });
+      console.log((ok ? 'ALL PASS' : 'SOME FAIL') + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+      process.exitCode = ok ? 0 : 1;
     }
   } else (root.G = root.G || {}).test = api;
 })(this);

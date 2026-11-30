@@ -27,7 +27,7 @@ const RULES = {
   eggs: [3, 3, 4, 4],
   eggsFirstRun: [3, 3, 3, 4],
   spare: 1,                // paws = eggs + spare
-  fogLevel: [9, 0.72, 0.42, 0.52],   // level needed for a blank-stone board at each index
+  fogLevel: [0.62, 0.16, 0.12, 0.12],
   levelFound: 0.06, levelFossil: 0.05, levelLost: 0.06,
   maxRetries: 2,           // retries placed on one board
 };
@@ -77,6 +77,10 @@ function pickStride(run) {
 function pickFacts(run, S, n) {
   const out = [];
   const taken = {};
+  if (run.firstRun && run.idx === 0) {
+    out.push({ N: 2, retry: false });
+    taken[2] = 1;
+  }
   /* retries first: the same fact, or its twin turned round when the stride is the other factor */
   for (let i = 0; i < run.retries.length && out.length < Math.min(n - 1, RULES.maxRetries); i++) {
     const f = run.retries[i];
@@ -116,7 +120,7 @@ function startBoard(run) {
   const S = pickStride(run);
   run.stridesUsed.push(S);
   const n = (run.firstRun ? RULES.eggsFirstRun : RULES.eggs)[run.idx];
-  const fog = !run.firstRun && run.level >= RULES.fogLevel[run.idx];
+  const fog = !(run.firstRun && run.idx === 0) && run.level >= RULES.fogLevel[run.idx];
   const facts = pickFacts(run, S, n);
   const eggs = facts.map(f => ({ N: f.N, P: S * f.N, retry: f.retry, found: false, lost: false }));
   for (const e of eggs) run.used[key(S, e.N)] = 1;
@@ -129,7 +133,7 @@ function startBoard(run) {
     S, fog, eggs, order,
     at: 0, paws: n + RULES.spare, pawsMax: n + RULES.spare,
     dug: new Array(RULES.stones + 2).fill(null),
-    fossils: 0, found: 0, lost: 0, done: false, perfect: false,
+    fossils: 0, found: 0, lost: 0, scoutStone: 0, done: false, perfect: false,
   };
   run.combo = 0;
   run.eggsTotal += n;
@@ -137,6 +141,9 @@ function startBoard(run) {
 
 const value = (b, k) => b.S * k;
 const eggAt = (b, k) => b.eggs.find(e => e.N === k) || null;
+const canScout = b => b.fog && !b.done && !b.scoutStone && !b.fossils && !b.lost &&
+  b.at >= 1 && b.at <= RULES.stones && !b.dug[b.at] &&
+  b.found < b.eggs.length && b.paws > b.eggs.length - b.found;
 
 function legal(run) {
   const b = run.board;
@@ -145,6 +152,7 @@ function legal(run) {
   const out = [];
   if (b.at <= RULES.stones) out.push('hop');
   if (b.at >= 1 && b.at <= RULES.stones && b.paws > 0 && !b.dug[b.at]) out.push('dig');
+  if (canScout(b)) out.push('scout');
   return out;
 }
 
@@ -161,6 +169,13 @@ function step(run, action) {
     return ev;
   }
   if (b.done) return ev;
+
+  if (a === 'scout' && canScout(b)) {
+    b.scoutStone = b.at;
+    b.paws--;
+    ev.push({ e: 'scout', k: b.at, value: value(b, b.at) });
+    return ev;
+  }
 
   if (a === 'hop') {
     if (b.at > RULES.stones) return ev;
@@ -216,12 +231,12 @@ function step(run, action) {
 function endBoard(run, ev) {
   const b = run.board;
   b.done = true;
-  b.perfect = b.found === b.eggs.length && b.fossils === 0;
+  b.perfect = b.found === b.eggs.length && b.fossils === 0 && !b.scoutStone;
   if (b.perfect) { run.golden++; run.babies++; }
   ev.push({ e: 'boardEnd', perfect: b.perfect, found: b.found, eggs: b.eggs.length, last: run.idx === RULES.boards - 1 });
 }
 
-const Sim = { GROUPS, RULES, TD, mulberry32, factDiff, key, groupOf, newRun, step, legal, value, eggAt, clamp };
+const Sim = { GROUPS, RULES, TD, mulberry32, factDiff, key, groupOf, newRun, step, legal, value, eggAt, canScout, clamp };
 if (typeof module !== 'undefined' && module.exports) module.exports = Sim;
 root.Rex = root.Rex || {};
 root.Rex.Sim = Sim;

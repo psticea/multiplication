@@ -90,6 +90,39 @@ body{
 @keyframes fade{ from{ opacity:0 } to{ opacity:1 } }
 @keyframes drop-in{ from{ opacity:0; transform:translateY(-24px) rotate(-4deg) } to{ opacity:1; transform:rotate(-1deg) } }
 
+/* ---- total chooser: three paper discs, the same cut-paper as the bubbles ---- */
+.card.pick{ width:min(420px, 100%); padding:20px 18px 22px }
+.pick h2{ margin-bottom:14px }
+.choices{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; align-items:start; padding-bottom:22px }
+.choice{
+  --paper:#55a8e6; --shade:#3a86c2; --digit:var(--ink);
+  position:relative; justify-self:center; width:100%; max-width:112px; aspect-ratio:1;
+  border:3px solid var(--ink); border-radius:50%; padding:0; cursor:pointer;
+  background:var(--paper); color:var(--digit);
+  box-shadow:inset -7px -8px 0 var(--shade), 4px 6px 0 rgba(36,29,21,.16);
+  font-family:var(--display); font-weight:900; font-size:clamp(34px, 11vw, 48px); line-height:1;
+  transition:transform .2s var(--ease);
+}
+.choice[data-level="2"]{ --paper:#ff9a5e; --shade:#de7840; --i:1 }
+.choice[data-level="3"]{ --paper:#e8495f; --shade:#be3045; --digit:var(--strip); --i:2 }
+.choice::before{
+  content:""; position:absolute; left:14%; top:17%; width:28%; height:12%;
+  border-radius:50%; background:rgba(255,255,255,.55); transform:rotate(-43deg);
+}
+.choice span{ position:relative; display:block; transform:translateY(.04em); animation:bob 2.6s ease-in-out infinite; animation-delay:calc(var(--i, 0) * -.85s) }
+.choice[data-level="1"] span, .choice[data-level="2"] span{ text-shadow:1px 1.5px 0 rgba(255,255,255,.35) }
+/* difficulty as dots under each disc: one, two, three */
+.choice i{
+  position:absolute; left:50%; top:calc(100% + 12px); width:7px; height:7px; margin-left:-3.5px;
+  border-radius:50%; background:var(--ink-soft);
+}
+.choice[data-level="2"] i{ box-shadow:-11px 0 0 var(--ink-soft); transform:translateX(5.5px) }
+.choice[data-level="3"] i{ box-shadow:-11px 0 0 var(--ink-soft), 11px 0 0 var(--ink-soft) }
+.choice:hover{ transform:translateY(-3px) }
+.choice:active{ transform:translateY(2px) scale(.96) }
+.choice:focus-visible{ outline:3px solid var(--ink); outline-offset:5px }
+@keyframes bob{ 0%,100%{ translate:0 0 } 50%{ translate:0 -4px } }
+
 /* ---- grown-ups dialog ------------------------------------------------- */
 dialog{
   width:min(520px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto;
@@ -108,4 +141,5 @@ dialog p{ margin:0 0 10px; font-size:16px; line-height:1.45 }
 
 @media (prefers-reduced-motion:reduce){
   *{ animation-duration:.01ms !important; transition-duration:.01ms !important }
+  .choice span{ animation:none !important }
 }
